@@ -10,7 +10,6 @@
   - [Input message rules](#input-message-rules)
   - [Parameters](#parameters)
   - [Full SSD example — Register New Member](#full-ssd-example--register-new-member)
-  - [`ref` and `loop`](#ref-and-loop)
   - [System Events and System Operations](#system-events-and-system-operations)
   - [Stateful vs. Stateless](#stateful-vs-stateless)
   - [Operation Contract (OC)](#operation-contract-oc)
@@ -19,8 +18,13 @@
     - [Example — OC1: `registerMember`](#example--oc1-registermember)
     - [OC rules to remember](#oc-rules-to-remember)
   - [CRUD check](#crud-check)
+  - [From Contract to SD](#from-contract-to-sd)
+  - [SD Notation](#sd-notation)
+    - [Sync vs Async](#sync-vs-async)
+    - [Combined Fragments and References in SSDs](#combined-fragments-and-references-in-ssds)
 
 # Week 7
+
 An **SSD** shows the interaction between an actor and the system for one use-case scenario.
 
 The system is a **black box**: we only show what goes in and what comes out, not what happens inside.
@@ -32,6 +36,7 @@ The system is a **black box**: we only show what goes in and what comes out, not
 3. **Input messages:** One for every actor action that asks the system to do something. Use a verb from the use-case step.
 4. **Parameters:** Include the data the system needs. Take it from the domain model.
 5. **Return messages:** Optional. Use a noun for the returned data. Group the data the actor needs into one result; do not just return `OK`.
+6. **Lifelines:** Draw a vertical dashed line below each participant (actor and system). Lifelines represent the participants over time. Read interactions from top to bottom.
 
 **Arrows:**
 
@@ -94,25 +99,6 @@ R -> S : confirmRegistration(enrolmentId)
 S -> P : requestDirectDebit(iban, monthlyFee)
 S <<-- P : mandate confirmed
 R <<-- S : registrationConfirmation (welcome letter, firstDebitDate)
-@enduml
-```
-
-### `ref` and `loop`
-
-- **`ref`:** Refers to another interaction/sequence diagram instead of repeating its steps. Useful for a use case such as `Log In` that is reused.
-- **`loop`:** Repeats a group of messages while a condition is true or for a number of times. Put the condition in the frame, for example `more classes`.
-
-```plantuml
-@startuml
-skinparam style strictuml
-title Book Group Classes (fragment)
-actor ":Member" as M
-participant ":System" as S
-ref over M, S : <color:#2f855a><b>Log In</b></color>
-loop <color:#2f855a><b>more classes</b></color>
-  M -> S : bookClass(memberId, sessionCode)
-  M <<-- S : bookingDetails (status, placesLeft)
-end
 @enduml
 ```
 
@@ -181,7 +167,170 @@ Use CRUD to decide whether an operation needs an OC:
 
 | Type           | Meaning                                                                      | Operation Contract? |
 | -------------- | ---------------------------------------------------------------------------- | ------------------- |
-| **C — Create** | Creates a new object.                                                        | Yes                 |
-| **R — Read**   | Only retrieves information.                                                  | No                  |
-| **U — Update** | Changes an attribute.                                                        | Yes                 |
-| **D — Delete** | Deletes an object (often archived instead, except for data privacy reasons). | Yes                 |
+| **C - Create** | Creates a new object.                                                        | Yes                 |
+| **R - Read**   | Only retrieves information.                                                  | No                  |
+| **U - Update** | Changes an attribute.                                                        | Yes                 |
+| **D - Delete** | Deletes an object (often archived instead, except for data privacy reasons). | Yes                 |
+
+Read doesn't require a contract.
+
+## From Contract to SD
+
+**Black Box:** Give input, receive output. The internal process is unknown or hidden.
+
+**White Box:** Give input, observe and understand the internal process, including how the output is generated.
+
+There are two types of Sequences Diagrams:
+
+- SSD - System Sequence Diagrams <-> Use Cases
+- SD - (Design) Sequence Diagrams <-> Operation Contracts
+
+**"Found" message:** It is the input message from the SSD that has an OC.
+
+## SD Notation
+
+### Sync vs Async
+
+**1. Synchronous (→)**
+
+- The sender sends a request and waits for the receiver to finish the operation.
+- The sender cannot continue until it receives a response.
+- Example: `getName()` – the controller waits for the member's name.
+
+**2. Asynchronous (->)**
+
+- The sender sends a request and continues without waiting for the receiver.
+- The receiver processes the request independently.
+- Example: `printWelcomeLetter()` – the controller continues while the printer prints the letter.
+
+**Main difference:**
+
+- **Synchronous = Send and Wait.**
+- **Asynchronous = Send and Continue.**
+
+```plantuml
+@startuml
+skinparam style strictuml
+hide footbox
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor #f0fff4
+skinparam noteBorderColor #2f855a
+participant ":RegistrationController" as RC
+participant "m : Member" as M
+participant ":Printer" as P
+RC -> M : synchronous: getName()  (filled arrowhead, waits)
+RC ->> P : asynchronous: printWelcomeLetter()  (open arrowhead)
+@enduml
+```
+
+### Combined Fragments and References in SSDs
+
+In System Sequence Diagrams (SSDs), **combined fragments** describe how interactions are repeated, selected based on conditions, or executed optionally. A `ref` frame allows us to reuse an existing sequence diagram without repeating all its messages.
+
+**1. Combined fragments**
+
+| **Frame**              | **Meaning**                                                                       | **FitZone example**                                                  |
+| ---------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `loop [guard]`         | Repeats messages while a condition holds or for a specified number of iterations. | `[for each plan p in plans]` in `findPlan`                           |
+| `alt [guard] / [else]` | Represents alternative paths, similar to `if / else`.                             | `[mandate confirmed] / [else]` in `confirmRegistration(enrolmentId)` |
+| `opt [guard]`          | Executes messages only if a condition is true, similar to a single `if`.          | `[id = planId]`: only process the matching plan.                     |
+
+**Java analogy:**
+
+- `loop` = `for` or `while` loop.
+- `alt` = `if / else` statement.
+- `opt` = `if` statement.
+
+```java
+// loop
+for (Plan p : plans) {
+    findPlan(p);
+}
+
+// alt
+if (mandateConfirmed) {
+    confirmRegistration();
+} else {
+    rejectRegistration();
+}
+
+// opt
+if (plan.getId().equals(planId)) {
+    processPlan(plan);
+}
+```
+
+**2. `ref` (Interaction Reference)**
+
+- Refers to another sequence diagram instead of repeating its messages.
+- Useful when an interaction is reused across multiple use cases.
+- Example: referencing `Log In` when booking a group class.
+- **Java analogy:** Calling a reusable method instead of duplicating its implementation.
+
+```java
+login();
+```
+
+```plantuml
+@startuml
+skinparam style strictuml
+hide footbox
+skinparam sequenceMessageAlign left
+
+title Book Group Classes - Interaction Reference
+
+actor ":Member" as M
+participant ":System" as S
+
+ref over M, S : Log In
+
+M -> S : bookClass(memberId, sessionCode)
+S --> M : bookingDetails(status, placesLeft)
+
+@enduml
+```
+
+**Explanation:**
+
+1. The member first logs in.
+2. The `ref` frame references the separate `Log In` sequence diagram.
+3. After logging in, the member requests to book a group class.
+4. The system returns the booking details.
+
+**3.&#x20;**`loop`**&#x20;(Loop Fragment)**
+
+- Repeats a group of messages while a condition holds or for a specified number of iterations.
+- The guard (condition) is written inside the loop frame.
+- Example: booking multiple group classes.
+- **Java analogy:** A `for` or `while` loop.
+
+```java
+for (ClassSession session : sessions) {
+    bookClass(session);
+}
+```
+
+```plantuml
+@startuml
+skinparam style strictuml
+hide footbox
+skinparam sequenceMessageAlign left
+
+title Book Multiple Group Classes
+
+actor ":Member" as M
+participant ":System" as S
+
+loop [for each class to book]
+    M -> S : bookClass(memberId, sessionCode)
+    S --> M : bookingDetails(status, placesLeft)
+end
+
+@enduml
+```
+
+**Explanation:**
+
+1. The member selects a group class to book.
+2. The `loop` frame repeats the booking interaction for each class.
+3. The system processes each booking and returns the booking details.

@@ -51,6 +51,10 @@
         {
           "file": "linux-summary.md",
           "name": "Term 1"
+        },
+        {
+          "file": "os-term-2-summary.md",
+          "name": "Term 2"
         }
       ]
     },
