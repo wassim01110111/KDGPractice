@@ -133,20 +133,66 @@ function normalizeLibrary(map) {
     };
   });
 }
+// Startup is split into two stages so the app never has to block on the slow
+// part:
+//   manifestReady - content/manifest.json is parsed. The Summaries page only
+//                   needs this, so it can be shown straight away.
+//   contentReady  - every exercise package is fetched and validated and saved
+//                   attempts/drafts are restored. Practice, Exam, Mock exam,
+//                   Progress, Sandbox, Canvas and Learning wait for this one.
+// Both promises always resolve (never reject); failures end up in S.errors.
+let resolveManifestReady = () => {};
+let resolveContentReady = () => {};
+const manifestReady = new Promise((resolve) => (resolveManifestReady = resolve));
+const contentReady = new Promise((resolve) => (resolveContentReady = resolve));
+let contentIsReady = false;
+contentReady.then(() => (contentIsReady = true));
+
+// The loading panel lives outside any page: a page that needs the data mounts
+// this same element, so its progress keeps updating wherever it is shown.
+const contentProgress = createLoadingProgress({
+  title: "Preparing your practice library",
+  detail: "Loading the content manifest…",
+  value: null,
+  className: "startup-loading-progress",
+});
+
+// Run `worker(item, index)` over `items` with at most `limit` in flight. The
+// results keep the order of `items`, whatever order the requests finish in.
+async function mapConcurrent(items, limit, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await worker(items[index], index);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, lane),
+  );
+  return results;
+}
+
+// Hand the main thread back so scrolling, clicks and typing stay smooth while
+// the background load keeps working. (requestAnimationFrame is not used here:
+// it is paused in background tabs, which would stall the load.)
+const yieldToMain = () =>
+  typeof globalThis.scheduler?.yield === "function"
+    ? globalThis.scheduler.yield()
+    : new Promise((resolve) => setTimeout(resolve, 0));
+
+const PACKAGE_FETCH_CONCURRENCY = 12;
+
 async function loadContent() {
   S.exercises = [];
   S.datasets = {};
   S.errors = [];
   S.packages = [];
 
-  const main = document.getElementById("main");
-  const startupProgress = createLoadingProgress({
-    title: "Preparing your practice library",
-    detail: "Loading the content manifest…",
-    value: null,
-    className: "startup-loading-progress",
-  });
-  main?.replaceChildren(startupProgress.element);
+  // Until the first route is drawn, show the panel so the page is never blank.
+  document.getElementById("main")?.replaceChildren(contentProgress.element);
+  const startupProgress = contentProgress;
 
   const ctx = {
     seenIds: new Set(),
@@ -155,6 +201,16 @@ async function loadContent() {
   };
 
   const files = [];
+
+  // Saved data does not depend on the manifest or the packages, so read it
+  // while the network requests are in flight instead of after them.
+  const savedReads = Promise.all([
+    kv.get("imported", []),
+    kv.get("attempts", []),
+    kv.get("xpRewards", {}),
+    kv.get("savedForLater", {}),
+  ]);
+  savedReads.catch(() => {}); // surfaced where it is awaited below
 
   try {
     const manifest = await (
@@ -175,6 +231,8 @@ async function loadContent() {
       learningFiles: normalizeLibrary(manifest.learningFiles),
       mockExamFiles: normalizeMockExamFiles(manifest.mockExamFiles),
     };
+    // The Summaries can be shown from here on; the packages load behind them.
+    resolveManifestReady();
 
     const packageEntries = Object.entries(manifest.packages || {});
     const mockExamReferences = S.manifest.mockExamFiles.flatMap((subject) =>
@@ -190,16 +248,55 @@ async function loadContent() {
     const mockExamPaths = new Set(
       mockExamReferences.map((item) => item.path).filter(Boolean),
     );
-    const loadedPackagePaths = new Set();
-    const declaredPackagePaths = packageEntries.flatMap(([manifestId, entry]) =>
-      (entry.files || []).map(
-        (file) => `content/packages/${manifestId}/${file}`,
-      ),
-    );
-    const totalPackageFiles = new Set([
-      ...declaredPackagePaths,
-      ...mockExamPaths,
-    ]).size;
+
+    // One job per distinct package file, in the same order the sequential
+    // loader used (declared packages first, then mock-exam-only files), so
+    // duplicate-ID handling and error order do not change.
+    const jobs = [];
+    const queuedPaths = new Set();
+    for (const [manifestId, entry] of packageEntries) {
+      for (const f of entry.files || []) {
+        const loc = "content/packages/" + manifestId + "/" + f;
+        if (queuedPaths.has(loc)) continue;
+        queuedPaths.add(loc);
+        jobs.push({
+          loc,
+          packageId: manifestId,
+          entry,
+          mockExam: mockExamPaths.has(loc),
+          failure: "Cannot load or parse: ",
+        });
+      }
+    }
+    // Mock exam files are full exercise packages too, but may be listed only
+    // under mockExamFiles rather than packages. They go through addPackage()
+    // below so validation, datasets, and exercise types behave exactly as they
+    // do for ordinary packages.
+    for (const reference of mockExamReferences) {
+      const loc = reference.path;
+      if (!loc) {
+        jobs.push({
+          invalid: {
+            file: `mockExamFiles.${reference.subjectId}`,
+            id: "(file)",
+            field: "file",
+            msg: "Mock exam entry has an empty or unsafe package file path.",
+          },
+        });
+        continue;
+      }
+      if (queuedPaths.has(loc)) continue;
+      queuedPaths.add(loc);
+      jobs.push({
+        loc,
+        packageId: reference.subjectId,
+        entry: manifest.packages?.[reference.subjectId] || {},
+        mockExam: true,
+        failure: "Cannot load mock exam package: ",
+      });
+    }
+
+    const totalPackageFiles = jobs.filter((job) => !job.invalid).length;
     let loadedPackageFiles = 0;
     startupProgress.update({
       title: "Loading exercise packages",
@@ -209,99 +306,57 @@ async function loadContent() {
       value: totalPackageFiles ? 5 : 80,
     });
 
-    for (const [manifestId, entry] of packageEntries) {
-      for (const f of entry.files || []) {
-        const loc = "content/packages/" + manifestId + "/" + f;
-        if (loadedPackagePaths.has(loc)) continue;
-        loadedPackagePaths.add(loc);
+    // Fetch and parse every package in parallel. Each job reports its own
+    // result (a file or an error); they are merged afterwards in job order.
+    const outcomes = await mapConcurrent(
+      jobs,
+      PACKAGE_FETCH_CONCURRENCY,
+      async (job) => {
+        if (job.invalid) return { error: job.invalid };
         try {
-          const r = await fetchAppResource(loc);
-
+          const r = await fetchAppResource(job.loc);
           if (!r.ok) throw new Error("HTTP " + r.status);
-
           const pkg = await r.json();
-
-          files.push({
-            name: loc,
-            src: "bundled",
-            // The package file's own packageId/version win; the manifest
-            // entry fills them in when the file omits them.
-            pkg: {
-              packageId: manifestId,
-              version: entry.version,
-              ...pkg,
-              canvas: pkg.canvas ?? entry.canvas,
+          return {
+            file: {
+              name: job.loc,
+              src: "bundled",
+              // The package file's own packageId/version win; the manifest
+              // entry fills them in when the file omits them.
+              pkg: {
+                packageId: job.packageId,
+                version: job.entry.version,
+                ...pkg,
+                canvas: pkg.canvas ?? job.entry.canvas,
+              },
+              mockExam: job.mockExam,
             },
-            mockExam: mockExamPaths.has(loc),
-          });
+          };
         } catch (e) {
-          S.errors.push({
-            file: loc,
-            id: "(file)",
-            field: "$",
-            msg: "Cannot load or parse: " + e.message,
-          });
+          return {
+            error: {
+              file: job.loc,
+              id: "(file)",
+              field: "$",
+              msg: job.failure + e.message,
+            },
+          };
         } finally {
-          loadedPackageFiles++;
-          startupProgress.update({
-            detail: `Loaded ${loadedPackageFiles} of ${totalPackageFiles} package files…`,
-            value: totalPackageFiles
-              ? 5 + (loadedPackageFiles / totalPackageFiles) * 70
-              : 80,
-          });
+          if (!job.invalid) {
+            loadedPackageFiles++;
+            startupProgress.update({
+              detail: `Loaded ${loadedPackageFiles} of ${totalPackageFiles} package files…`,
+              value: totalPackageFiles
+                ? 5 + (loadedPackageFiles / totalPackageFiles) * 70
+                : 80,
+            });
+          }
         }
-      }
-    }
-
-    // Mock exam files are full exercise packages too, but may be listed only
-    // under mockExamFiles rather than packages. Load them once and pass them
-    // through addPackage() below so validation, datasets, and exercise types
-    // behave exactly as they do for ordinary packages.
-    for (const reference of mockExamReferences) {
-      const loc = reference.path;
-      if (!loc) {
-        S.errors.push({
-          file: `mockExamFiles.${reference.subjectId}`,
-          id: "(file)",
-          field: "file",
-          msg: "Mock exam entry has an empty or unsafe package file path.",
-        });
-        continue;
-      }
-      if (loadedPackagePaths.has(loc)) continue;
-      loadedPackagePaths.add(loc);
-      const entry = manifest.packages?.[reference.subjectId] || {};
-      try {
-        const r = await fetchAppResource(loc);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const pkg = await r.json();
-        files.push({
-          name: loc,
-          src: "bundled",
-          mockExam: true,
-          pkg: {
-            packageId: reference.subjectId,
-            version: entry.version,
-            ...pkg,
-            canvas: pkg.canvas ?? entry.canvas,
-          },
-        });
-      } catch (e) {
-        S.errors.push({
-          file: loc,
-          id: "(file)",
-          field: "$",
-          msg: "Cannot load mock exam package: " + e.message,
-        });
-      } finally {
-        loadedPackageFiles++;
-        startupProgress.update({
-          detail: `Loaded ${loadedPackageFiles} of ${totalPackageFiles} package files…`,
-          value: totalPackageFiles
-            ? 5 + (loadedPackageFiles / totalPackageFiles) * 70
-            : 80,
-        });
-      }
+      },
+    );
+    for (const outcome of outcomes) {
+      if (outcome.file) files.push(outcome.file);
+      else S.errors.push(outcome.error);
     }
   } catch (e) {
     S.errors.push({
@@ -318,6 +373,7 @@ async function loadContent() {
       learningFiles: [],
       mockExamFiles: [],
     };
+    resolveManifestReady();
     startupProgress.update({
       title: "Restoring available practice content",
       detail:
@@ -331,7 +387,10 @@ async function loadContent() {
     detail: "Loading imported packages and saved attempts…",
     value: 80,
   });
-  for (const p of await kv.get("imported", [])) {
+  // Already requested at the top; normally finished long before this point.
+  const [importedPackages, storedAttemptsRaw, savedRewards, savedForLater] =
+    await savedReads;
+  for (const p of importedPackages) {
     files.push({
       name: p.name,
       src: "imported",
@@ -344,19 +403,23 @@ async function loadContent() {
     detail: `Validating ${files.length} bundled and imported package${files.length === 1 ? "" : "s"}…`,
     value: 76,
   });
+  // Validation is CPU work on the main thread. Work in ~10 ms slices and hand
+  // the thread back between them so the page the person is reading stays
+  // responsive while this runs in the background.
+  let sliceStart = performance.now();
   for (let index = 0; index < files.length; index++) {
     addPackage(files[index], ctx);
     startupProgress.update({
       detail: `Validated ${index + 1} of ${files.length} packages…`,
       value: files.length ? 76 + ((index + 1) / files.length) * 8 : 84,
     });
-    // Give the browser a paint opportunity between package validations.
-    if (index % 3 === 2) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+    if (performance.now() - sliceStart > 10) {
+      await yieldToMain();
+      sliceStart = performance.now();
     }
   }
 
-  const storedAttempts = await kv.get("attempts", []);
+  const storedAttempts = storedAttemptsRaw;
 
   const exercisesById = new Map();
 
@@ -408,8 +471,6 @@ async function loadContent() {
       everIncorrectByKey.has(attempt.key) || attempt.correct === false,
   }));
 
-  const savedRewards = await kv.get("xpRewards", {});
-
   S.xpRewards =
     savedRewards &&
     typeof savedRewards === "object" &&
@@ -417,7 +478,6 @@ async function loadContent() {
       ? savedRewards
       : {};
 
-  const savedForLater = await kv.get("savedForLater", {});
   S.savedForLater =
     savedForLater &&
     typeof savedForLater === "object" &&
@@ -488,6 +548,7 @@ async function loadContent() {
     }),
   );
   startupProgress.complete(`${S.exercises.length} exercises ready.`);
+  resolveContentReady();
 }
 // Exercise packages use one public grading schema. Core's validator and the
 // original OS grader still consume the previous field names, so adapt only at

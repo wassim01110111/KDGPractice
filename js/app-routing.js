@@ -375,7 +375,49 @@ function playRoute(el, phase, motion) {
   if (!out) routeEnterAnim = anim;
   return anim;
 }
+// ---- staged startup ----
+// loadContent() (app-data.js) resolves manifestReady quickly and contentReady
+// once every exercise package, attempt and draft is in memory. Pages that only
+// need the manifest are drawn immediately while the rest keeps loading in the
+// background; every other page waits for contentReady *inside its own view*, so
+// the navigation, theme toggle and the Summaries stay usable meanwhile.
+const PAGES_WITHOUT_EXERCISE_DATA = new Set(["reader"]);
+let routingReady = false; // true once the manifest is available
+let contentFailure = null; // set if loadContent() itself threw
+const pageWaitsForContent = (page) =>
+  !PAGES_WITHOUT_EXERCISE_DATA.has(page) &&
+  (!contentIsReady || Boolean(contentFailure));
+async function renderWhenContentReady(view, tok, renderPage) {
+  view.append(contentProgress.element);
+  await contentReady;
+  if (tok !== routeTok) return; // the person went somewhere else meanwhile
+  view.replaceChildren();
+  if (contentFailure) {
+    view.append(
+      h(
+        "p",
+        { class: "err", role: "alert" },
+        "Startup error: " + contentFailure.message,
+      ),
+    );
+    return;
+  }
+  const packageErrors = packageLoadErrorPanel();
+  if (packageErrors) view.append(packageErrors);
+  await renderPage();
+}
+// A page that did not wait for the packages (the Summaries) could not show
+// package problems when it was drawn. Add the panel once they are known.
+function showLateContentErrors() {
+  const view = $("#main")?.firstElementChild;
+  if (!view || !PAGES_WITHOUT_EXERCISE_DATA.has(routeShown?.page)) return;
+  if (view.querySelector(".package-load-errors")) return;
+  const panel = packageLoadErrorPanel();
+  if (panel) view.prepend(panel);
+}
+
 async function route() {
+  if (!routingReady) return; // the boot code at the bottom draws the first route
   const routeHash = location.hash;
   if (routeHash === lastRouteHash && routePending) return;
   // Never await this: navigation and page rendering remain responsive while
@@ -423,13 +465,13 @@ async function route() {
   main.replaceChildren();
   const view = h("div");
   main.append(view);
-  const packageErrors = packageLoadErrorPanel();
+  const waiting = pageWaitsForContent(page);
+  // Package problems are only known after the packages have loaded.
+  const packageErrors = waiting ? null : packageLoadErrorPanel();
   if (packageErrors) view.append(packageErrors);
   routeShown = { page, subject: routeSubject(page, arg) };
   achOnRoute(page, routeShown.subject);
-  // The page functions build their markup before their first await, so the
-  // view is ready to animate straight away while content keeps loading.
-  const run =
+  const renderPage = () =>
     p === "practice"
       ? pagePractice(
           view,
@@ -443,6 +485,11 @@ async function route() {
             decodeRouteSegment(arg),
             decodeRouteSegment(exerciseArg),
           );
+  // The page functions build their markup before their first await, so the
+  // view is ready to animate straight away while content keeps loading.
+  const run = waiting
+    ? renderWhenContentReady(view, tok, renderPage)
+    : renderPage();
   if (motion) {
     const target =
       motion.kind === "subject"
@@ -463,14 +510,26 @@ async function route() {
 addEventListener("hashchange", route);
 addEventListener("popstate", route);
 
-loadContent()
+// Draw the first page as soon as the manifest is in; packages keep loading.
+manifestReady
   .then(() => {
-    achInit(); // loads stats and starts the achievement popups
+    routingReady = true;
     return route();
   })
   .catch((e) => {
     $("#main").textContent = "Startup error: " + e.message;
   });
+// Achievements credit what is already earned, so they must see the full data.
+contentReady.then(() => {
+  if (!contentFailure) achInit(); // loads stats and starts the achievement popups
+  showLateContentErrors();
+});
+loadContent().catch((e) => {
+  contentFailure = e;
+  // Never leave a page waiting forever on a load that has already failed.
+  resolveManifestReady();
+  resolveContentReady();
+});
 
 let wassimEggActive = false;
 let wassimEggLastStart = -Infinity;

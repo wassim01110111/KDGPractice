@@ -584,6 +584,803 @@ async function enhanceLearningProgress(
   refreshOverview();
 }
 
+// ---------- Download as PDF ----------
+// The PDF comes from the browser's own print engine, fed with a copy of the
+// article that is on screen. That keeps the page's real typography, syntax
+// colours, tables and diagrams, follows the current light/dark theme, gives
+// vector text that can be selected and searched, and paginates properly.
+// The copy is laid out in a hidden frame, so the navigation, sidebar and search
+// box are not printed and the page being read is never touched. The browser's
+// save dialog opens with the file name filled in: choose "Save as PDF".
+const pdfWait = (promise, ms) =>
+  Promise.race([
+    Promise.resolve(promise).catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, ms)),
+  ]);
+
+// The colour(s) the article is really drawn on (its own card, then whatever
+// is behind it), as CSS colours from top-most to bottom-most. Stacking them
+// as gradients lets the browser do any alpha blending itself.
+function pdfBackgroundLayers(element) {
+  const layers = [];
+  for (let node = element; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor;
+    if (!color || color === "transparent") continue;
+    const rgb = color.match(/^rgba?\(([^)]+)\)$/);
+    if (rgb) {
+      const parts = rgb[1].split(/[\s,/]+/).filter(Boolean);
+      const alpha = parts.length > 3 ? Number(parts[3]) : 1;
+      if (alpha === 0) continue;
+      layers.push(color);
+      if (alpha >= 1) return layers;
+      continue;
+    }
+    layers.push(color); // any other colour syntax: treat as opaque
+    return layers;
+  }
+  layers.push(currentTheme() === "dark" ? "#0f1115" : "#ffffff");
+  return layers;
+}
+
+const PDF_SHELL_RESET = {
+  display: "block",
+  position: "static",
+  float: "none",
+  width: "auto",
+  "min-width": "0",
+  "max-width": "none",
+  height: "auto",
+  "min-height": "0",
+  "max-height": "none",
+  margin: "0",
+  padding: "0",
+  border: "0",
+  "border-radius": "0",
+  "box-shadow": "none",
+  background: "none",
+  transform: "none",
+  overflow: "visible",
+  opacity: "1",
+  filter: "none",
+  "backdrop-filter": "none",
+  animation: "none",
+  transition: "none",
+  contain: "none",
+  "content-visibility": "visible",
+};
+
+function pdfPrintCss(layers) {
+  const base = layers[layers.length - 1];
+  const above = layers
+    .slice(0, -1)
+    .map((color) => `linear-gradient(${color}, ${color})`)
+    .join(", ");
+  return `
+@page { margin: 3mm; }
+html {
+  background-color: ${base} !important;
+  ${above ? `background-image: ${above} !important;` : ""}
+  height: auto !important;
+  overflow: visible !important;
+}
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+html, body, .acs-pdf-article, .acs-pdf-article * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+.acs-pdf-article, .acs-pdf-article * {
+  animation: none !important;
+  transition: none !important;
+  content-visibility: visible !important;
+}
+.acs-pdf-article {
+  display: block !important;
+  position: static !important;
+  visibility: visible !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  overflow: visible !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+/* A PDF cannot scroll sideways: wrap code instead of cutting it off. */
+.acs-pdf-article pre {
+  overflow: visible !important;
+  max-width: 100% !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  break-inside: avoid;
+}
+.acs-pdf-article pre code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }
+.acs-pdf-article img, .acs-pdf-article video, .acs-pdf-article canvas { max-width: 100% !important; }
+.acs-pdf-article img { height: auto; }
+.acs-pdf-article .plantuml-preview img { transform: none !important; }
+.acs-pdf-article table { max-width: none !important; }
+.acs-pdf-article tr, .acs-pdf-article figure, .acs-pdf-article blockquote,
+.acs-pdf-article .plantuml-preview { break-inside: avoid; }
+.acs-pdf-article h1, .acs-pdf-article h2, .acs-pdf-article h3,
+.acs-pdf-article h4, .acs-pdf-article h5, .acs-pdf-article h6 { break-after: avoid; }
+.acs-pdf-article p, .acs-pdf-article li { orphans: 3; widows: 3; }
+`;
+}
+
+function pdfCopyAttributes(from, to) {
+  for (const { name, value } of from.attributes) {
+    if (name === "class")
+      to.className = value
+        .split(/\s+/)
+        .filter((c) => c && c !== "route-sliding" && c !== "term-sliding")
+        .join(" ");
+    else if (name === "style") to.style.cssText = value;
+    else to.setAttribute(name, value);
+  }
+}
+
+function pdfResetShell(element) {
+  for (const [property, value] of Object.entries(PDF_SHELL_RESET))
+    element.style.setProperty(property, value, "important");
+}
+
+// Builds the hidden print frame for `source`. Resolves with the frame, its
+// window and how many images (diagrams) were still missing when it gave up.
+async function buildPdfFrame(source, fileName) {
+  const frame = document.createElement("iframe");
+  frame.title = "PDF preview";
+  frame.tabIndex = -1;
+  frame.setAttribute("aria-hidden", "true");
+  // Match the source document's rendered width. Do not impose a generic
+  // viewport width: it creates empty side gutters and can crop wide content.
+  const sourceRect = source.getBoundingClientRect();
+  const sourceWidth = Math.ceil(
+    Math.max(sourceRect.width, source.clientWidth || 0, 1),
+  );
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${sourceWidth}px;height:1px;border:0;margin:0;padding:0;visibility:visible;pointer-events:none`;
+  frame.srcdoc = "<!doctype html><meta charset=utf-8><title></title>";
+  const loaded = new Promise((resolve) =>
+    frame.addEventListener("load", resolve, { once: true }),
+  );
+  document.body.append(frame);
+  await loaded;
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  try {
+    // Same theme, language and custom properties as the live page.
+    pdfCopyAttributes(document.documentElement, doc.documentElement);
+    pdfCopyAttributes(document.body, doc.body);
+    pdfResetShell(doc.body);
+    doc.title = fileName;
+
+    const base = doc.createElement("base");
+    base.href = document.baseURI;
+    doc.head.append(base);
+
+    // Every stylesheet the page uses, so the copy renders identically.
+    const sheetLoads = [];
+    for (const node of document.querySelectorAll(
+      'link[rel~="stylesheet"][href], style',
+    )) {
+      if (node.localName === "link") {
+        if (node.sheet?.disabled) continue;
+        const link = doc.createElement("link");
+        link.rel = "stylesheet";
+        link.href = node.href;
+        if (node.media) link.media = node.media;
+        if (node.crossOrigin !== null) link.crossOrigin = node.crossOrigin;
+        sheetLoads.push(
+          new Promise((resolve) => {
+            link.addEventListener("load", resolve, { once: true });
+            link.addEventListener("error", resolve, { once: true });
+          }),
+        );
+        doc.head.append(link);
+      } else {
+        const style = doc.createElement("style");
+        style.textContent = node.textContent;
+        if (node.media) style.media = node.media;
+        if (node.nonce) style.nonce = node.nonce;
+        doc.head.append(style);
+      }
+    }
+    for (const sheet of document.adoptedStyleSheets || []) {
+      try {
+        const style = doc.createElement("style");
+        style.textContent = [...sheet.cssRules]
+          .map((r) => r.cssText)
+          .join("\n");
+        doc.head.append(style);
+      } catch {
+        /* a sheet that cannot be read is simply left out */
+      }
+    }
+    const print = doc.createElement("style");
+    print.textContent = pdfPrintCss(pdfBackgroundLayers(source));
+    if (document.querySelector("style[nonce]"))
+      print.nonce = document.querySelector("style[nonce]").nonce;
+    doc.head.append(print);
+
+    // Rebuild the chain of ancestors (as empty shells) so selectors such as
+    // `.reference-layout .md h2` still match, then drop the article inside.
+    const chain = [];
+    for (
+      let node = source.parentElement;
+      node && node !== document.body && node !== document.documentElement;
+      node = node.parentElement
+    )
+      chain.unshift(node);
+    let mount = doc.body;
+    for (const ancestor of chain) {
+      const shell = doc.createElement(ancestor.localName);
+      pdfCopyAttributes(ancestor, shell);
+      pdfResetShell(shell);
+      mount.append(shell);
+      mount = shell;
+    }
+
+    const article = doc.importNode(source, true);
+    article.classList.add("acs-pdf-article");
+    // On-screen-only state: search highlights, diagram pan/zoom, lazy images.
+    article
+      .querySelectorAll(".reference-search-match")
+      .forEach((match) =>
+        match.replaceWith(doc.createTextNode(match.textContent)),
+      );
+    article.normalize();
+    // Expand overflow/table containers only after stylesheet loading, then
+    // scroll them to their limits to trigger any lazy-rendered table rows.
+    article.querySelectorAll(".plantuml-preview").forEach((box) => {
+      box.querySelectorAll(".loading-note").forEach((note) => note.remove());
+      box.querySelectorAll("img").forEach((image) => {
+        image.style.display = "";
+        image.style.transform = "";
+      });
+    });
+    article.querySelectorAll("img").forEach((image) => {
+      image.removeAttribute("loading");
+      image.decoding = "sync";
+    });
+    mount.append(article);
+
+    await pdfWait(Promise.all(sheetLoads), 10_000);
+    void doc.body.offsetHeight; // force styles and layout before measuring
+
+    // Sweep scrollable elements so lazy/virtualized content has a chance to
+    // render. Repeated passes handle nested scroll regions such as table cards.
+    const scrollNodes = [...article.querySelectorAll("*")].filter((element) => {
+      const style = win.getComputedStyle(element);
+      return (
+        element.scrollHeight > element.clientHeight + 2 ||
+        element.scrollWidth > element.clientWidth + 2 ||
+        /auto|scroll/.test(
+          `${style.overflow} ${style.overflowX} ${style.overflowY}`,
+        )
+      );
+    });
+    for (const element of scrollNodes) {
+      element.scrollTop = element.scrollHeight;
+      element.scrollLeft = element.scrollWidth;
+    }
+    void article.offsetHeight;
+    for (const element of scrollNodes) {
+      element.scrollTop = 0;
+      element.scrollLeft = 0;
+    }
+
+    // Remove scrolling/clipping from table wrappers and ancestors, including
+    // nested wrappers. Preserve normal text width unless a table requires it.
+    article.querySelectorAll("table").forEach((table) => {
+      table.style.setProperty("width", "max-content", "important");
+      table.style.setProperty("min-width", "max-content", "important");
+      table.style.setProperty("max-width", "none", "important");
+      table.style.setProperty("overflow", "visible", "important");
+      for (
+        let parent = table.parentElement;
+        parent && parent !== article;
+        parent = parent.parentElement
+      ) {
+        parent.style.setProperty("overflow", "visible", "important");
+        parent.style.setProperty("overflow-x", "visible", "important");
+        parent.style.setProperty("overflow-y", "visible", "important");
+        parent.style.setProperty("height", "auto", "important");
+        parent.style.setProperty("max-height", "none", "important");
+        parent.style.setProperty("min-height", "0", "important");
+        parent.style.setProperty("max-width", "none", "important");
+        parent.style.setProperty("width", "max-content", "important");
+      }
+    });
+    // Also open generic overflow containers that are not table wrappers.
+    article.querySelectorAll("*").forEach((element) => {
+      const style = win.getComputedStyle(element);
+      if (
+        /auto|scroll|hidden|clip/.test(
+          `${style.overflow} ${style.overflowX} ${style.overflowY}`,
+        ) ||
+        element.scrollHeight > element.clientHeight + 2
+      ) {
+        element.style.setProperty("overflow", "visible", "important");
+        element.style.setProperty("overflow-x", "visible", "important");
+        element.style.setProperty("overflow-y", "visible", "important");
+        element.style.setProperty("height", "auto", "important");
+        element.style.setProperty("max-height", "none", "important");
+        element.style.setProperty("min-height", "0", "important");
+      }
+    });
+    void article.offsetHeight;
+    await pdfWait(doc.fonts?.ready, 5_000);
+    const images = [...article.querySelectorAll("img")];
+    await pdfWait(
+      Promise.all(
+        images.map((image) =>
+          image.complete
+            ? null
+            : new Promise((resolve) => {
+                image.addEventListener("load", resolve, { once: true });
+                image.addEventListener("error", resolve, { once: true });
+              }),
+        ),
+      ),
+      20_000,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 60)); // let layout settle
+    const missing = images.filter(
+      (image) => !image.complete || image.naturalWidth === 0,
+    ).length;
+    return { frame, win, missing };
+  } catch (error) {
+    frame.remove();
+    throw error;
+  }
+}
+
+let pdfExportBusy = false;
+let pdfExportController = null;
+let pdfLibraryPromise = null;
+
+function cancelPdfExport(reason = "PDF export cancelled.") {
+  if (pdfExportController && !pdfExportController.signal.aborted) {
+    pdfExportController.abort(reason);
+  }
+}
+
+function throwIfPdfAborted(signal) {
+  if (signal?.aborted) {
+    const error = new Error(
+      typeof signal.reason === "string"
+        ? signal.reason
+        : "PDF export cancelled.",
+    );
+    error.name = "AbortError";
+    throw error;
+  }
+}
+// Load the client-side PDF renderer only when the user requests a PDF.
+// This creates and downloads a PDF Blob directly; it does not open print UI.
+async function loadPdfLibraries() {
+  if (window.html2canvas && window.jspdf?.jsPDF) return;
+  if (!pdfLibraryPromise) {
+    pdfLibraryPromise = (async () => {
+      const loadScript = (src) =>
+        new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () =>
+            reject(new Error("Could not load PDF export library"));
+          document.head.append(script);
+        });
+      if (!window.html2canvas)
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+      if (!window.jspdf?.jsPDF)
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+    })().catch((error) => {
+      pdfLibraryPromise = null;
+      throw error;
+    });
+  }
+  await pdfLibraryPromise;
+}
+
+async function exportToPdf({
+  source,
+  liveFrame = null,
+  fileName,
+  signal,
+  onProgress = () => {},
+}) {
+  if (pdfExportBusy)
+    throw new Error(
+      "A previous PDF export is still stopping. Please try again shortly.",
+    );
+  pdfExportBusy = true;
+  let frame = null;
+  let missing = 0;
+  try {
+    throwIfPdfAborted(signal);
+    onProgress({ phase: "Loading PDF tools" });
+    await loadPdfLibraries();
+    throwIfPdfAborted(signal);
+    let captureTarget = source;
+    if (liveFrame) {
+      const doc = liveFrame.contentDocument;
+      if (!doc?.documentElement) throw new Error("The page is not ready yet");
+      captureTarget = doc.body || doc.documentElement;
+    } else {
+      const built = await buildPdfFrame(source, fileName);
+      throwIfPdfAborted(signal);
+      frame = built.frame;
+      captureTarget = frame.contentDocument?.querySelector(".acs-pdf-article");
+      missing = built.missing;
+      if (!captureTarget)
+        throw new Error("Could not prepare the article for export");
+    }
+
+    const contentWidth = Math.max(
+      captureTarget.scrollWidth || 0,
+      captureTarget.clientWidth || 0,
+      1,
+    );
+    captureTarget.style.setProperty("width", `${contentWidth}px`, "important");
+    captureTarget.style.setProperty("max-width", "none", "important");
+    captureTarget.style.setProperty("min-width", "0", "important");
+    captureTarget.style.setProperty("height", "auto", "important");
+    captureTarget.style.setProperty("max-height", "none", "important");
+    captureTarget.style.setProperty("overflow", "visible", "important");
+    void captureTarget.offsetHeight;
+    const contentHeight = Math.max(
+      captureTarget.scrollHeight || 0,
+      captureTarget.getBoundingClientRect().height || 0,
+      1,
+    );
+    const targetRect = captureTarget.getBoundingClientRect();
+    // A 1x capture is substantially faster and uses far less memory than
+    // devicePixelRatio=2, while remaining crisp for normal on-screen reading.
+    const scale = 1;
+    const cssPixelToMm = 25.4 / 96;
+
+    // Build page ranges at major headings. A very long section is further
+    // divided into manageable slices so browser canvas-height limits cannot
+    // silently truncate the bottom of the export. Pages retain the document's
+    // natural width; there is no A4/Letter scaling.
+    const headingNodes = [...captureTarget.querySelectorAll("h1, h2")];
+    const headingOffsets = headingNodes
+      .map((heading) =>
+        Math.max(
+          0,
+          Math.round(heading.getBoundingClientRect().top - targetRect.top),
+        ),
+      )
+      .filter((offset) => offset > 24 && offset < contentHeight - 24)
+      .sort((a, b) => a - b);
+    const maxSliceHeight = 9000;
+    const boundaries = [0];
+    for (const offset of headingOffsets) {
+      const last = boundaries[boundaries.length - 1];
+      if (offset - last > 300 && offset - last < maxSliceHeight)
+        boundaries.push(offset);
+      else if (offset - last >= maxSliceHeight) {
+        let split = last + maxSliceHeight;
+        while (split < offset) {
+          boundaries.push(split);
+          split += maxSliceHeight;
+        }
+        if (offset - boundaries[boundaries.length - 1] > 300)
+          boundaries.push(offset);
+      }
+    }
+    while (contentHeight - boundaries[boundaries.length - 1] > maxSliceHeight) {
+      boundaries.push(boundaries[boundaries.length - 1] + maxSliceHeight);
+    }
+    boundaries.push(contentHeight);
+    const pageRanges = boundaries.slice(0, -1).map((top, index) => ({
+      top,
+      bottom: boundaries[index + 1],
+      height: Math.max(1, boundaries[index + 1] - top),
+    }));
+    const pageForY = (y) => {
+      const index = pageRanges.findIndex(
+        (range, i) =>
+          y >= range.top && (y < range.bottom || i === pageRanges.length - 1),
+      );
+      return Math.max(0, index);
+    };
+
+    const { jsPDF } = window.jspdf;
+    const firstPageWidthMm = contentWidth * cssPixelToMm;
+    const firstPageHeightMm = pageRanges[0].height * cssPixelToMm;
+    const pdf = new jsPDF({
+      orientation:
+        firstPageWidthMm > firstPageHeightMm ? "landscape" : "portrait",
+      unit: "mm",
+      format: [firstPageWidthMm, firstPageHeightMm],
+      compress: true,
+      hotfixes: ["px_scaling"],
+    });
+
+    // Render each section/page separately. This avoids the browser's maximum
+    // canvas dimension/area limits, which can truncate a single giant canvas.
+    const pageTimes = [];
+    for (let pageIndex = 0; pageIndex < pageRanges.length; pageIndex++) {
+      throwIfPdfAborted(signal);
+      const range = pageRanges[pageIndex];
+      const pageStartedAt = performance.now();
+      onProgress({
+        phase: "Rendering pages",
+        page: pageIndex + 1,
+        pages: pageRanges.length,
+        etaSeconds: pageTimes.length
+          ? Math.max(
+              1,
+              Math.ceil(
+                ((pageTimes.reduce((sum, value) => sum + value, 0) /
+                  pageTimes.length) *
+                  (pageRanges.length - pageIndex)) /
+                  1000,
+              ),
+            )
+          : null,
+      });
+      const pageCanvas = await window.html2canvas(captureTarget, {
+        scale,
+        backgroundColor: currentTheme() === "dark" ? "#0f1115" : "#ffffff",
+        useCORS: true,
+        logging: false,
+        x: 0,
+        y: range.top,
+        width: contentWidth,
+        height: range.height,
+        windowWidth: contentWidth,
+        windowHeight: contentHeight,
+        scrollX: 0,
+        scrollY: 0,
+      });
+      if (!pageCanvas.width || !pageCanvas.height)
+        throw new Error(`PDF page ${pageIndex + 1} is empty`);
+      const pageWidthMm = contentWidth * cssPixelToMm;
+      const pageHeightMm = range.height * cssPixelToMm;
+      if (pageIndex > 0)
+        pdf.addPage(
+          [pageWidthMm, pageHeightMm],
+          pageWidthMm > pageHeightMm ? "landscape" : "portrait",
+        );
+      else if (Math.abs(pageHeightMm - firstPageHeightMm) > 0.1) pdf.setPage(1);
+      pdf.addImage(
+        pageCanvas.toDataURL("image/jpeg", 0.86),
+        "JPEG",
+        0,
+        0,
+        pageWidthMm,
+        pageHeightMm,
+        undefined,
+        "FAST",
+      );
+      pageCanvas.width = 1;
+      pageCanvas.height = 1;
+      pageTimes.push(performance.now() - pageStartedAt);
+      throwIfPdfAborted(signal);
+    }
+
+    onProgress({ phase: "Adding searchable text" });
+    throwIfPdfAborted(signal);
+    // Add an invisible selectable text layer, assigning each text line to the
+    // page containing its DOM position. Coordinates are local to that page.
+    const pxToMm = cssPixelToMm;
+    const walker = captureTarget.ownerDocument.createTreeWalker(
+      captureTarget,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim())
+            return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent || parent.closest("script, style, noscript, svg"))
+            return NodeFilter.FILTER_REJECT;
+          const style =
+            captureTarget.ownerDocument.defaultView.getComputedStyle(parent);
+          if (
+            style.display === "none" ||
+            style.visibility === "hidden" ||
+            Number(style.opacity) === 0
+          )
+            return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      },
+    );
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      const parent = textNode.parentElement;
+      const win = captureTarget.ownerDocument.defaultView;
+      const style = win.getComputedStyle(parent);
+      const fontPt = (parseFloat(style.fontSize) || 16) * 0.75;
+      const fontStyle = `${style.fontWeight >= 600 || style.fontWeight === "bold" ? "bold" : "normal"}${style.fontStyle === "italic" ? "italic" : ""}`;
+      pdf.setFont("helvetica", fontStyle);
+      pdf.setFontSize(fontPt);
+      pdf.setTextColor(0, 0, 0);
+      let lineText = "",
+        lineTop = null,
+        lineLeft = 0,
+        lineBottom = 0;
+      let linePage = -1;
+      const flushLine = () => {
+        if (!lineText || linePage < 0) return;
+        const pageRange = pageRanges[linePage];
+        const x = Math.max(0, (lineLeft - targetRect.left) * pxToMm);
+        const y = Math.max(
+          0,
+          (lineBottom - targetRect.top - pageRange.top) * pxToMm,
+        );
+        pdf.setPage(linePage + 1);
+        pdf.text(lineText, x, y, {
+          renderingMode: "invisible",
+          baseline: "alphabetic",
+        });
+        lineText = "";
+      };
+      for (let i = 0; i < textNode.nodeValue.length; i++) {
+        const range = captureTarget.ownerDocument.createRange();
+        range.setStart(textNode, i);
+        range.setEnd(textNode, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
+        const top = Math.round(rect.top * 2) / 2;
+        const currentPage = pageForY(rect.top - targetRect.top);
+        if (
+          lineText &&
+          (Math.abs(top - lineTop) > 1.5 || currentPage !== linePage)
+        )
+          flushLine();
+        if (!lineText) {
+          lineTop = top;
+          lineLeft = rect.left;
+          lineBottom = rect.bottom;
+          linePage = currentPage;
+        }
+        lineText += textNode.nodeValue[i];
+        lineBottom = Math.max(lineBottom, rect.bottom);
+      }
+      flushLine();
+    }
+
+    // Preserve native hyperlinks and the reader's JS [data-a] section links.
+    const doc = captureTarget.ownerDocument;
+    const clickableElements = [
+      ...captureTarget.querySelectorAll("a[href], [data-a]"),
+    ];
+    const resolveAnchorTarget = (value) => {
+      if (!value || value === "#") return null;
+      let id = value.startsWith("#") ? value.slice(1) : value;
+      try {
+        id = decodeURIComponent(id);
+      } catch (_) {}
+      return (
+        doc.getElementById(id) ||
+        doc.querySelector(`[name="${CSS.escape(id)}"]`)
+      );
+    };
+    for (const element of clickableElements) {
+      const dataTarget = element.getAttribute("data-a");
+      const href = element.getAttribute("href");
+      if (!dataTarget && (!href || href.trim().startsWith("javascript:")))
+        continue;
+      const rects = [...element.getClientRects()].filter(
+        (r) => r.width > 0 && r.height > 0,
+      );
+      let options = null;
+      const internalTarget = dataTarget
+        ? resolveAnchorTarget(dataTarget)
+        : href?.startsWith("#")
+          ? resolveAnchorTarget(href)
+          : null;
+      if (internalTarget) {
+        const destinationY =
+          internalTarget.getBoundingClientRect().top - targetRect.top;
+        options = {
+          pageNumber: pageForY(destinationY),
+          top: Math.max(
+            0,
+            (destinationY - pageRanges[pageForY(destinationY)].top) * pxToMm,
+          ),
+          left: 0,
+        };
+      } else if (!dataTarget && href) {
+        try {
+          const url = new URL(href, doc.baseURI);
+          const sameDocument =
+            url.origin === doc.location.origin &&
+            url.pathname === doc.location.pathname &&
+            url.search === doc.location.search;
+          if (sameDocument && url.hash) {
+            const target = resolveAnchorTarget(url.hash);
+            if (target) {
+              const destinationY =
+                target.getBoundingClientRect().top - targetRect.top;
+              const destinationPage = pageForY(destinationY);
+              options = {
+                pageNumber: destinationPage,
+                top: Math.max(
+                  0,
+                  (destinationY - pageRanges[destinationPage].top) * pxToMm,
+                ),
+                left: 0,
+              };
+            }
+          } else options = { url: url.href };
+        } catch (_) {}
+      }
+      if (!options) continue;
+      for (const rect of rects) {
+        const centerY = rect.top - targetRect.top + rect.height / 2;
+        const pageIndex = pageForY(centerY);
+        const range = pageRanges[pageIndex];
+        const x = Math.max(0, (rect.left - targetRect.left) * pxToMm);
+        const y = Math.max(0, (rect.top - targetRect.top - range.top) * pxToMm);
+        pdf.setPage(pageIndex + 1);
+        pdf.link(
+          x,
+          y,
+          Math.max(0.1, rect.width * pxToMm),
+          Math.max(0.1, rect.height * pxToMm),
+          options,
+        );
+      }
+    }
+
+    throwIfPdfAborted(signal);
+    onProgress({ phase: "Saving PDF" });
+    const safeName =
+      `${fileName || "Summary"}`.replace(/[^\w\- .()]/g, " ").trim() ||
+      "Summary";
+    pdf.save(`${safeName}.pdf`);
+    return { missing };
+  } finally {
+    frame?.remove();
+    pdfExportBusy = false;
+  }
+}
+
+function pdfDownloadIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const path = document.createElementNS(ns, "path");
+  for (const [name, value] of Object.entries({
+    viewBox: "0 0 24 24",
+    width: "16",
+    height: "16",
+    "aria-hidden": "true",
+    focusable: "false",
+  }))
+    svg.setAttribute(name, value);
+  for (const [name, value] of Object.entries({
+    d: "M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  }))
+    path.setAttribute(name, value);
+  svg.append(path);
+  return svg;
+}
+
 const LIBRARY_VIEWS = {
   reader: {
     key: "referenceFiles",
@@ -593,6 +1390,7 @@ const LIBRARY_VIEWS = {
     intro: "Choose a subject to browse its guide.",
     empty: "No summary files configured.",
     noun: "summary",
+    pdf: true, // shows the "Download as PDF" button
   },
   canvas: {
     key: "canvasFiles",
@@ -764,7 +1562,7 @@ function pageMockExam(root, subjectArg = "") {
                 ? "The package could not be loaded or contains no exercises."
                 : !validTime
                   ? "Set a positive time value (in minutes) in the manifest."
-                  : `${exercises.length} questions · ${exam.time} minutes`;
+                  : `${exercises.length} questions Ã‚Â· ${exam.time} minutes`;
             return h(
               "section",
               { class: "exam-setup-card card" },
@@ -809,7 +1607,7 @@ function pageMockExam(root, subjectArg = "") {
                       location.hash = `#/exam/${encodeURIComponent(JSON.stringify(request))}`;
                     },
                   },
-                  h("span", { "aria-hidden": "true" }, "▶"),
+                  h("span", { "aria-hidden": "true" }, "Ã¢â€“Â¶"),
                   " Start mock exam",
                 ),
               ),
@@ -1124,6 +1922,134 @@ async function pageLibrary(root, arg, termArg, view) {
     );
     return slideAnim;
   };
+
+  // ----- "Download as PDF" (Summaries only) -----
+  let pdfControls = "";
+
+  if (view.pdf) {
+    const pdfLabel = h("span", {}, "Download as PDF");
+
+    const pdfStatus = h("span", {
+      class: "reference-pdf-status",
+      role: "status",
+      "aria-live": "polite",
+    });
+
+    const pdfButton = h(
+      "button",
+      {
+        type: "button",
+        class: "sec reference-pdf-button",
+        title: "Save this summary as a PDF, exactly as it appears here",
+
+        onclick: async () => {
+          if (pdfButton.disabled) return;
+
+          pdfStatus.textContent = "";
+
+          if (!pageShown) {
+            pdfStatus.textContent =
+              "The summary is still loading. Please try again in a moment.";
+            return;
+          }
+
+          const term = cur.terms[termIndex];
+
+          const fileName =
+            `${globalThis.Core.initcap(cur.id)} - ${term.label}`
+              .replace(/[\\/:*?"<>|]+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim() || "Summary";
+
+          const controller = new AbortController();
+          pdfExportController = controller;
+
+          pdfButton.disabled = true;
+          pdfButton.setAttribute("aria-busy", "true");
+
+          const startedAt = performance.now();
+
+          pdfLabel.textContent = "Preparing PDF...";
+
+          const updateProgress = ({ phase, page, pages, etaSeconds }) => {
+            if (controller.signal.aborted) return;
+
+            if (phase === "Rendering pages") {
+              const eta =
+                etaSeconds == null
+                  ? "estimating time..."
+                  : `approximately ${etaSeconds}s remaining`;
+
+              pdfLabel.textContent = `PDF ${page}/${pages} · ${eta}`;
+            } else {
+              pdfLabel.textContent = `${phase}...`;
+            }
+
+            const elapsed = Math.max(
+              1,
+              Math.round((performance.now() - startedAt) / 1000),
+            );
+
+            pdfButton.title = `${phase}${page ? ` · Page ${page} of ${pages}` : ""} · Elapsed time: ${elapsed}s`;
+          };
+
+          try {
+            const { missing } = await exportToPdf({
+              source: body,
+              liveFrame: frame,
+              fileName,
+              signal: controller.signal,
+              onProgress: updateProgress,
+            });
+
+            if (missing) {
+              pdfStatus.textContent = `${missing} diagram${missing === 1 ? "" : "s"} had not finished loading and may be missing from the PDF.`;
+            }
+          } catch (error) {
+            if (error.name === "AbortError") {
+              pdfStatus.textContent = error.message;
+            } else {
+              pdfStatus.textContent = `Could not prepare the PDF: ${error.message}`;
+            }
+          } finally {
+            if (pdfExportController === controller) {
+              pdfExportController = null;
+            }
+
+            pdfButton.disabled = false;
+            pdfButton.removeAttribute("aria-busy");
+
+            pdfLabel.textContent = "Download as PDF";
+
+            pdfButton.title =
+              "Save this summary as a PDF. Switching subjects or terms cancels the export.";
+          }
+        },
+      },
+      pdfDownloadIcon(),
+      pdfLabel,
+    );
+
+    Object.assign(pdfButton.style, {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "0.45em",
+    });
+
+    pdfControls = h("div", {}, pdfButton, pdfStatus);
+
+    Object.assign(pdfControls.style, {
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: "0.5rem 0.75rem",
+      marginTop: "0.85rem",
+    });
+
+    pdfStatus.style.fontSize = "0.85em";
+    pdfStatus.style.opacity = "0.8";
+  }
+
   const heading = h(
     "section",
     { class: "reference-heading" },
@@ -1133,6 +2059,7 @@ async function pageLibrary(root, arg, termArg, view) {
       h("p", { class: "eyebrow" }, view.eyebrow),
       h("h1", {}, view.title),
       h("p", { class: "reference-intro" }, view.intro),
+      pdfControls,
     ),
     tabs,
     termSlider,
@@ -1235,6 +2162,7 @@ async function pageLibrary(root, arg, termArg, view) {
     currentDoc = document;
   };
   readerSearchCleanup = () => {
+    cancelPdfExport("PDF export cancelled because you changed page.");
     viewport?.removeEventListener("resize", scheduleSearchPanelViewportSync);
     viewport?.removeEventListener("scroll", scheduleSearchPanelViewportSync);
     removeEventListener("scroll", scheduleSearchPanelViewportSync);
@@ -1677,6 +2605,8 @@ async function pageLibrary(root, arg, termArg, view) {
       });
   };
   async function showTerm(index, userSwitch = false, direction = 0) {
+    if (index !== termIndex)
+      cancelPdfExport("PDF export cancelled because you changed term.");
     const token = ++loadToken,
       term = cur.terms[index],
       previousIndex = termIndex,
@@ -1705,7 +2635,7 @@ async function pageLibrary(root, arg, termArg, view) {
     forgetHighlights();
     teardownFrame();
     body.className = "md";
-    body.replaceChildren(loadingNote("Loading reference content…"));
+    body.replaceChildren(loadingNote("Loading reference contentÃ¢â‚¬Â¦"));
     // If the next page is slow, stop hiding the card so "Loading\u2026" shows.
     const reveal = slide
       ? setTimeout(() => token === loadToken && stopSlide(), 260)

@@ -278,6 +278,32 @@
     "app-progress.js",
     "app-routing.js",
   ];
+
+  // Start every download at once. The sections still *execute* strictly in the
+  // order above (they share top-level declarations), but their downloads no
+  // longer queue behind each other, and content/manifest.json is requested
+  // alongside them instead of only after the last section has run. These are
+  // browser hints only: if one is blocked or ignored, the loader below behaves
+  // exactly as before.
+  const preload = (url, as, crossOrigin) => {
+    try {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = as;
+      link.href = url;
+      if (crossOrigin) link.crossOrigin = crossOrigin;
+      if (loaderNonce) link.nonce = loaderNonce;
+      (document.head || document.documentElement).append(link);
+    } catch (_) { /* hints are optional */ }
+  };
+  const withCacheBust = (value) => {
+    const url = new URL(value, base);
+    if (forceCacheBust) url.searchParams.set("__acs_nocache", forceCacheBust);
+    return url.href;
+  };
+  modules.forEach((name) => preload(withCacheBust(name), "script"));
+  preload(withCacheBust(new URL("content/manifest.json", document.baseURI).href), "fetch", "anonymous");
+
   const bootstrap = document.createElement("div");
   bootstrap.className = "app-bootstrap-progress";
   bootstrap.setAttribute("role", "status");
