@@ -297,7 +297,7 @@ S --> M : bookingDetails(status, placesLeft)
 3. After logging in, the member requests to book a group class.
 4. The system returns the booking details.
 
-**3.&#x20;**`loop`**&#x20;(Loop Fragment)**
+**3. `loop`(Loop Fragment)**
 
 - Repeats a group of messages while a condition holds or for a specified number of iterations.
 - The guard (condition) is written inside the loop frame.
