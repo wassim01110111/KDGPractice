@@ -1,0 +1,3036 @@
+{
+  "schemaVersion": 1,
+  "packageId": "sql-relational-learning-term-2",
+  "version": "1.0.0",
+  "term": 2,
+  "datasets": {
+    "learn01-model-implementation": {
+      "version": "1",
+      "title": "From logical to physical model",
+      "sql": "-- A small reference model. Exercises create their own uniquely named practice tables.\nCREATE TABLE model_departments (\n    department_id INTEGER PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE model_employees (\n    employee_id INTEGER PRIMARY KEY,\n    employee_name VARCHAR(60) NOT NULL,\n    department_id INTEGER REFERENCES model_departments (department_id)\n);\n\nCREATE TABLE model_orders (\n    order_no INTEGER PRIMARY KEY,\n    order_date DATE NOT NULL\n);\n\nCREATE TABLE model_order_lines (\n    order_no INTEGER NOT NULL REFERENCES model_orders (order_no),\n    line_no INTEGER NOT NULL,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (order_no, line_no)\n);\n\nINSERT INTO model_departments VALUES (1, 'Sales'), (2, 'Research');\nINSERT INTO model_employees VALUES (101, 'Amina', 1), (102, 'Jonas', 1), (103, 'Mila', 2);\nINSERT INTO model_orders VALUES (5001, DATE '2026-03-10');\nINSERT INTO model_order_lines VALUES (5001, 1, 900, 2), (5001, 2, 901, 1);\n"
+    },
+    "learn02-ddl-and-metadata": {
+      "version": "1",
+      "title": "DDL introduction and database metadata",
+      "sql": "CREATE TABLE departments (\n    department_id INTEGER CONSTRAINT pk_departments PRIMARY KEY,\n    department_name VARCHAR(40) CONSTRAINT uq_departments_name UNIQUE NOT NULL\n);\nCREATE TABLE employees (\n    employee_id INTEGER CONSTRAINT pk_employees PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL,\n    salary NUMERIC(8,2) CHECK (salary >= 0),\n    department_id INTEGER REFERENCES departments (department_id)\n);\nCREATE TABLE projects (\n    project_id INTEGER CONSTRAINT pk_projects PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL,\n    department_id INTEGER REFERENCES departments (department_id)\n);\nCREATE TABLE tasks (\n    task_id INTEGER CONSTRAINT pk_tasks PRIMARY KEY,\n    employee_id INTEGER REFERENCES employees (employee_id),\n    project_id INTEGER REFERENCES projects (project_id),\n    hours NUMERIC(5,2) CHECK (hours >= 0)\n);\nCREATE VIEW department_directory AS SELECT department_id, department_name FROM departments;\nINSERT INTO departments VALUES (10, 'Sales'), (20, 'Research'), (30, 'Support');\nINSERT INTO employees VALUES (1, 'Amina', 3200.00, 10), (2, 'Jonas', 4100.00, 20), (3, 'Mila', 2950.00, NULL);\nINSERT INTO projects VALUES (100, 'Customer Portal', 10), (200, 'Lab Upgrade', 20);\nINSERT INTO tasks VALUES (1000, 1, 100, 4.5), (1001, 2, 200, 6.0), (1002, 1, 200, NULL);\n"
+    },
+    "learn03-create-table": {
+      "version": "1",
+      "title": "CREATE TABLE, data types, defaults and constraints",
+      "sql": "CREATE TABLE departments (\n    department_id INTEGER CONSTRAINT pk_ct_departments PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL\n);\nCREATE TABLE course_sections (\n    section_id INTEGER NOT NULL,\n    campus_code CHAR(3) NOT NULL,\n    section_name VARCHAR(40) NOT NULL,\n    CONSTRAINT pk_course_sections PRIMARY KEY (section_id, campus_code)\n);\nINSERT INTO departments VALUES (10, 'Sales'), (20, 'Research');\nINSERT INTO course_sections VALUES (1, 'ANT', 'Morning'), (1, 'BRU', 'Evening');\n"
+    },
+    "learn04-dml": {
+      "version": "1",
+      "title": "INSERT, UPDATE, DELETE and constraint enforcement",
+      "sql": "CREATE TABLE departments (\n    department_id INTEGER CONSTRAINT pk_dml_departments PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL,\n    region_id INTEGER NOT NULL\n);\nCREATE TABLE regions (\n    region_id INTEGER CONSTRAINT pk_dml_regions PRIMARY KEY,\n    region_name VARCHAR(40) NOT NULL\n);\nCREATE TABLE employees (\n    employee_id INTEGER CONSTRAINT pk_dml_employees PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL,\n    last_name VARCHAR(30) NOT NULL,\n    department_id INTEGER REFERENCES departments (department_id),\n    salary NUMERIC(8,2) DEFAULT 2500.00 CHECK (salary >= 0),\n    start_date DATE DEFAULT CURRENT_DATE,\n    parking_spot INTEGER UNIQUE\n);\nCREATE TABLE projects (\n    project_id INTEGER CONSTRAINT pk_dml_projects PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL,\n    department_id INTEGER REFERENCES departments (department_id)\n);\nCREATE TABLE tasks (\n    employee_id INTEGER NOT NULL REFERENCES employees (employee_id),\n    project_id INTEGER NOT NULL REFERENCES projects (project_id),\n    hours NUMERIC(5,2),\n    CONSTRAINT pk_dml_tasks PRIMARY KEY (employee_id, project_id)\n);\nCREATE TABLE project_notes (\n    note_id INTEGER CONSTRAINT pk_project_notes PRIMARY KEY,\n    employee_id INTEGER REFERENCES employees (employee_id),\n    note_text VARCHAR(100)\n);\nINSERT INTO regions VALUES (1, 'North'), (2, 'South');\nINSERT INTO departments VALUES (10, 'Sales', 1), (20, 'Research', 1), (30, 'Support', 2), (40, 'Archive', 2);\nINSERT INTO employees VALUES\n(1, 'Amina', 'Khan', 10, 3200.00, DATE '2024-02-01', 11),\n(2, 'Jonas', 'Peeters', 20, 4100.00, DATE '2023-06-15', 12),\n(3, 'Suzan', 'Mertens', 10, 2950.00, DATE '2025-01-20', 13),\n(4, 'Mila', 'Jacobs', 30, 3600.00, DATE '2022-09-10', NULL);\nINSERT INTO projects VALUES (100, 'Customer Portal', 10), (200, 'Lab Upgrade', 20), (300, 'Help Desk', 30);\nINSERT INTO tasks VALUES (1, 100, 4.5), (2, 200, 6.0), (3, 100, NULL);\nINSERT INTO project_notes VALUES (1, 3, 'Review draft'), (2, 1, 'Client feedback'), (3, 2, 'Test report');\n"
+    },
+    "learn05-truncate-drop": {
+      "version": "1",
+      "title": "TRUNCATE and DROP TABLE",
+      "sql": "CREATE TABLE staging_rows (\n    staging_id INTEGER PRIMARY KEY,\n    payload VARCHAR(60)\n);\nINSERT INTO staging_rows VALUES (1, 'alpha'), (2, 'beta'), (3, 'gamma');\nCREATE TABLE import_batches (\n    batch_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    batch_label VARCHAR(30) NOT NULL\n);\nINSERT INTO import_batches (batch_label) VALUES ('first'), ('second');\nCREATE TABLE temp_departments (\n    department_id INTEGER PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL\n);\nCREATE TABLE temp_employees (\n    employee_id INTEGER PRIMARY KEY,\n    department_id INTEGER REFERENCES temp_departments (department_id),\n    employee_name VARCHAR(40) NOT NULL\n);\nINSERT INTO temp_departments VALUES (1, 'Sales'), (2, 'Research');\nINSERT INTO temp_employees VALUES (10, 1, 'Amina'), (20, 2, 'Jonas');\nCREATE TABLE projects (\n    project_id INTEGER PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE tasks (\n    task_id INTEGER PRIMARY KEY,\n    project_id INTEGER REFERENCES projects (project_id)\n);\nINSERT INTO projects VALUES (1, 'Portal'), (2, 'Archive');\nINSERT INTO tasks VALUES (100, 1), (101, 2);\nCREATE TABLE archived_notes (note_id INTEGER PRIMARY KEY, note_text VARCHAR(100));\nINSERT INTO archived_notes VALUES (1, 'Old note');\n"
+    },
+    "learn06-alter-table": {
+      "version": "1",
+      "title": "ALTER TABLE and identity columns",
+      "sql": "CREATE TABLE employee_profiles (\n    profile_id INTEGER CONSTRAINT pk_employee_profiles PRIMARY KEY,\n    last_name VARCHAR(30) NOT NULL,\n    salary NUMERIC(8,2) DEFAULT 2500.00,\n    parking_spot INTEGER,\n    middle_name VARCHAR(30),\n    status VARCHAR(12) DEFAULT 'ACTIVE'\n);\nINSERT INTO employee_profiles VALUES\n(1, 'KHAN', 3200.00, 11, NULL, 'ACTIVE'),\n(2, 'PEETERS', 4100.00, NULL, 'Jan', 'ACTIVE'),\n(3, 'JACOBS', 2950.00, 13, NULL, 'INACTIVE');\nCREATE TABLE identity_imports (\n    family_id NUMERIC(5),\n    last_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE identity_always_records (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    label VARCHAR(40) NOT NULL\n);\nCREATE TABLE identity_default_records (\n    record_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    label VARCHAR(40) NOT NULL\n);\n"
+    },
+    "learn07-set-operators": {
+      "version": "1",
+      "title": "Set operators",
+      "sql": "CREATE TABLE employee_locations (\n    employee_id INTEGER PRIMARY KEY,\n    location VARCHAR(40) NOT NULL\n);\nCREATE TABLE office_locations (\n    office_id INTEGER PRIMARY KEY,\n    location VARCHAR(40) NOT NULL\n);\nCREATE TABLE project_locations (\n    project_id INTEGER PRIMARY KEY,\n    location VARCHAR(40) NOT NULL\n);\nINSERT INTO employee_locations VALUES\n(1, 'Antwerp'), (2, 'Brussels'), (3, 'Ghent'), (4, 'Antwerp'), (5, 'Maastricht'), (6, 'maastricht');\nINSERT INTO office_locations VALUES\n(10, 'Antwerp'), (20, 'Brussels'), (30, 'Leuven'), (40, 'Leuven');\nINSERT INTO project_locations VALUES\n(100, 'Ghent'), (200, 'Bruges'), (300, 'Antwerp');\n"
+    },
+    "learn08-conditional-functions": {
+      "version": "1",
+      "title": "Conditional functions",
+      "sql": "CREATE TABLE employees (\n    employee_id INTEGER PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL,\n    last_name VARCHAR(30) NOT NULL,\n    province VARCHAR(2),\n    gender CHAR(1),\n    salary NUMERIC(8,2),\n    manager_id INTEGER\n);\nCREATE TABLE family_members (\n    family_member_id INTEGER PRIMARY KEY,\n    employee_id INTEGER REFERENCES employees (employee_id),\n    name VARCHAR(40) NOT NULL,\n    gender CHAR(1),\n    relationship VARCHAR(20)\n);\nCREATE TABLE contact_info (\n    employee_id INTEGER PRIMARY KEY REFERENCES employees (employee_id),\n    businessphone VARCHAR(20),\n    cellphone VARCHAR(20),\n    homephone VARCHAR(20)\n);\nCREATE TABLE tasks (\n    task_id INTEGER PRIMARY KEY,\n    employee_id INTEGER REFERENCES employees (employee_id),\n    hours NUMERIC(5,2)\n);\nINSERT INTO employees VALUES\n(1, 'Amina', 'Khan', 'AN', 'F', 3200.00, NULL),\n(2, 'Jonas', 'Peeters', 'BR', 'M', 4100.00, 1),\n(3, 'Mila', 'Jacobs', 'LI', 'F', 2950.00, 1),\n(4, 'Noah', 'Willems', NULL, 'M', 3700.00, 2);\nINSERT INTO family_members VALUES\n(1, 1, 'Sam', 'M', 'PARTNER'),\n(2, 2, 'Eva', 'F', 'PARTNER'),\n(3, 3, 'Luca', 'M', 'CHILD'),\n(4, 4, 'Robin', NULL, 'SIBLING');\nINSERT INTO contact_info VALUES\n(1, '03-1111111', '0470-111111', NULL),\n(2, NULL, '0470-222222', '03-2222222'),\n(3, NULL, NULL, '03-3333333'),\n(4, NULL, NULL, NULL);\nINSERT INTO tasks VALUES (10, 1, 4.5), (11, 2, NULL), (12, 3, 7.0), (13, 4, NULL);\n"
+    },
+    "learn06-alter-table-followup": {
+      "id": "learn06-alter-table-followup",
+      "version": "1",
+      "title": "Section 06 · ALTER TABLE and Identity Columns (Follow-up State)",
+      "description": "Companion ALTER TABLE sandbox where last_name starts nullable, ch_employee_salary_positive exists, and ch_profile_status exists as NOT VALID so follow-up constraint exercises produce observable state changes.",
+      "sql": "CREATE TABLE employee_profiles (\n    profile_id INTEGER CONSTRAINT pk_employee_profiles PRIMARY KEY,\n    last_name VARCHAR(30),\n    salary NUMERIC(8,2) DEFAULT 2500.00,\n    parking_spot INTEGER,\n    middle_name VARCHAR(30),\n    status VARCHAR(12) DEFAULT 'ACTIVE'\n);\nINSERT INTO employee_profiles VALUES\n(1, 'KHAN', 3200.00, 11, NULL, 'ACTIVE'),\n(2, 'PEETERS', 4100.00, NULL, 'Jan', 'ACTIVE'),\n(3, 'JACOBS', 2950.00, 13, NULL, 'INACTIVE');\nCREATE TABLE identity_imports (\n    family_id NUMERIC(5),\n    last_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE identity_always_records (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    label VARCHAR(40) NOT NULL\n);\nCREATE TABLE identity_default_records (\n    record_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    label VARCHAR(40) NOT NULL\n);\n\nALTER TABLE employee_profiles ADD CONSTRAINT ch_employee_salary_positive CHECK (salary >= 0);\nALTER TABLE employee_profiles ADD CONSTRAINT ch_profile_status CHECK (status IN ('ACTIVE', 'INACTIVE')) NOT VALID;"
+    }
+  },
+  "course": "relational_database_fundamentals",
+  "exercises": {
+    "s01-e01": {
+      "category": "create-table",
+      "title": "Section 01 · Exercise 01 · Create a strong-entity table",
+      "instructions": "Create a physical table named `practice_products` for the strong entity Product. Give it an integer `product_id` primary key and a `product_name` text attribute that can hold up to 60 characters.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A strong entity becomes its own table; its identifier becomes the primary key.",
+        "Use `CREATE TABLE practice_products (...)` with `product_id INTEGER PRIMARY KEY` and a `VARCHAR(60)` column."
+      ],
+      "explanation": "A strong entity maps to a table. Its identifier becomes the primary key, which uniquely identifies each row and cannot be NULL.",
+      "solution": "CREATE TABLE practice_products (\n    product_id INTEGER PRIMARY KEY,\n    product_name VARCHAR(60)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e02": {
+      "category": "relationship-model",
+      "title": "Section 01 · Exercise 02 · Place a 1:N foreign key on the many side",
+      "instructions": "A department can have many employees, while each employee belongs to one department. Create `practice_departments` with primary key `department_id`, then create `practice_employees` with its own primary key and a `department_id` foreign key referencing the department table.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "For a 1:N relationship, the foreign key belongs in the table on the many side.",
+        "Create the parent table first, then declare `department_id INTEGER REFERENCES practice_departments (department_id)` in the employee table."
+      ],
+      "explanation": "The department is the one side and employees are the many side. Putting the department key in `practice_employees` records the relationship without repeating department details.",
+      "solution": "CREATE TABLE practice_departments (\n    department_id INTEGER PRIMARY KEY,\n    department_name VARCHAR(40)\n);\n\nCREATE TABLE practice_employees (\n    employee_id INTEGER PRIMARY KEY,\n    employee_name VARCHAR(60) NOT NULL,\n    department_id INTEGER REFERENCES practice_departments (department_id)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e03": {
+      "category": "weak-entity",
+      "title": "Section 01 · Exercise 03 · Create a weak entity with a composite primary key",
+      "instructions": "An order line belongs to an order and is identified by its line number within that order. Create `practice_orders` with primary key `order_no`, then create `practice_order_lines` with `order_no` and `line_no` together as its primary key. Include `item_no` and `quantity`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A weak entity uses the owner's key together with its partial key.",
+        "The line table needs `PRIMARY KEY (order_no, line_no)` and a foreign key from `order_no` to the order table."
+      ],
+      "explanation": "The order number alone is not enough to distinguish lines in the same order. Combining the owner's key with `line_no` identifies each order line; `order_no` also references its owner.",
+      "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER PRIMARY KEY,\n    order_date DATE NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (order_no, line_no),\n    FOREIGN KEY (order_no) REFERENCES practice_orders (order_no)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e04": {
+      "category": "relationship-model",
+      "title": "Section 01 · Exercise 04 · Model another one-to-many relationship",
+      "instructions": "A customer can place several orders. Create `practice_customers` and `practice_customer_orders`. Put the customer identifier in the order table as a foreign key. Keep the table and column names plural/lowercase for the physical model.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A 1:N relationship puts the FK in the table that can have many rows per parent.",
+        "Create the customer table first, then add `customer_id` to `practice_customer_orders` with a `REFERENCES` clause."
+      ],
+      "explanation": "The customer is the one side and orders are the many side. The foreign key in the orders table records which customer owns each order. The plural lowercase names follow the physical naming convention in the summary.",
+      "solution": "CREATE TABLE practice_customers (\n    customer_id INTEGER PRIMARY KEY,\n    customer_name VARCHAR(60) NOT NULL\n);\n\nCREATE TABLE practice_customer_orders (\n    order_no INTEGER PRIMARY KEY,\n    customer_id INTEGER REFERENCES practice_customers (customer_id),\n    order_date DATE\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e05": {
+      "category": "delete-rule",
+      "title": "Section 01 · Exercise 05 · Use the restricted default delete rule",
+      "instructions": "Create `practice_categories` and `practice_products`. Products reference categories. Leave the `ON DELETE` action unspecified so a category cannot be deleted while products still refer to it.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The default foreign-key delete behaviour rejects a parent delete while child rows exist.",
+        "Use a normal `REFERENCES practice_categories (category_id)` clause without an `ON DELETE` option."
+      ],
+      "explanation": "Omitting `ON DELETE` gives the default restrictive/no-action behaviour described in the course. The parent category is protected while dependent product rows exist.",
+      "solution": "CREATE TABLE practice_categories (\n    category_id INTEGER PRIMARY KEY,\n    category_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_products (\n    product_id INTEGER PRIMARY KEY,\n    category_id INTEGER REFERENCES practice_categories (category_id)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e06": {
+      "category": "delete-rule",
+      "title": "Section 01 · Exercise 06 · Choose cascading deletion",
+      "instructions": "Create `practice_projects` and `practice_tasks`. Each task belongs to a project. Configure the foreign key so deleting a project also deletes its dependent tasks.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The delete rule for removing dependent child rows is `CASCADE`.",
+        "Write the reference as `REFERENCES practice_projects (project_id) ON DELETE CASCADE`."
+      ],
+      "explanation": "`ON DELETE CASCADE` removes child task rows when the referenced project is deleted. This is the cascading rule from the logical-to-physical mapping topic.",
+      "solution": "CREATE TABLE practice_projects (\n    project_id INTEGER PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_tasks (\n    task_id INTEGER PRIMARY KEY,\n    project_id INTEGER REFERENCES practice_projects (project_id) ON DELETE CASCADE,\n    task_name VARCHAR(60)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e07": {
+      "category": "delete-rule",
+      "title": "Section 01 · Exercise 07 · Choose nullifying deletion",
+      "instructions": "Create `practice_teams` and `practice_members`. A member may have no team, so `team_id` is nullable. Configure the foreign key so deleting a team sets the member's `team_id` to NULL while keeping the member row.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The child row remains, but its foreign-key value is cleared.",
+        "Use a nullable `team_id` with `REFERENCES practice_teams (team_id) ON DELETE SET NULL`."
+      ],
+      "explanation": "`ON DELETE SET NULL` preserves the child row and changes its foreign key to NULL. The child column must be allowed to contain NULL; it must not be part of a primary key in this design.",
+      "solution": "CREATE TABLE practice_teams (\n    team_id INTEGER PRIMARY KEY,\n    team_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_members (\n    member_id INTEGER PRIMARY KEY,\n    member_name VARCHAR(50) NOT NULL,\n    team_id INTEGER REFERENCES practice_teams (team_id) ON DELETE SET NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e08": {
+      "category": "relationship-integration",
+      "title": "Section 01 · Exercise 08 · Model an optional 1:N relationship",
+      "instructions": "A project may have several comments, and a comment may remain when its project is removed. Create `practice_projects` and `practice_comments`; place a nullable project foreign key on the comment table and use the nullifying delete rule.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The comment is the many-side table, and it must remain even after its parent project is deleted.",
+        "Use a nullable `project_id` in `practice_comments` and add `ON DELETE SET NULL` to its reference."
+      ],
+      "explanation": "This combines the one-to-many placement rule with the nullifying delete action. The child row remains, so the FK must allow NULL and must not be part of the child primary key.",
+      "solution": "CREATE TABLE practice_projects (\n    project_id INTEGER PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_comments (\n    comment_id INTEGER PRIMARY KEY,\n    project_id INTEGER REFERENCES practice_projects (project_id) ON DELETE SET NULL,\n    comment_text VARCHAR(100) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e09": {
+      "category": "relationship-integration",
+      "title": "Section 01 · Exercise 09 · Model a dependent child that is removed with its parent",
+      "instructions": "A shipment can contain many shipment items. An item cannot exist without its shipment. Create both tables and make the foreign key cascade when the shipment is deleted.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The shipment item is on the many/dependent side.",
+        "Create `practice_shipments` first; in `practice_shipment_items`, reference the shipment with `ON DELETE CASCADE`."
+      ],
+      "explanation": "This applies both the 1:N rule and the cascading delete rule. The FK sits in the many-side table; deleting a parent shipment removes its dependent shipment-item rows.",
+      "solution": "CREATE TABLE practice_shipments (\n    shipment_id INTEGER PRIMARY KEY,\n    shipped_on DATE NOT NULL\n);\n\nCREATE TABLE practice_shipment_items (\n    shipment_id INTEGER NOT NULL REFERENCES practice_shipments (shipment_id) ON DELETE CASCADE,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (shipment_id, item_no)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s01-e10": {
+      "category": "model-integration",
+      "title": "Section 01 · Exercise 10 · Translate a small order model independently",
+      "instructions": "Implement a physical model for orders and their lines. An order has an identifier and date. Each line is owned by an order, has a line number unique only within that order, and stores an item number and quantity. Use a composite key and an appropriate foreign key.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
+      "contentVersion": 1,
+      "datasetId": "learn01-model-implementation",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Separate the strong entity from the weak entity; the line row depends on an order.",
+        "Use `practice_orders(order_no PRIMARY KEY, ...)`; in the line table use `PRIMARY KEY (order_no, line_no)` and a foreign key to the order."
+      ],
+      "explanation": "This combines the strong-entity and weak-entity transformation rules. The owner key is included in the weak entity's composite primary key and is also its foreign key. The foreign key is on the dependent/many side.",
+      "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER PRIMARY KEY,\n    order_date DATE NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (order_no, line_no),\n    FOREIGN KEY (order_no) REFERENCES practice_orders (order_no)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s02-e01": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 01 · List the tables in the public schema",
+      "instructions": "Use `information_schema.tables` to list the table names in the `public` schema. Sort the names alphabetically.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The metadata views are in `information_schema`.",
+        "Select `table_name` from `information_schema.tables` and filter with `table_schema = 'public'`."
+      ],
+      "explanation": "`information_schema.tables` describes tables visible in the database. Filtering on the public schema keeps the result focused on this practice dataset; `ORDER BY` makes the list predictable.",
+      "solution": "SELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'public'\nORDER BY table_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e02": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 02 · Inspect the columns of employees",
+      "instructions": "Use `information_schema.columns` to show the column name, data type and nullability of the `employees` table in the public schema. Sort by ordinal position.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The columns metadata view contains one row per table column.",
+        "Select `column_name`, `data_type` and `is_nullable`; filter by `table_schema` and `table_name`."
+      ],
+      "explanation": "`information_schema.columns` exposes column definitions. `ordinal_position` preserves the order in which the columns were defined.",
+      "solution": "SELECT column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = 'public'\n  AND table_name = 'employees'\nORDER BY ordinal_position;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e03": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 03 · List table constraints",
+      "instructions": "Inspect the constraints defined on `employees`. Return the constraint name, constraint type and table name from `information_schema.table_constraints`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Constraint metadata is available through `information_schema.table_constraints`.",
+        "Filter by `table_schema = 'public'` and `table_name = 'employees'`."
+      ],
+      "explanation": "The table constraints view lists the named constraints and their types, such as primary key, foreign key, unique and check constraints.",
+      "solution": "SELECT constraint_name, constraint_type, table_name\nFROM information_schema.table_constraints\nWHERE table_schema = 'public'\n  AND table_name = 'employees'\nORDER BY constraint_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e04": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 04 · Inspect CHECK constraints",
+      "instructions": "List the check-constraint names and their check clauses from `information_schema.check_constraints` for the public schema.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The check-specific metadata view is `information_schema.check_constraints`.",
+        "Select `constraint_name` and `check_clause`, filtering by `constraint_schema = 'public'`."
+      ],
+      "explanation": "`check_constraints` contains the condition attached to each CHECK constraint. The schema filter limits the result to this dataset.",
+      "solution": "SELECT constraint_name, check_clause\nFROM information_schema.check_constraints\nWHERE constraint_schema = 'public'\nORDER BY constraint_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e05": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 05 · Inspect referential constraints",
+      "instructions": "Use `information_schema.referential_constraints` to list the constraint name, delete rule and update rule for foreign-key relationships in the public schema.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Foreign-key behaviour is described in the referential-constraints metadata view.",
+        "Select `constraint_name`, `delete_rule` and `update_rule`; filter on `constraint_schema`."
+      ],
+      "explanation": "The view reports the referential actions associated with foreign keys, including the configured delete rule. It is metadata about the relationship, not a change to the tables.",
+      "solution": "SELECT constraint_name, delete_rule, update_rule\nFROM information_schema.referential_constraints\nWHERE constraint_schema = 'public'\nORDER BY constraint_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e06": {
+      "category": "information-schema",
+      "title": "Section 02 · Exercise 06 · List views in the public schema",
+      "instructions": "Use `information_schema.views` to list the names of all views in the public schema.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The information schema has a separate metadata view for views.",
+        "Select `table_name` from `information_schema.views` and filter on `table_schema = 'public'`."
+      ],
+      "explanation": "`information_schema.views` describes views rather than base tables. The practice dataset includes `department_directory` so the result contains a view to discover.",
+      "solution": "SELECT table_name\nFROM information_schema.views\nWHERE table_schema = 'public'\nORDER BY table_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e07": {
+      "category": "metadata-integration",
+      "title": "Section 02 · Exercise 07 · Summarize the employees table definition",
+      "instructions": "Create a compact column report for `employees` showing column name, data type and nullability. Include only public-schema columns and return them in table order. This repeats the metadata pattern with a different combination of fields.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Start from `information_schema.columns` rather than the table data itself.",
+        "Use the same schema/table filter and select only the three requested metadata columns."
+      ],
+      "explanation": "This is a small metadata task rather than a query over employee records. The requested fields describe the physical table definition and `ordinal_position` controls their display order.",
+      "solution": "SELECT column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = 'public'\n  AND table_name = 'employees'\nORDER BY ordinal_position;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s02-e08": {
+      "category": "ddl-review",
+      "title": "Section 02 · Exercise 08 · Find all public tables that have a primary-key constraint",
+      "instructions": "Return the names of public tables that have a primary-key constraint. Avoid duplicate table names and sort the result alphabetically.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
+      "contentVersion": 1,
+      "datasetId": "learn02-ddl-and-metadata",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The table and constraint catalogues are separate metadata views.",
+        "Use `information_schema.table_constraints`, filter `constraint_type = 'PRIMARY KEY'`, then select distinct `table_name`."
+      ],
+      "explanation": "A table can have one primary-key constraint. The metadata query filters the constraint catalogue by its type; `DISTINCT` ensures that the requested table list contains no duplicate names.",
+      "solution": "SELECT DISTINCT table_name\nFROM information_schema.table_constraints\nWHERE table_schema = 'public'\n  AND constraint_type = 'PRIMARY KEY'\nORDER BY table_name;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s03-e01": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 01 · Create a table with CHAR",
+      "instructions": "Create `practice_articles` with `article_code` as a fixed-length seven-character `CHAR(7)` column and `article_title` as `VARCHAR(80)`. Make `article_code` the primary key.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Use `CHAR(n)` when the stored value has a fixed length.",
+        "Put the data type immediately after each column name and add a primary-key constraint to `article_code`."
+      ],
+      "explanation": "`CHAR(7)` is fixed length and shorter values are padded with blanks. `VARCHAR(80)` is variable length and stores only the needed characters, up to the limit.",
+      "solution": "CREATE TABLE practice_articles (\n    article_code CHAR(7) PRIMARY KEY,\n    article_title VARCHAR(80)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e02": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 02 · Create a table with VARCHAR",
+      "instructions": "Create `practice_authors` with an integer primary key and a `full_name` column that can contain up to 50 characters using `VARCHAR`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "`VARCHAR(n)` is the variable-length character type.",
+        "Use `full_name VARCHAR(50)` in the table definition."
+      ],
+      "explanation": "`VARCHAR(50)` allows varying-length text up to 50 characters. The primary key identifies each author row.",
+      "solution": "CREATE TABLE practice_authors (\n    author_id INTEGER PRIMARY KEY,\n    full_name VARCHAR(50)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e03": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 03 · Define a NUMERIC column with decimal places",
+      "instructions": "Create `practice_prices` with an integer primary key and a `unit_price` column defined as `NUMERIC(7,2)`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "In `NUMERIC(n, m)`, n is the total number of digits and m is the number of decimal places.",
+        "Use `unit_price NUMERIC(7,2)`."
+      ],
+      "explanation": "`NUMERIC(7,2)` allows seven total digits, two of them after the decimal point. Values with extra decimal places are rounded to the declared scale; too many integer digits cause an error.",
+      "solution": "CREATE TABLE practice_prices (\n    price_id INTEGER PRIMARY KEY,\n    unit_price NUMERIC(7,2)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e04": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 04 · Define a DATE column",
+      "instructions": "Create `practice_events` with an integer primary key, an event name and an `event_date` column of type `DATE`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A date without a time component uses the PostgreSQL `DATE` type.",
+        "Add `event_date DATE` to the table definition."
+      ],
+      "explanation": "`DATE` stores a calendar date with day-level resolution. The summary recommends using `TO_DATE` when converting text into a date value, rather than relying on ambiguous date text input.",
+      "solution": "CREATE TABLE practice_events (\n    event_id INTEGER PRIMARY KEY,\n    event_name VARCHAR(50) NOT NULL,\n    event_date DATE\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e05": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 05 · Define TIME and TIMESTAMP columns",
+      "instructions": "Create `practice_sessions` with an integer primary key, a `start_time` column defined as `TIME(0)`, and a `started_at` column defined as `TIMESTAMP(3)`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "`TIME` stores the time; `TIMESTAMP` stores date and time together.",
+        "Write the precision in parentheses after each type: `TIME(0)` and `TIMESTAMP(3)`."
+      ],
+      "explanation": "The precision specifies the number of decimal places for seconds. `TIME(0)` stores no fractional seconds, while `TIMESTAMP(3)` stores milliseconds.",
+      "solution": "CREATE TABLE practice_sessions (\n    session_id INTEGER PRIMARY KEY,\n    start_time TIME(0),\n    started_at TIMESTAMP(3)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e06": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 06 · Define an INTERVAL column",
+      "instructions": "Create `practice_contracts` with an integer primary key, a contract name and a `duration` column of type `INTERVAL`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An interval represents a length of time rather than a point on the calendar.",
+        "Use `duration INTERVAL` in the column definition."
+      ],
+      "explanation": "`INTERVAL` stores a length of time, such as a number of years, months, days or hours. It can also be the result of subtracting date/time values.",
+      "solution": "CREATE TABLE practice_contracts (\n    contract_id INTEGER PRIMARY KEY,\n    contract_name VARCHAR(50),\n    duration INTERVAL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e07": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 07 · Use a DEFAULT value",
+      "instructions": "Create `practice_subscriptions` with an integer primary key and a `status` column that defaults to the text value `PENDING`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A default is used when an INSERT does not supply a value for that column.",
+        "Add `DEFAULT 'PENDING'` after the column's data type."
+      ],
+      "explanation": "The default expression is assigned only when an INSERT omits the column or uses DEFAULT. Supplying NULL explicitly stores NULL instead of invoking the default.",
+      "solution": "CREATE TABLE practice_subscriptions (\n    subscription_id INTEGER PRIMARY KEY,\n    status VARCHAR(20) DEFAULT 'PENDING'\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e08": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 08 · Set defaults for a date and a number",
+      "instructions": "Create `practice_memberships` with an integer primary key, `start_date DATE DEFAULT CURRENT_DATE`, and `monthly_fee NUMERIC(7,2) DEFAULT 25.00`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A default expression follows the column data type.",
+        "Use `DEFAULT CURRENT_DATE` for the date and `DEFAULT 25.00` for the numeric fee."
+      ],
+      "explanation": "A default can be a constant or an expression. `CURRENT_DATE` supplies the current date when an INSERT does not provide `start_date`.",
+      "solution": "CREATE TABLE practice_memberships (\n    membership_id INTEGER PRIMARY KEY,\n    start_date DATE DEFAULT CURRENT_DATE,\n    monthly_fee NUMERIC(7,2) DEFAULT 25.00\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e09": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 09 · Add a primary key as a column constraint",
+      "instructions": "Create `practice_rooms` with `room_code` as a `VARCHAR(10)` primary key and `room_name` as a required `VARCHAR(40)` value.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A column constraint is written next to the column it constrains.",
+        "Use `room_code VARCHAR(10) CONSTRAINT pk_practice_rooms PRIMARY KEY`."
+      ],
+      "explanation": "The primary key makes the room code unique and NOT NULL. Naming constraints with `CONSTRAINT name` follows the course agreement.",
+      "solution": "CREATE TABLE practice_rooms (\n    room_code VARCHAR(10) CONSTRAINT pk_practice_rooms PRIMARY KEY,\n    room_name VARCHAR(40) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e10": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 10 · Require a value with NOT NULL",
+      "instructions": "Create `practice_suppliers` with an integer primary key and a required `supplier_name` column. Name the NOT NULL constraint `nn_practice_supplier_name`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NOT NULL is written after the data type as a column constraint.",
+        "Use `supplier_name VARCHAR(50) CONSTRAINT nn_practice_supplier_name NOT NULL`."
+      ],
+      "explanation": "A NOT NULL constraint requires a value in every row. PostgreSQL does not retain a user-supplied name for a NOT NULL constraint, but the syntax shown follows the class convention.",
+      "solution": "CREATE TABLE practice_suppliers (\n    supplier_id INTEGER PRIMARY KEY,\n    supplier_name VARCHAR(50) CONSTRAINT nn_practice_supplier_name NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e11": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 11 · Use a text condition in CHECK",
+      "instructions": "Create `practice_provinces` with an integer primary key and a required two-character `province_code`. Add a CHECK constraint requiring the code to be uppercase by comparing it with `UPPER(province_code)`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "CHECK can use text functions as part of its condition.",
+        "Compare the column with `UPPER(province_code)` in the CHECK expression."
+      ],
+      "explanation": "Text comparisons are case-sensitive. Requiring a value to equal its UPPER result forces uppercase text. The NOT NULL constraint separately ensures that a code is supplied.",
+      "solution": "CREATE TABLE practice_provinces (\n    province_id INTEGER PRIMARY KEY,\n    province_code CHAR(2) NOT NULL CONSTRAINT ch_practice_province_upper CHECK (province_code = UPPER(province_code))\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e12": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 12 · Restrict values with CHECK",
+      "instructions": "Create `practice_vehicles` with an integer primary key and a `model_year` integer that must be between 1990 and 2035 inclusive. Name the CHECK constraint `ch_practice_model_year`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A CHECK constraint contains a boolean condition.",
+        "Use `CHECK (model_year BETWEEN 1990 AND 2035)` after the column type."
+      ],
+      "explanation": "CHECK defines the allowed domain of a column. BETWEEN includes both endpoints, as it does in the WHERE conditions already learned in Term 1.",
+      "solution": "CREATE TABLE practice_vehicles (\n    vehicle_id INTEGER PRIMARY KEY,\n    model_year INTEGER CONSTRAINT ch_practice_model_year CHECK (model_year BETWEEN 1990 AND 2035)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s03-e13": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 13 · Prevent duplicate values with UNIQUE",
+      "instructions": "Create `practice_accounts` with an integer primary key and a `login_name` column that must be unique but may be NULL.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "UNIQUE prevents duplicate values; unlike NOT NULL, it does not require a value.",
+        "Add a named `UNIQUE` constraint to `login_name` and do not add NOT NULL."
+      ],
+      "explanation": "A UNIQUE constraint prevents duplicate non-NULL values. As described in the course, the column may still contain NULL.",
+      "solution": "CREATE TABLE practice_accounts (\n    account_id INTEGER PRIMARY KEY,\n    login_name VARCHAR(40) CONSTRAINT uq_practice_login UNIQUE\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e14": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 14 · Reference an existing parent table",
+      "instructions": "Create `practice_staff` with an integer primary key, a required staff name and a `department_id` foreign key referencing the existing `departments` table in this dataset.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A foreign key points to a key in the referenced parent table.",
+        "Use `department_id INTEGER REFERENCES departments (department_id)`."
+      ],
+      "explanation": "The FK enforces referential integrity: a non-NULL department identifier in the child row must match a key in `departments`.",
+      "solution": "CREATE TABLE practice_staff (\n    staff_id INTEGER PRIMARY KEY,\n    staff_name VARCHAR(50) NOT NULL,\n    department_id INTEGER REFERENCES departments (department_id)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e15": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 15 · Create a composite primary key",
+      "instructions": "Create `practice_exam_results` with `student_id`, `exam_id` and `score`. The pair `(student_id, exam_id)` must uniquely identify each result. Use a table-level primary-key constraint.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A composite key uses more than one column.",
+        "Write one table constraint: `PRIMARY KEY (student_id, exam_id)`."
+      ],
+      "explanation": "The combination identifies a result row. A composite primary key must be declared as a table constraint; separate primary keys on each component would be incorrect.",
+      "solution": "CREATE TABLE practice_exam_results (\n    student_id INTEGER NOT NULL,\n    exam_id INTEGER NOT NULL,\n    score NUMERIC(5,2),\n    CONSTRAINT pk_practice_exam_results PRIMARY KEY (student_id, exam_id)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e16": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 16 · Make a combination UNIQUE",
+      "instructions": "Create `practice_parking_assignments` with an integer primary key, `employee_id` and `parking_spot`. Require the combination of employee and parking spot to be unique, using a table-level constraint.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A table-level UNIQUE constraint can contain multiple column names.",
+        "Use `CONSTRAINT ... UNIQUE (employee_id, parking_spot)`."
+      ],
+      "explanation": "The constraint prevents the same employee/parking-spot combination from appearing more than once. It does not declare either column individually unique.",
+      "solution": "CREATE TABLE practice_parking_assignments (\n    assignment_id INTEGER PRIMARY KEY,\n    employee_id INTEGER,\n    parking_spot INTEGER,\n    CONSTRAINT uq_practice_employee_spot UNIQUE (employee_id, parking_spot)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e17": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 17 · Follow the physical naming convention",
+      "instructions": "Create a table named `practice_order_items` with a primary key `order_item_id` and a `description` column. Use plural lowercase table naming, simple lowercase attribute names and a name well below PostgreSQL's 63-character identifier limit.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Physical table names in the course are plural and lowercase.",
+        "Use `CREATE TABLE practice_order_items` and unique column names within its definition."
+      ],
+      "explanation": "The physical model uses plural lowercase table names. Names must be unique within their schema (and attributes unique within their table), start with a letter, avoid SQL keywords and remain within PostgreSQL's 63-character identifier limit. Quoting is needed for names with spaces or special case/characters; the class convention is to avoid those names.",
+      "solution": "CREATE TABLE practice_order_items (\n    order_item_id INTEGER PRIMARY KEY,\n    description VARCHAR(80)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e18": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 18 · Define NUMERIC with precision but no scale",
+      "instructions": "Create `practice_whole_amounts` with an integer primary key and `amount NUMERIC(4)`. This type has four digits of precision and no declared decimal places.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NUMERIC(n) gives a precision without a separate scale.",
+        "Use `amount NUMERIC(4)` exactly; the scale is omitted."
+      ],
+      "explanation": "With NUMERIC(4), the declared precision is four digits and the scale defaults to zero. Decimal input is rounded to an integer; values needing more than four integer digits are rejected.",
+      "solution": "CREATE TABLE practice_whole_amounts (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC(4)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e19": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 19 · Define an unconstrained NUMERIC column",
+      "instructions": "Create `practice_flexible_amounts` with an integer primary key and an `amount` column of type `NUMERIC` without a precision or scale declaration.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The summary distinguishes sized NUMERIC from NUMERIC with no size.",
+        "Write the data type as `NUMERIC` without parentheses."
+      ],
+      "explanation": "NUMERIC without a declared precision accepts values of varying size, subject to PostgreSQL's numeric limits described in the course summary. It is useful when the required size is not known in advance.",
+      "solution": "CREATE TABLE practice_flexible_amounts (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e20": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 20 · Use DECIMAL as a NUMERIC alternative",
+      "instructions": "Create `practice_invoice_amounts` with an integer primary key and `amount DECIMAL(8,2)`. The column must allow eight total digits with two decimal places.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DECIMAL(n,m) is listed alongside NUMERIC(n,m).",
+        "Use `DECIMAL(8,2)` for eight total digits and two after the decimal point."
+      ],
+      "explanation": "DECIMAL(8,2) uses the same precision/scale pattern as NUMERIC(8,2): eight total digits, two decimal places. Extra decimal places are rounded and too many integer digits cause an error.",
+      "solution": "CREATE TABLE practice_invoice_amounts (\n    invoice_id INTEGER PRIMARY KEY,\n    amount DECIMAL(8,2)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e21": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 21 · Define a NUMERIC column with a negative scale",
+      "instructions": "Create `practice_rounded_hundreds` with an integer primary key and an `amount NUMERIC(6,-2)` column so values are rounded to the nearest hundred.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The second NUMERIC argument is the scale; the supplied course example uses a negative scale.",
+        "Use `NUMERIC(6,-2)` exactly as the column type."
+      ],
+      "explanation": "A negative scale rounds to a position to the left of the decimal point. In the course example, NUMERIC(6,-2) rounds values to the nearest hundred.",
+      "solution": "CREATE TABLE practice_rounded_hundreds (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC(6,-2)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e22": {
+      "category": "date-time",
+      "title": "Section 03 · Exercise 22 · Use PostgreSQL special date and time inputs",
+      "instructions": "Write a SELECT without a FROM clause that returns the date inputs `epoch`, `infinity`, `-infinity`, `today`, `tomorrow` and `yesterday`, plus the timestamp input `now` and time input `allballs`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The summary lists special input strings for DATE, TIMESTAMP and TIME.",
+        "Use typed literals such as `DATE 'today'`, `TIMESTAMP 'now'` and `TIME 'allballs'`."
+      ],
+      "explanation": "PostgreSQL recognizes the listed special input values for the relevant date/time types. `allballs` is a TIME-only special value representing 00:00:00 UTC; the date values include epoch and the positive/negative infinity values.",
+      "solution": "SELECT DATE 'epoch' AS epoch_date,\n       DATE 'infinity' AS future_limit,\n       DATE '-infinity' AS past_limit,\n       DATE 'today' AS today_date,\n       DATE 'tomorrow' AS tomorrow_date,\n       DATE 'yesterday' AS yesterday_date,\n       TIMESTAMP 'now' AS current_moment,\n       TIME 'allballs' AS midnight_utc;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s03-e23": {
+      "category": "date-time",
+      "title": "Section 03 · Exercise 23 · Use CURRENT_TIMESTAMP defaults with date and time columns",
+      "instructions": "Create `practice_clock_records` with an integer primary key and three columns: `record_date DATE DEFAULT CURRENT_TIMESTAMP`, `record_time TIME DEFAULT CURRENT_TIMESTAMP` and `record_moment TIMESTAMP DEFAULT CURRENT_TIMESTAMP`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "CURRENT_TIMESTAMP returns a date and time value.",
+        "Assign it as the DEFAULT expression for a DATE, TIME and TIMESTAMP column."
+      ],
+      "explanation": "CURRENT_TIMESTAMP can be stored in a DATE or TIME column, retaining only the matching date or time part. A TIMESTAMP column retains both. The default timestamp precision is six decimal places unless a precision is specified.",
+      "solution": "CREATE TABLE practice_clock_records (\n    record_id INTEGER PRIMARY KEY,\n    record_date DATE DEFAULT CURRENT_TIMESTAMP,\n    record_time TIME DEFAULT CURRENT_TIMESTAMP,\n    record_moment TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e24": {
+      "category": "date-time",
+      "title": "Section 03 · Exercise 24 · Work with an INTERVAL value and a date-time difference",
+      "instructions": "Return an interval literal representing three years, two months and part of a day. Also calculate the difference between 15 April 2026 at noon and 10 April 2026 at 09:00.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An INTERVAL can be written as a literal or returned by subtracting date/time values.",
+        "Use an `INTERVAL '...'` literal and subtract two TIMESTAMP values."
+      ],
+      "explanation": "The first expression is an interval input. The second expression subtracts one timestamp from another and returns an interval containing the elapsed days and time.",
+      "solution": "SELECT INTERVAL '3 years 2 months 12:13:14' AS stated_interval,\n       INTERVAL 'P1Y2M3DT4H5M6S' AS iso_interval,\n       TIMESTAMP '2026-04-15 12:00:00' - TIMESTAMP '2026-04-10 09:00:00' AS elapsed_interval;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s03-e25": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 25 · Create a composite foreign key",
+      "instructions": "The existing `course_sections` table has the composite key `(section_id, campus_code)`. Create `practice_enrolments` so each row references a valid section using both columns together. Give the enrolment row its own primary key.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A composite foreign key must list every referenced key column in the same order.",
+        "Use a table constraint: `FOREIGN KEY (section_id, campus_code) REFERENCES course_sections (section_id, campus_code)`."
+      ],
+      "explanation": "The relationship is identified by two values, not by `section_id` alone. Both columns must be matched in the foreign-key constraint.",
+      "solution": "CREATE TABLE practice_enrolments (\n    enrolment_id INTEGER PRIMARY KEY,\n    section_id INTEGER NOT NULL,\n    campus_code CHAR(3) NOT NULL,\n    CONSTRAINT fk_practice_section FOREIGN KEY (section_id, campus_code)\n        REFERENCES course_sections (section_id, campus_code)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e26": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 26 · Combine CHECK and a composite key",
+      "instructions": "Create `practice_project_budgets` with `project_id` and `budget_year` as a composite primary key. Add `budget_amount NUMERIC(9,2)` and require the sum of `budget_amount` to be greater than zero for each row.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Use a table-level primary key for the two-column identifier.",
+        "Add a named table-level CHECK constraint with `CHECK (budget_amount > 0)`."
+      ],
+      "explanation": "This exercise combines a composite key with a domain rule. The key identifies a project/year combination; the CHECK condition restricts the allowed budget values.",
+      "solution": "CREATE TABLE practice_project_budgets (\n    project_id INTEGER NOT NULL,\n    budget_year INTEGER NOT NULL,\n    budget_amount NUMERIC(9,2),\n    CONSTRAINT pk_practice_project_budgets PRIMARY KEY (project_id, budget_year),\n    CONSTRAINT ch_practice_budget_amount CHECK (budget_amount > 0)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e27": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 27 · Apply ON DELETE CASCADE",
+      "instructions": "Create `practice_publishers` and `practice_books`. Each book references a publisher, and deleting a publisher should delete its books too.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "This is a parent/child relationship with cascading deletion.",
+        "Put the FK in `practice_books` and append `ON DELETE CASCADE` after the referenced key."
+      ],
+      "explanation": "The publisher is the parent and books are the child rows. ON DELETE CASCADE ensures the dependent books are removed with their publisher.",
+      "solution": "CREATE TABLE practice_publishers (\n    publisher_id INTEGER PRIMARY KEY,\n    publisher_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_books (\n    book_id INTEGER PRIMARY KEY,\n    publisher_id INTEGER REFERENCES practice_publishers (publisher_id) ON DELETE CASCADE,\n    title VARCHAR(80) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e28": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 28 · Apply ON DELETE SET NULL",
+      "instructions": "Create `practice_coaches` and `practice_players`. A player may remain in the database after their coach is deleted, with `coach_id` set to NULL. The coach reference must therefore be nullable.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The child row stays, so the FK column must be able to hold NULL.",
+        "Define `coach_id` without NOT NULL and use `ON DELETE SET NULL`."
+      ],
+      "explanation": "SET NULL clears the reference rather than deleting the player. It is only possible when NULL is allowed in the foreign-key column and that column is not constrained as part of a primary key.",
+      "solution": "CREATE TABLE practice_coaches (\n    coach_id INTEGER PRIMARY KEY,\n    coach_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_players (\n    player_id INTEGER PRIMARY KEY,\n    player_name VARCHAR(50) NOT NULL,\n    coach_id INTEGER REFERENCES practice_coaches (coach_id) ON DELETE SET NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e29": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 29 · Distinguish omitted values from explicit NULL",
+      "instructions": "Create `practice_delivery_slots` with an integer primary key and `slot_status VARCHAR(15) DEFAULT 'OPEN'`. Then insert one row while omitting `slot_status` and another row that explicitly supplies NULL.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The default is used when no value is supplied; an explicit NULL is still a supplied value.",
+        "Create the table, then use two INSERT statements: one column list that omits `slot_status`, and one that includes `slot_status` with NULL."
+      ],
+      "explanation": "The first insert receives `OPEN` from the default. The second explicitly supplies NULL, so the default is not applied. The column is nullable because no NOT NULL constraint was declared.",
+      "solution": "CREATE TABLE practice_delivery_slots (\n    slot_id INTEGER PRIMARY KEY,\n    slot_status VARCHAR(15) DEFAULT 'OPEN'\n);\n\nINSERT INTO practice_delivery_slots (slot_id) VALUES (1);\nINSERT INTO practice_delivery_slots (slot_id, slot_status) VALUES (2, NULL);",
+      "allowedStatementKinds": [
+        "DDL",
+        "DML"
+      ]
+    },
+    "s03-e30": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 30 · Choose a suitable numeric precision",
+      "instructions": "Create `practice_measurements` with an integer primary key and a `measurement_value` that can hold up to four digits before the decimal point and two after it.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NUMERIC precision counts all digits, not only the digits before the decimal point.",
+        "Use a total precision of six and a scale of two."
+      ],
+      "explanation": "Four digits before the decimal plus two after it requires `NUMERIC(6,2)`. A scale of two means extra decimal places are rounded; precision controls the total digits.",
+      "solution": "CREATE TABLE practice_measurements (\n    measurement_id INTEGER PRIMARY KEY,\n    measurement_value NUMERIC(6,2)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e31": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 31 · Design a table using date and time values",
+      "instructions": "Create `practice_appointments` with an integer primary key, a `DATE` appointment date, a `TIME(0)` start time and a `TIMESTAMP(0)` creation moment. Set the creation moment's default to `CURRENT_TIMESTAMP`.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Use the type that matches whether the value is a date, a time, or both.",
+        "The timestamp default can be written as `DEFAULT CURRENT_TIMESTAMP`."
+      ],
+      "explanation": "DATE stores the day, TIME stores the time of day, and TIMESTAMP combines date and time. The precision `(0)` removes fractional seconds. CURRENT_TIMESTAMP supplies the current date/time by default.",
+      "solution": "CREATE TABLE practice_appointments (\n    appointment_id INTEGER PRIMARY KEY,\n    appointment_date DATE NOT NULL,\n    start_time TIME(0) NOT NULL,\n    created_at TIMESTAMP(0) DEFAULT CURRENT_TIMESTAMP\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e32": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 32 · Build a constrained 1:N structure",
+      "instructions": "Create `practice_departments` and `practice_employees`. Give both a primary key. Each employee must have a department, employee names are required, and salaries must be non-negative. Name the constraints.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Create the parent before the child; put the FK on employees.",
+        "Use a named PK on each table, NOT NULL on the required employee columns, an FK to departments and `CHECK (salary >= 0)`."
+      ],
+      "explanation": "This combines a physical 1:N mapping with key, entity-integrity, referential-integrity and domain constraints. The employee table is the many side, so its department_id is the FK.",
+      "solution": "CREATE TABLE practice_departments (\n    department_id INTEGER CONSTRAINT pk_practice_departments PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_employees (\n    employee_id INTEGER CONSTRAINT pk_practice_employees PRIMARY KEY,\n    employee_name VARCHAR(60) CONSTRAINT nn_practice_employee_name NOT NULL,\n    department_id INTEGER CONSTRAINT fk_practice_employee_dept\n        REFERENCES practice_departments (department_id),\n    salary NUMERIC(8,2) CONSTRAINT ch_practice_employee_salary CHECK (salary >= 0)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s03-e33": {
+      "category": "create-table",
+      "title": "Section 03 · Exercise 33 · Design an order-line model with multiple constraints",
+      "instructions": "Create `practice_orders` and `practice_order_lines`. Each order has a required date. Each line is identified by `(order_no, line_no)`, references its order, has a required item number, and has a positive quantity. Use named constraints.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
+      "contentVersion": 1,
+      "datasetId": "learn03-create-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The line table is weak: its key includes the order's key plus the line number.",
+        "Declare a composite PK and an FK on `order_no`; add NOT NULL to required columns and CHECK that quantity is greater than zero."
+      ],
+      "explanation": "The final design combines strong and weak entities, a composite primary key, a foreign key on the many side, required values and a CHECK domain rule.",
+      "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER CONSTRAINT pk_practice_orders PRIMARY KEY,\n    order_date DATE CONSTRAINT nn_practice_order_date NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER CONSTRAINT nn_practice_item_no NOT NULL,\n    quantity INTEGER CONSTRAINT nn_practice_quantity NOT NULL CONSTRAINT ch_practice_quantity CHECK (quantity > 0),\n    CONSTRAINT pk_practice_order_lines PRIMARY KEY (order_no, line_no),\n    CONSTRAINT fk_practice_order_lines_order FOREIGN KEY (order_no)\n        REFERENCES practice_orders (order_no)\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s04-e01": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 01 · Insert one row with a column list",
+      "instructions": "Insert a new region with `region_id` 3 and name `East` into `regions`. Specify the target columns explicitly.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "INSERT specifies the target table, then an optional column list.",
+        "Use `INSERT INTO regions (region_id, region_name) VALUES (...);`."
+      ],
+      "explanation": "The column list makes the mapping between the supplied values and destination columns explicit. The values follow the same order as the listed columns.",
+      "solution": "INSERT INTO regions (region_id, region_name)\nVALUES (3, 'East');",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e02": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 02 · Insert multiple rows in one statement",
+      "instructions": "Add two new departments: department 50 named `Training` in region 1, and department 60 named `Design` in region 2.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A single INSERT can contain several VALUES lists.",
+        "Separate each parenthesized row with a comma."
+      ],
+      "explanation": "Each VALUES list represents one row. The same two columns are populated in the same order for both rows.",
+      "solution": "INSERT INTO departments (department_id, department_name, region_id)\nVALUES (50, 'Training', 1),\n       (60, 'Design', 2);",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e03": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 03 · Use a default by omitting a column",
+      "instructions": "Insert employee 5, `Lina Vermeulen`, into department 30. Supply the employee identifier, first name, last name and department only; allow the salary and start date defaults to apply.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A default is used if its column is not present in the INSERT column list.",
+        "Omit `salary` and `start_date` from both the column list and the values."
+      ],
+      "explanation": "The salary default is 2500.00 and the start-date default is CURRENT_DATE. Omitting those columns invokes the defaults; explicitly supplying NULL would not.",
+      "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id)\nVALUES (5, 'Lina', 'Vermeulen', 30);",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e04": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 04 · Insert a date using TO_DATE",
+      "instructions": "Insert employee 6, `Omar De Smet`, into department 20 with salary 3900.00 and start date 15 April 2026. Convert the date text explicitly using `TO_DATE`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Use the conversion function for text-to-date conversion.",
+        "Pass the text and a matching format mask to `TO_DATE`, such as `TO_DATE('15-04-2026', 'DD-MM-YYYY')`."
+      ],
+      "explanation": "The INSERT supplies the date as a PostgreSQL DATE expression created by TO_DATE. Specifying the format avoids ambiguity between day and month.",
+      "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id, salary, start_date)\nVALUES (6, 'Omar', 'De Smet', 20, 3900.00, TO_DATE('15-04-2026', 'DD-MM-YYYY'));",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e05": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 05 · Supply NULL explicitly instead of using a default",
+      "instructions": "Insert employee 7, `Iris Willems`, into department 40 and explicitly set the salary to NULL. Do not rely on the salary default.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An explicitly supplied NULL is different from omitting a column.",
+        "Include `salary` in the column list and put NULL in the matching VALUES position."
+      ],
+      "explanation": "Because `salary` is nullable, this insert stores NULL. The default 2500.00 is not used because the INSERT supplied a value (NULL) for that column.",
+      "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id, salary)\nVALUES (7, 'Iris', 'Willems', 40, NULL);",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e06": {
+      "category": "insert",
+      "title": "Section 04 · Exercise 06 · Insert without a column list",
+      "instructions": "Insert a row into `project_notes` by supplying all columns in their table-definition order: note id 4, employee id 2 and note text `Release checklist`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Without a column list, values must be supplied for every column.",
+        "Check the table definition order: `note_id`, `employee_id`, `note_text`."
+      ],
+      "explanation": "The VALUES positions correspond to the physical column order. This form is more fragile than an explicit column list, but it is part of the INSERT syntax described in the course.",
+      "solution": "INSERT INTO project_notes\nVALUES (4, 2, 'Release checklist');",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e07": {
+      "category": "update",
+      "title": "Section 04 · Exercise 07 · Update one row using WHERE",
+      "instructions": "Change the name of department 30 to `Customer Support`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "UPDATE changes existing rows and uses SET to assign the new value.",
+        "Use `WHERE department_id = 30` so only the intended department changes."
+      ],
+      "explanation": "The WHERE condition selects the row to update. Without it, every department row would receive the new name.",
+      "solution": "UPDATE departments\nSET department_name = 'Customer Support'\nWHERE department_id = 30;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e08": {
+      "category": "update",
+      "title": "Section 04 · Exercise 08 · Update a value with a calculation",
+      "instructions": "Increase the salary of employee 1 by 150.00. Change only that employee.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The right side of SET can be an expression using the current column value.",
+        "Assign `salary = salary + 150.00` and filter on employee_id."
+      ],
+      "explanation": "The expression adds 150.00 to the current salary instead of replacing it with a fixed amount. WHERE restricts the update to employee 1.",
+      "solution": "UPDATE employees\nSET salary = salary + 150.00\nWHERE employee_id = 1;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e09": {
+      "category": "update",
+      "title": "Section 04 · Exercise 09 · Update more than one column",
+      "instructions": "For employee 2, change the first name to `John` and set the parking spot to 22.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Separate multiple assignments in SET with commas.",
+        "Write both assignments before the WHERE clause."
+      ],
+      "explanation": "One UPDATE statement can change several columns in the same matching row. The WHERE condition identifies the employee.",
+      "solution": "UPDATE employees\nSET first_name = 'John',\n    parking_spot = 22\nWHERE employee_id = 2;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e10": {
+      "category": "update-from",
+      "title": "Section 04 · Exercise 10 · Update using one additional table",
+      "instructions": "Increase the salary of every employee who works in the `Research` department by 200.00. Use `departments` in the UPDATE statement's FROM clause.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "With a second table, place it in FROM and put the link to the updated table in WHERE.",
+        "Use `UPDATE employees e SET ... FROM departments d WHERE e.department_id = d.department_id AND d.department_name = 'Research'`."
+      ],
+      "explanation": "The departments table identifies which employees qualify. In this PostgreSQL UPDATE ... FROM form, the relationship between the target table and the FROM table belongs in WHERE, not ON.",
+      "solution": "UPDATE employees e\nSET salary = e.salary + 200.00\nFROM departments d\nWHERE e.department_id = d.department_id\n  AND d.department_name = 'Research';",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e11": {
+      "category": "update-from",
+      "title": "Section 04 · Exercise 11 · Update using a join between FROM tables",
+      "instructions": "Increase the salary by 100.00 for employees whose department is in the `North` region. Join `departments` to `regions` in FROM, and connect the updated employee table in WHERE.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ON can be used to join tables within FROM; the target employees table is linked separately in WHERE.",
+        "Use `FROM departments d JOIN regions r ON d.region_id = r.region_id`, then add `e.department_id = d.department_id` to WHERE."
+      ],
+      "explanation": "The join between departments and regions is an ordinary join inside FROM. The join to the target employees table is expressed in WHERE, as required by the course's PostgreSQL UPDATE pattern.",
+      "solution": "UPDATE employees e\nSET salary = e.salary + 100.00\nFROM departments d\nJOIN regions r ON d.region_id = r.region_id\nWHERE e.department_id = d.department_id\n  AND r.region_name = 'North';",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e12": {
+      "category": "update-from",
+      "title": "Section 04 · Exercise 12 · Use a SELECT result as the new value",
+      "instructions": "Set employee 4's salary to the highest salary currently stored in `employees`. Use a SELECT expression as the value assigned by UPDATE.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The value on the right side of SET may be a SELECT expression.",
+        "Use a scalar subquery that returns `MAX(salary)` from employees, then filter the target row with employee_id."
+      ],
+      "explanation": "The SELECT expression calculates one value, the maximum salary, and UPDATE assigns that result to the target employee. The WHERE clause restricts which employee is changed.",
+      "solution": "UPDATE employees\nSET salary = (SELECT MAX(salary) FROM employees)\nWHERE employee_id = 4;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e13": {
+      "category": "constraint-enforcement",
+      "title": "Section 04 · Exercise 13 · Delete a parent row that has no dependent rows",
+      "instructions": "Delete department 40. No employee or project in the supplied dataset references this department.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A parent row under the default restrictive rule can be deleted when no child row refers to it.",
+        "Use DELETE FROM departments with a WHERE condition on department_id 40."
+      ],
+      "explanation": "The delete is allowed because no child row references department 40. If employee or project rows still referred to it, the default foreign-key rule would reject the parent deletion; child-row deletion itself is allowed.",
+      "solution": "DELETE FROM departments\nWHERE department_id = 40;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e14": {
+      "category": "delete",
+      "title": "Section 04 · Exercise 14 · Delete one row with WHERE",
+      "instructions": "Delete project note 3 from `project_notes`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DELETE removes rows from the named table.",
+        "Add `WHERE note_id = 3` to target the intended row."
+      ],
+      "explanation": "DELETE ... WHERE removes only rows matching the condition. The row is selected by its primary key.",
+      "solution": "DELETE FROM project_notes\nWHERE note_id = 3;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e15": {
+      "category": "delete",
+      "title": "Section 04 · Exercise 15 · Delete every row from a staging table",
+      "instructions": "Remove all rows from `project_notes` using DELETE. Do not drop the table itself.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DELETE without WHERE affects every row in the target table.",
+        "Use `DELETE FROM project_notes;` and do not add DROP TABLE."
+      ],
+      "explanation": "DELETE without a condition removes all rows but leaves the table definition in place. This is different from DROP TABLE, which removes the table object.",
+      "solution": "DELETE FROM project_notes;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e16": {
+      "category": "delete-using",
+      "title": "Section 04 · Exercise 16 · Delete using another table",
+      "instructions": "Delete every project note written by an employee whose first name is `Suzan`. Use PostgreSQL's DELETE ... USING form.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The additional table belongs after USING.",
+        "Connect the delete target `project_notes` to `employees` in WHERE and add the first-name condition."
+      ],
+      "explanation": "USING makes the employees table available to select the notes to delete. The matching condition belongs in WHERE; USING does not delete employee rows.",
+      "solution": "DELETE FROM project_notes pn\nUSING employees e\nWHERE pn.employee_id = e.employee_id\n  AND LOWER(e.first_name) = 'suzan';",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e17": {
+      "category": "constraint-enforcement",
+      "title": "Section 04 · Exercise 17 · Insert a child row with a valid foreign key",
+      "instructions": "Insert a task for employee 4 on project 300 with 3.5 hours. Use the existing parent keys and list the task columns explicitly.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A child foreign-key value must already exist in its parent table.",
+        "Both employee 4 and project 300 exist; insert the pair into `tasks` with the hours value."
+      ],
+      "explanation": "The composite primary key is the employee/project pair, and both foreign keys refer to existing parent rows. This insert therefore respects key and referential integrity. More generally, a parent key must be unique; a child FK must match an existing parent key or be NULL where allowed; the default rule prevents deleting or changing a referenced parent key while dependent rows remain; and deleting a child row is allowed. CASCADE and SET NULL change the parent's delete effect as practised in the table-design sections.",
+      "solution": "INSERT INTO tasks (employee_id, project_id, hours)\nVALUES (4, 300, 3.5);",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e18": {
+      "category": "constraint-enforcement",
+      "title": "Section 04 · Exercise 18 · Update a foreign key to another valid parent",
+      "instructions": "Move employee 3 from department 10 to department 20 by updating only the `department_id` value.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Changing an FK is allowed when the new value exists in the referenced parent table.",
+        "Use UPDATE employees SET department_id = 20 WHERE employee_id = 3."
+      ],
+      "explanation": "Department 20 exists, so the new foreign-key value preserves referential integrity. The WHERE clause ensures that only employee 3 is moved.",
+      "solution": "UPDATE employees\nSET department_id = 20\nWHERE employee_id = 3;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e19": {
+      "category": "dml-integration",
+      "title": "Section 04 · Exercise 19 · Update salaries using region and department membership",
+      "instructions": "Increase salaries by 5% for employees in the North region whose current salary is at least 3000. Use the department and region tables to identify the qualifying employees.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Use the FROM join for departments and regions, then connect employees in WHERE.",
+        "Combine the existing salary expression with conditions on `salary` and `region_name`."
+      ],
+      "explanation": "This combines UPDATE ... FROM, a join between two FROM tables, a target-to-FROM join in WHERE, and familiar filtering. The percentage increase is expressed as multiplication by 1.05.",
+      "solution": "UPDATE employees e\nSET salary = e.salary * 1.05\nFROM departments d\nJOIN regions r ON d.region_id = r.region_id\nWHERE e.department_id = d.department_id\n  AND r.region_name = 'North'\n  AND e.salary >= 3000;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s04-e20": {
+      "category": "dml-integration",
+      "title": "Section 04 · Exercise 20 · Delete notes for employees in a selected department",
+      "instructions": "Delete project notes belonging to employees in department 10. Use DELETE ... USING and include the employee-to-note relationship as well as the department filter.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
+      "contentVersion": 1,
+      "datasetId": "learn04-dml",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The deletion target is project_notes; employees is the table used to identify matching notes.",
+        "Use `USING employees e`, join note and employee identifiers in WHERE, and filter `e.department_id = 10`."
+      ],
+      "explanation": "The statement selects note rows through the employee relationship and removes only those notes. The employees themselves are not deleted.",
+      "solution": "DELETE FROM project_notes pn\nUSING employees e\nWHERE pn.employee_id = e.employee_id\n  AND e.department_id = 10;",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s05-e01": {
+      "category": "truncate",
+      "title": "Section 05 · Exercise 01 · Empty a table with TRUNCATE",
+      "instructions": "Remove all rows from `staging_rows` using TRUNCATE. Keep the table definition.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "TRUNCATE empties a whole table rather than filtering rows one by one.",
+        "Use `TRUNCATE TABLE staging_rows;`."
+      ],
+      "explanation": "TRUNCATE is a table-level operation that empties the table quickly. It leaves the table object and its columns in place.",
+      "solution": "TRUNCATE TABLE staging_rows;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e02": {
+      "category": "truncate",
+      "title": "Section 05 · Exercise 02 · Truncate more than one table",
+      "instructions": "Empty both `staging_rows` and `archived_notes` in one TRUNCATE statement.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A TRUNCATE statement can name multiple tables separated by commas.",
+        "List both table names after `TRUNCATE TABLE`."
+      ],
+      "explanation": "Both tables are emptied by the same statement. Neither table definition is removed.",
+      "solution": "TRUNCATE TABLE staging_rows, archived_notes;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e03": {
+      "category": "truncate",
+      "title": "Section 05 · Exercise 03 · Restart an identity sequence when truncating",
+      "instructions": "Empty `import_batches` and restart its identity value so that the next generated identifier starts again from the identity's starting value.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Identity restart is an option on TRUNCATE.",
+        "Append `RESTART IDENTITY` after the table name."
+      ],
+      "explanation": "`RESTART IDENTITY` restarts sequences belonging to identity columns. Without it, the default is CONTINUE IDENTITY, which leaves them as they are.",
+      "solution": "TRUNCATE TABLE import_batches RESTART IDENTITY;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e04": {
+      "category": "truncate",
+      "title": "Section 05 · Exercise 04 · Truncate a referenced parent with CASCADE",
+      "instructions": "Empty `temp_departments` even though `temp_employees` contains a foreign key to it. Use the required cascade option.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A table referenced by a foreign key cannot normally be truncated alone.",
+        "Use `TRUNCATE TABLE temp_departments CASCADE;` to include dependent tables in the truncate."
+      ],
+      "explanation": "TRUNCATE normally uses restrictive behaviour when other tables reference the target. CASCADE also truncates the dependent referencing table(s), rather than deleting only the parent rows.",
+      "solution": "TRUNCATE TABLE temp_departments CASCADE;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e05": {
+      "category": "truncate",
+      "title": "Section 05 · Exercise 05 · Choose CONTINUE IDENTITY explicitly",
+      "instructions": "Empty `import_batches` but preserve its current identity sequence position. State the default behaviour explicitly in the command.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The default identity behaviour is CONTINUE IDENTITY.",
+        "Append `CONTINUE IDENTITY` to the TRUNCATE statement."
+      ],
+      "explanation": "CONTINUE IDENTITY leaves identity sequences unchanged. It is the default, but this exercise asks you to state it explicitly.",
+      "solution": "TRUNCATE TABLE import_batches CONTINUE IDENTITY;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e06": {
+      "category": "drop-table",
+      "title": "Section 05 · Exercise 06 · Drop a table safely when it may not exist",
+      "instructions": "Remove `archived_notes`, but do not produce an error if the table is already absent.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DROP TABLE removes the table object, not just its rows.",
+        "Use the `IF EXISTS` option before the table name."
+      ],
+      "explanation": "`DROP TABLE IF EXISTS` removes the table when it exists and avoids an error when it does not. This differs from TRUNCATE, which keeps the table definition.",
+      "solution": "DROP TABLE IF EXISTS archived_notes;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e07": {
+      "category": "drop-table",
+      "title": "Section 05 · Exercise 07 · Drop a table with RESTRICT",
+      "instructions": "Drop `staging_rows` and explicitly use RESTRICT. There are no objects in this dataset that depend on this table.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "RESTRICT is the default behaviour for DROP TABLE.",
+        "Write `DROP TABLE staging_rows RESTRICT;`."
+      ],
+      "explanation": "RESTRICT rejects dropping a table when another object or constraint depends on it. This table has no such dependency, so the statement is valid.",
+      "solution": "DROP TABLE staging_rows RESTRICT;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s05-e08": {
+      "category": "drop-table",
+      "title": "Section 05 · Exercise 08 · Drop a parent table with CASCADE",
+      "instructions": "Drop `projects` even though `tasks` has a foreign key referencing it. Use CASCADE. The tasks table itself must remain; the dependent foreign-key constraint is what is removed.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
+      "contentVersion": 1,
+      "datasetId": "learn05-truncate-drop",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DROP TABLE CASCADE removes dependent objects or constraints; it does not automatically drop every referencing table.",
+        "Use `DROP TABLE projects CASCADE;` and distinguish the referencing table from its FK constraint."
+      ],
+      "explanation": "The foreign-key constraint on tasks depends on projects, so RESTRICT would reject the drop. CASCADE removes that dependent constraint; the `tasks` table remains as a table.",
+      "solution": "DROP TABLE projects CASCADE;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e01": {
+      "category": "alter-table-add",
+      "title": "Section 06 · Exercise 01 · Add one column",
+      "instructions": "Add a `work_email` column of type `VARCHAR(80)` to `employee_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ALTER TABLE changes an existing table definition.",
+        "Use `ALTER TABLE employee_profiles ADD COLUMN work_email VARCHAR(80);`."
+      ],
+      "explanation": "ADD COLUMN appends the new column to the end of the table. Existing rows receive NULL because no default or NOT NULL requirement was specified.",
+      "solution": "ALTER TABLE employee_profiles\nADD COLUMN work_email VARCHAR(80);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e02": {
+      "category": "alter-table-add",
+      "title": "Section 06 · Exercise 02 · Add two columns in one ALTER TABLE",
+      "instructions": "Add `food_allergy VARCHAR(30)` and `diet VARCHAR(30)` to `employee_profiles` in one ALTER TABLE statement.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ALTER TABLE accepts multiple actions separated by commas.",
+        "Write two ADD COLUMN actions after the table name."
+      ],
+      "explanation": "Both columns are added in one statement. The new columns are appended to the existing table definition in the order listed.",
+      "solution": "ALTER TABLE employee_profiles\n    ADD COLUMN food_allergy VARCHAR(30),\n    ADD COLUMN diet VARCHAR(30);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e03": {
+      "category": "alter-table-constraint",
+      "title": "Section 06 · Exercise 03 · Add a CHECK constraint",
+      "instructions": "Add a constraint named `ch_employee_salary_positive` to `employee_profiles` requiring salary to be at least zero.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ADD can add a table constraint after the table exists.",
+        "Use `ADD CONSTRAINT name CHECK (salary >= 0)`."
+      ],
+      "explanation": "The ALTER TABLE statement adds a named CHECK constraint to the existing table. It applies to the salary column's allowed values.",
+      "solution": "ALTER TABLE employee_profiles\nADD CONSTRAINT ch_employee_salary_positive CHECK (salary >= 0);",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e04": {
+      "category": "alter-table-drop",
+      "title": "Section 06 · Exercise 04 · Drop a column",
+      "instructions": "Remove the `middle_name` column from `employee_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A column is removed with a DROP COLUMN action.",
+        "Use `ALTER TABLE employee_profiles DROP COLUMN middle_name;`."
+      ],
+      "explanation": "DROP COLUMN removes the column from the table structure. It is different from updating the column values to NULL.",
+      "solution": "ALTER TABLE employee_profiles\nDROP COLUMN middle_name;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e05": {
+      "category": "alter-table-drop",
+      "title": "Section 06 · Exercise 05 · Drop a constraint if it exists",
+      "instructions": "Remove the `ch_employee_salary_positive` constraint from `employee_profiles`, but avoid an error if it is absent.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table-followup",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Constraints are removed by their constraint name.",
+        "Use `DROP CONSTRAINT IF EXISTS` followed by the name."
+      ],
+      "explanation": "The IF EXISTS option makes the action safe when the named constraint is not present. It does not drop the table or column.",
+      "solution": "ALTER TABLE employee_profiles\nDROP CONSTRAINT IF EXISTS ch_employee_salary_positive;",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e06": {
+      "category": "alter-table-add",
+      "title": "Section 06 · Exercise 06 · Add a column only when it is not already present",
+      "instructions": "Add a `profile_note VARCHAR(40)` column to `employee_profiles`, but do not raise an error if that column already exists.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ADD COLUMN supports an IF NOT EXISTS option.",
+        "Place `IF NOT EXISTS` immediately before the new column name."
+      ],
+      "explanation": "IF NOT EXISTS makes the ADD action conditional on the column not already being present. It avoids an error on an existing column and leaves the existing definition unchanged.",
+      "solution": "ALTER TABLE employee_profiles\nADD COLUMN IF NOT EXISTS profile_note VARCHAR(40);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e07": {
+      "category": "alter-table-drop",
+      "title": "Section 06 · Exercise 07 · Drop a column with IF EXISTS and RESTRICT",
+      "instructions": "Remove `middle_name` from `employee_profiles` only if it exists. State RESTRICT explicitly.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "DROP COLUMN supports IF EXISTS and a dependency behaviour option.",
+        "Use `DROP COLUMN IF EXISTS middle_name RESTRICT`."
+      ],
+      "explanation": "IF EXISTS avoids an error when the column is absent. RESTRICT is the default dependency rule and prevents dropping the column if another object depends on it.",
+      "solution": "ALTER TABLE employee_profiles\nDROP COLUMN IF EXISTS middle_name RESTRICT;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e08": {
+      "category": "alter-table-constraint",
+      "title": "Section 06 · Exercise 08 · Replace a constraint in one statement",
+      "instructions": "The current surname rule should require uppercase text. Replace a constraint named `ch_employee_last_name` with a new CHECK requiring `last_name = UPPER(last_name)`. Use a single ALTER TABLE statement.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The course pattern is to drop and re-add the constraint in the same ALTER TABLE.",
+        "Separate `DROP CONSTRAINT` and `ADD CONSTRAINT` actions with a comma."
+      ],
+      "explanation": "Changing a constraint means dropping its old definition and adding the revised definition. Both actions can be performed in the same ALTER TABLE statement.",
+      "solution": "ALTER TABLE employee_profiles\n    DROP CONSTRAINT IF EXISTS ch_employee_last_name,\n    ADD CONSTRAINT ch_employee_last_name CHECK (last_name = UPPER(last_name));",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e09": {
+      "category": "alter-column",
+      "title": "Section 06 · Exercise 09 · Change a column's data type",
+      "instructions": "Change `parking_spot` in `employee_profiles` from its current integer type to `NUMERIC(5)`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Changing a column type is an ALTER COLUMN action.",
+        "Use `ALTER COLUMN parking_spot SET DATA TYPE NUMERIC(5)`."
+      ],
+      "explanation": "SET DATA TYPE changes the declared type of an existing column. PostgreSQL recalculates compatible indexes and simple constraints for the new type.",
+      "solution": "ALTER TABLE employee_profiles\nALTER COLUMN parking_spot SET DATA TYPE NUMERIC(5);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e10": {
+      "category": "alter-column",
+      "title": "Section 06 · Exercise 10 · Set a default for future values",
+      "instructions": "Set the default value of `salary` in `employee_profiles` to 0.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A default is changed with ALTER COLUMN ... SET DEFAULT.",
+        "Use `ALTER COLUMN salary SET DEFAULT 0`."
+      ],
+      "explanation": "The new default is used for future INSERTs and for rows modified by UPDATE when the column is not supplied. Existing stored values are not rewritten.",
+      "solution": "ALTER TABLE employee_profiles\nALTER COLUMN salary SET DEFAULT 0;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e11": {
+      "category": "alter-column",
+      "title": "Section 06 · Exercise 11 · Remove a column's default",
+      "instructions": "Remove the default from the `status` column in `employee_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Removing a default is not the same as dropping the column.",
+        "Use `ALTER COLUMN status DROP DEFAULT`."
+      ],
+      "explanation": "DROP DEFAULT removes the rule for future omitted values. Existing values remain unchanged; without a default, the value becomes NULL when no value is supplied, if the column permits it.",
+      "solution": "ALTER TABLE employee_profiles\nALTER COLUMN status DROP DEFAULT;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e12": {
+      "category": "alter-column",
+      "title": "Section 06 · Exercise 12 · Require a value with SET NOT NULL",
+      "instructions": "Make `last_name` in `employee_profiles` NOT NULL. The existing dataset already contains a value in every row.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table-followup",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "SET NOT NULL adds a requirement to an existing column.",
+        "Use `ALTER COLUMN last_name SET NOT NULL`."
+      ],
+      "explanation": "SET NOT NULL succeeds only if no existing row contains NULL in that column. The supplied data satisfies that requirement.",
+      "solution": "ALTER TABLE employee_profiles\nALTER COLUMN last_name SET NOT NULL;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e13": {
+      "category": "alter-column",
+      "title": "Section 06 · Exercise 13 · Allow NULL values again",
+      "instructions": "Remove the NOT NULL requirement from `last_name` in `employee_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The reverse action of SET NOT NULL is DROP NOT NULL.",
+        "Use `ALTER COLUMN last_name DROP NOT NULL`."
+      ],
+      "explanation": "DROP NOT NULL makes the column nullable again. It does not change any existing last-name values.",
+      "solution": "ALTER TABLE employee_profiles\nALTER COLUMN last_name DROP NOT NULL;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e14": {
+      "category": "not-valid-validate",
+      "title": "Section 06 · Exercise 14 · Add a CHECK constraint as NOT VALID",
+      "instructions": "Add a CHECK constraint named `ch_profile_status` requiring status to be either `ACTIVE` or `INACTIVE`. Add it as NOT VALID so existing rows are not checked at the moment it is added.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NOT VALID is an option on ADD CONSTRAINT.",
+        "Add `CHECK (status IN ('ACTIVE', 'INACTIVE')) NOT VALID` after the constraint name."
+      ],
+      "explanation": "NOT VALID adds the constraint without scanning existing rows for violations. New or modified rows are subject to the constraint; validation can be performed later.",
+      "solution": "ALTER TABLE employee_profiles\nADD CONSTRAINT ch_profile_status CHECK (status IN ('ACTIVE', 'INACTIVE')) NOT VALID;",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e15": {
+      "category": "not-valid-validate",
+      "title": "Section 06 · Exercise 15 · Validate a constraint",
+      "instructions": "Validate the previously added `ch_profile_status` constraint on `employee_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table-followup",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Validation is a separate ALTER TABLE action.",
+        "Use `ALTER TABLE employee_profiles VALIDATE CONSTRAINT ch_profile_status;`."
+      ],
+      "explanation": "VALIDATE CONSTRAINT checks the existing rows. If any row still violates the condition, validation fails; after successful validation the constraint is fully validated.",
+      "solution": "ALTER TABLE employee_profiles\nVALIDATE CONSTRAINT ch_profile_status;",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e16": {
+      "category": "rename",
+      "title": "Section 06 · Exercise 16 · Rename a table",
+      "instructions": "Rename `employee_profiles` to `staff_profiles`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A table is renamed through ALTER TABLE ... RENAME TO.",
+        "Use `ALTER TABLE employee_profiles RENAME TO staff_profiles;`."
+      ],
+      "explanation": "RENAME TO changes the table's name without changing its stored data.",
+      "solution": "ALTER TABLE employee_profiles\nRENAME TO staff_profiles;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e17": {
+      "category": "rename",
+      "title": "Section 06 · Exercise 17 · Rename a column",
+      "instructions": "Rename the `last_name` column in `employee_profiles` to `surname`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Column renaming is an ALTER TABLE action.",
+        "Use `RENAME COLUMN old_name TO new_name`."
+      ],
+      "explanation": "RENAME COLUMN changes the column's name but does not change its contents.",
+      "solution": "ALTER TABLE employee_profiles\nRENAME COLUMN last_name TO surname;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e18": {
+      "category": "rename",
+      "title": "Section 06 · Exercise 18 · Rename a constraint",
+      "instructions": "Rename the primary-key constraint on `employee_profiles` from `pk_employee_profiles` to `pk_staff_profiles`.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Constraint names can be changed through ALTER TABLE.",
+        "Use `RENAME CONSTRAINT old_constraint TO new_constraint`."
+      ],
+      "explanation": "RENAME CONSTRAINT changes only the constraint name. The primary-key definition and table data remain the same.",
+      "solution": "ALTER TABLE employee_profiles\nRENAME CONSTRAINT pk_employee_profiles TO pk_staff_profiles;",
+      "allowedStatementKinds": [
+        "DDL"
+      ],
+      "compareConstraintNames": true
+    },
+    "s06-e19": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 19 · Create an ALWAYS identity column",
+      "instructions": "Create `practice_identity_always` with an integer `record_id` generated ALWAYS AS IDENTITY and a required `record_label`. Make the identity column the primary key.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Identity columns automatically generate integer identifiers.",
+        "Place `GENERATED ALWAYS AS IDENTITY` after the integer type."
+      ],
+      "explanation": "ALWAYS generates the identifier and rejects an INSERT or UPDATE that supplies a value for that column. The identity column is implicitly NOT NULL; the primary key also makes it unique.",
+      "solution": "CREATE TABLE practice_identity_always (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e20": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 20 · Create a BY DEFAULT identity column",
+      "instructions": "Create `practice_identity_default` with an integer identity primary key using `GENERATED BY DEFAULT AS IDENTITY`, plus a required label.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "BY DEFAULT is the identity mode that allows an explicitly supplied value to take precedence.",
+        "Use `record_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY`."
+      ],
+      "explanation": "BY DEFAULT normally generates an identifier when none is supplied. When an INSERT supplies a value, that supplied value takes precedence.",
+      "solution": "CREATE TABLE practice_identity_default (\n    record_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e21": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 21 · Set identity sequence options",
+      "instructions": "Create `practice_identity_options` with an integer identity primary key starting at 10, incrementing by 2, with a minimum of 10, maximum of 90 and NO CYCLE behaviour. Include a required label.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Sequence options are written inside parentheses after AS IDENTITY.",
+        "Use START WITH, INCREMENT BY, MINVALUE, MAXVALUE and NO CYCLE in the identity options."
+      ],
+      "explanation": "The identity column uses an implicit sequence. The options control its generated values: start, step, permitted bounds and whether it wraps after the maximum. NO CYCLE is the default, but it is explicit here.",
+      "solution": "CREATE TABLE practice_identity_options (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY\n        (START WITH 10 INCREMENT BY 2 MINVALUE 10 MAXVALUE 90 NO CYCLE)\n        PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e22": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 22 · Insert a row without supplying an ALWAYS identity",
+      "instructions": "Insert the label `first import` into `identity_always_records`. Do not supply `record_id`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An ALWAYS identity column should generate its own value.",
+        "List only the `label` column in the INSERT."
+      ],
+      "explanation": "Omitting the identity column lets PostgreSQL generate the identifier. Supplying an explicit value to an ALWAYS identity column would be rejected under the course rules.",
+      "solution": "INSERT INTO identity_always_records (label)\nVALUES ('first import');",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s06-e23": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 23 · Supply an explicit BY DEFAULT identity value",
+      "instructions": "Insert a row with identifier 100 and label `manual import` into `identity_default_records`.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "BY DEFAULT allows a supplied identifier to take precedence.",
+        "Include both `record_id` and `label` in the INSERT column list."
+      ],
+      "explanation": "With BY DEFAULT, an explicitly supplied identifier is accepted and takes precedence over the generated value. This differs from GENERATED ALWAYS.",
+      "solution": "INSERT INTO identity_default_records (record_id, label)\nVALUES (100, 'manual import');",
+      "allowedStatementKinds": [
+        "DML"
+      ]
+    },
+    "s06-e24": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 24 · Convert an existing column to an identity column",
+      "instructions": "The `identity_imports` table has a normal NUMERIC column named `family_id` and currently has no rows. Change `family_id` to INTEGER, require it to be NOT NULL, then add a GENERATED ALWAYS identity starting at 5. Use one ALTER TABLE statement with three actions.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An existing column must first have an allowed identity type and be NOT NULL.",
+        "Chain SET DATA TYPE INTEGER, SET NOT NULL and ADD GENERATED ALWAYS AS IDENTITY (START WITH 5)."
+      ],
+      "explanation": "Identity columns must use smallint, integer or bigint. The conversion order follows the course example: change the type, establish NOT NULL, then add the identity generation.",
+      "solution": "ALTER TABLE identity_imports\n    ALTER COLUMN family_id SET DATA TYPE INTEGER,\n    ALTER COLUMN family_id SET NOT NULL,\n    ALTER COLUMN family_id ADD GENERATED ALWAYS AS IDENTITY (START WITH 5);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e25": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 25 · Change identity mode and restart its next value",
+      "instructions": "Change `identity_default_records.record_id` to GENERATED ALWAYS and restart its identity sequence at 10.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The column must already be an identity column to change its generated mode or restart it.",
+        "Use `ALTER COLUMN record_id SET GENERATED ALWAYS RESTART WITH 10`."
+      ],
+      "explanation": "SET GENERATED changes the ALWAYS/BY DEFAULT behaviour. RESTART WITH sets the next sequence value to the specified starting point.",
+      "solution": "ALTER TABLE identity_default_records\nALTER COLUMN record_id SET GENERATED ALWAYS RESTART WITH 10;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e26": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 26 · Drop identity generation",
+      "instructions": "Remove identity generation from `identity_default_records.record_id`, but keep the column itself.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Dropping identity does not drop the column.",
+        "Use `ALTER COLUMN record_id DROP IDENTITY IF EXISTS`."
+      ],
+      "explanation": "DROP IDENTITY removes the automatic generation behaviour. The column remains in the table as a normal integer column.",
+      "solution": "ALTER TABLE identity_default_records\nALTER COLUMN record_id DROP IDENTITY IF EXISTS;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e27": {
+      "category": "not-valid-validate",
+      "title": "Section 06 · Exercise 27 · Add a foreign key as NOT VALID",
+      "instructions": "Create a small parent table named `profile_departments`, add a nullable `department_id` column to `employee_profiles`, then add a foreign-key constraint to the new parent table using NOT VALID.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NOT VALID can be used when adding a foreign-key constraint as well as a CHECK constraint.",
+        "Create the parent key first, add the child column, then ADD CONSTRAINT with FOREIGN KEY ... REFERENCES ... NOT VALID."
+      ],
+      "explanation": "This adds the foreign-key rule without checking existing employee_profiles rows at creation time. The nullable new column is currently NULL in existing rows; VALIDATE CONSTRAINT can be used separately afterwards.",
+      "solution": "CREATE TABLE profile_departments (\n    department_id INTEGER PRIMARY KEY\n);\n\nALTER TABLE employee_profiles\nADD COLUMN department_id INTEGER;\n\nALTER TABLE employee_profiles\nADD CONSTRAINT fk_profile_departments FOREIGN KEY (department_id)\n    REFERENCES profile_departments (department_id) NOT VALID;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e28": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 28 · Change an identity column to BY DEFAULT",
+      "instructions": "Change `identity_always_records.record_id` from GENERATED ALWAYS to GENERATED BY DEFAULT.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The generation mode is changed with SET GENERATED.",
+        "Use `ALTER COLUMN record_id SET GENERATED BY DEFAULT`."
+      ],
+      "explanation": "SET GENERATED BY DEFAULT changes the identity mode so an explicitly supplied identifier can take precedence over the generated value. The column remains an identity column.",
+      "solution": "ALTER TABLE identity_always_records\nALTER COLUMN record_id SET GENERATED BY DEFAULT;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e29": {
+      "category": "identity",
+      "title": "Section 06 · Exercise 29 · Set CYCLE for an identity with a bounded range",
+      "instructions": "Create `practice_cycling_ids` with an integer identity primary key starting at 1, incrementing by 1, with minimum 1, maximum 5 and CYCLE. Include a required label.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "CYCLE is an identity sequence option that changes what happens after reaching the maximum.",
+        "Include `START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 5 CYCLE` inside the identity options."
+      ],
+      "explanation": "CYCLE causes the identity sequence to return to its minimum after reaching its maximum. This contrasts with NO CYCLE, where reaching the limit causes an error instead of wrapping around.",
+      "solution": "CREATE TABLE practice_cycling_ids (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY\n        (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 5 CYCLE) PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s06-e30": {
+      "category": "alter-integration",
+      "title": "Section 06 · Exercise 30 · Apply several table changes together",
+      "instructions": "On `employee_profiles`, add a nullable `work_location VARCHAR(40)`, set the salary default to 3000, and remove the default from `status`. Use one ALTER TABLE statement.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
+      "contentVersion": 1,
+      "datasetId": "learn06-alter-table",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "An ALTER TABLE can perform multiple actions separated by commas.",
+        "Combine ADD COLUMN, ALTER COLUMN ... SET DEFAULT and ALTER COLUMN ... DROP DEFAULT."
+      ],
+      "explanation": "This integrates column creation with two different default changes. Each action targets the same table but affects a different part of its definition.",
+      "solution": "ALTER TABLE employee_profiles\n    ADD COLUMN work_location VARCHAR(40),\n    ALTER COLUMN salary SET DEFAULT 3000,\n    ALTER COLUMN status DROP DEFAULT;",
+      "allowedStatementKinds": [
+        "DDL"
+      ]
+    },
+    "s07-e01": {
+      "category": "union",
+      "title": "Section 07 · Exercise 01 · Combine two location lists with UNION",
+      "instructions": "Return one combined list of locations found in `employee_locations` and `office_locations`. Remove duplicates.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "UNION combines the rows of two compatible SELECT results and removes duplicates.",
+        "Write the first SELECT, then UNION, then the second SELECT with one location column each."
+      ],
+      "explanation": "Both queries return one text column, so their results are union-compatible. UNION removes duplicate result rows from the combined set.",
+      "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e02": {
+      "category": "union-all",
+      "title": "Section 07 · Exercise 02 · Keep duplicates with UNION ALL",
+      "instructions": "Combine all employee locations and office locations, keeping repeated location values.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The ALL version preserves duplicate rows.",
+        "Replace UNION with UNION ALL between the two SELECT statements."
+      ],
+      "explanation": "UNION ALL returns every row from both queries, including duplicates. This differs from UNION, which removes duplicates.",
+      "solution": "SELECT location FROM employee_locations\nUNION ALL\nSELECT location FROM office_locations;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e03": {
+      "category": "intersect",
+      "title": "Section 07 · Exercise 03 · Find locations present in both tables",
+      "instructions": "Return locations that appear in both `employee_locations` and `office_locations`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "INTERSECT returns rows common to both query results.",
+        "Place INTERSECT between SELECT location from the two tables."
+      ],
+      "explanation": "INTERSECT keeps only values that occur in both result sets. Duplicate output rows are removed by the set operation.",
+      "solution": "SELECT location FROM employee_locations\nINTERSECT\nSELECT location FROM office_locations;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e04": {
+      "category": "except",
+      "title": "Section 07 · Exercise 04 · Find employee locations absent from office locations",
+      "instructions": "Return locations from `employee_locations` that do not appear in `office_locations`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "EXCEPT returns rows from the first query that are not in the second.",
+        "Put employee locations first and office locations second."
+      ],
+      "explanation": "EXCEPT is directional: it subtracts the second query's result from the first query's result. Reversing the queries would answer a different question.",
+      "solution": "SELECT location FROM employee_locations\nEXCEPT\nSELECT location FROM office_locations;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e05": {
+      "category": "set-ordering",
+      "title": "Section 07 · Exercise 05 · Sort the final combined result",
+      "instructions": "Return all distinct locations from employees and offices, sorted from Z to A. Apply the ordering to the combined result.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "ORDER BY belongs after the final set operation.",
+        "Put `ORDER BY location DESC` after the second SELECT, not inside the first query."
+      ],
+      "explanation": "A set expression produces one combined result. The final ORDER BY sorts that result; it is not attached to only the first SELECT.",
+      "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nORDER BY location DESC;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e06": {
+      "category": "set-compatibility",
+      "title": "Section 07 · Exercise 06 · Combine results with matching output types",
+      "instructions": "Return one list combining employee locations with project locations. Both branches should return a single text column.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Set operators require the same number of columns and matching data types.",
+        "Select `location` from each table in the same position."
+      ],
+      "explanation": "The two SELECT statements are union-compatible: each returns one VARCHAR-like text value. The first SELECT determines the result column name.",
+      "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM project_locations;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e07": {
+      "category": "union",
+      "title": "Section 07 · Exercise 07 · Keep case-distinct text values as distinct results",
+      "instructions": "Combine employee and office locations with UNION and show the result alphabetically. Do not change text case before combining.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "UNION compares text values as stored; it does not automatically standardize capitalization.",
+        "Use the raw `location` column in both branches and sort the final result."
+      ],
+      "explanation": "`Maastricht` and `maastricht` are different text values in the supplied data. UNION removes exact duplicate rows, not values that differ by letter case.",
+      "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nORDER BY location;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e08": {
+      "category": "set-combination",
+      "title": "Section 07 · Exercise 08 · Combine three sets of locations",
+      "instructions": "Return the distinct locations found in employee, office and project records. Use two UNION operators and sort the final result.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Several set operators can be chained when each result is compatible.",
+        "Combine the three one-column SELECT statements with UNION and put ORDER BY at the end."
+      ],
+      "explanation": "Each branch returns one text column, so the three result sets are union-compatible. UNION removes duplicates at each combination; the final ordering is applied after all branches.",
+      "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nUNION\nSELECT location FROM project_locations\nORDER BY location;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e09": {
+      "category": "set-combination",
+      "title": "Section 07 · Exercise 09 · Control the order of set operations",
+      "instructions": "Return employee locations that are either also office locations or project locations, but exclude `Bruges`. Use parentheses to make the intended grouping explicit.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Parentheses can force which set operation is evaluated together first.",
+        "Build the union of office and project locations in parentheses, then INTERSECT it with employee locations; use EXCEPT for Bruges only if needed."
+      ],
+      "explanation": "The grouped expression first combines office and project locations. INTERSECT then keeps the values that are also employee locations. The requested exclusion can be made with a final EXCEPT of a one-row SELECT.",
+      "solution": "(SELECT location FROM employee_locations\n INTERSECT\n (SELECT location FROM office_locations\n  UNION\n  SELECT location FROM project_locations))\nEXCEPT\nSELECT 'Bruges'::VARCHAR(40);",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s07-e10": {
+      "category": "set-integration",
+      "title": "Section 07 · Exercise 10 · Return locations used by employees but not by offices or projects",
+      "instructions": "Find employee locations that occur in neither the office list nor the project list. Use EXCEPT twice and sort the result.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
+      "contentVersion": 1,
+      "datasetId": "learn07-set-operators",
+      "orderMatters": true,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "EXCEPT removes the second result from the first; chain it to remove both other sets.",
+        "Start with employee_locations, subtract office_locations, then subtract project_locations; sort after the final set operation."
+      ],
+      "explanation": "This is a directional set difference across three compatible results. The first query defines the initial set; each following EXCEPT removes matching values from what remains.",
+      "solution": "SELECT location FROM employee_locations\nEXCEPT\nSELECT location FROM office_locations\nEXCEPT\nSELECT location FROM project_locations\nORDER BY location;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e01": {
+      "category": "greatest",
+      "title": "Section 08 · Exercise 01 · Return the greater of two values",
+      "instructions": "For each employee, show `employee_id` and the greater of `employee_id` and `manager_id` using GREATEST.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "GREATEST compares the values in its argument list.",
+        "Use `GREATEST(employee_id, manager_id)` in the SELECT list."
+      ],
+      "explanation": "GREATEST returns the largest value from the supplied arguments. In the course's described PostgreSQL behaviour, NULL arguments are skipped; an employee without a manager therefore returns their own identifier as the greater value here.",
+      "solution": "SELECT employee_id, GREATEST(employee_id, manager_id) AS greater_id\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e02": {
+      "category": "least",
+      "title": "Section 08 · Exercise 02 · Return the smaller of two values",
+      "instructions": "For each employee, show `employee_id` and the smaller of `employee_id` and `manager_id` using LEAST.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "LEAST is the corresponding function for the smallest argument.",
+        "Use `LEAST(employee_id, manager_id)` in the SELECT list."
+      ],
+      "explanation": "LEAST returns the smallest value among its arguments. The manager_id NULL is skipped under the behaviour described in the summary.",
+      "solution": "SELECT employee_id, LEAST(employee_id, manager_id) AS smaller_id\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e03": {
+      "category": "greatest-least",
+      "title": "Section 08 · Exercise 03 · Use GREATEST and LEAST together",
+      "instructions": "For every employee, return the employee identifier, manager identifier, greatest value and least value for the two identifiers.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Both functions accept a list of values and return one value per row.",
+        "Place one GREATEST and one LEAST expression in the SELECT list."
+      ],
+      "explanation": "This repeats both conditional comparison functions side by side. Each expression is evaluated for the current employee row.",
+      "solution": "SELECT employee_id, manager_id,\n       GREATEST(employee_id, manager_id) AS greatest_id,\n       LEAST(employee_id, manager_id) AS least_id\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e04": {
+      "category": "case-simple",
+      "title": "Section 08 · Exercise 04 · Map province codes with a simple CASE",
+      "instructions": "Show each employee's first name and a province label. Map `AN` to `Antwerp`, `BR` to `Brussels` and `LI` to `Limburg`; use the original province value for all other cases.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A simple CASE compares one expression with specific values.",
+        "Start with `CASE province`, add WHEN/THEN pairs, then ELSE and END."
+      ],
+      "explanation": "The expression after CASE is compared with each WHEN value. The first match supplies its THEN label; ELSE preserves values not listed, including an unlisted code.",
+      "solution": "SELECT first_name,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n           WHEN 'LI' THEN 'Limburg'\n           ELSE province\n       END AS province_name\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e05": {
+      "category": "case-simple",
+      "title": "Section 08 · Exercise 05 · Use ELSE to provide a fallback label",
+      "instructions": "Show each employee's identifier and a province description. Translate `AN` to `Antwerp` and `BR` to `Brussels`; return `Other` for every other province value.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The ELSE branch handles values not matched by a WHEN.",
+        "Use a simple CASE on `province` with two WHEN branches and `ELSE 'Other'`."
+      ],
+      "explanation": "The CASE expression returns the first matching THEN result. The ELSE branch provides a defined result for any province code not listed.",
+      "solution": "SELECT employee_id,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n           ELSE 'Other'\n       END AS province_description\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e06": {
+      "category": "case-simple",
+      "title": "Section 08 · Exercise 06 · Observe the result when CASE has no ELSE",
+      "instructions": "Return each employee's identifier and a translated province label. Map only `AN` to `Antwerp` and `BR` to `Brussels`. Do not write an ELSE branch.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "CASE does not require an ELSE clause.",
+        "Use two WHEN branches and end the expression with END."
+      ],
+      "explanation": "If none of the WHEN conditions is true and there is no ELSE, CASE returns NULL. This includes rows with an unrecognized or NULL province value.",
+      "solution": "SELECT employee_id,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n       END AS province_name\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e07": {
+      "category": "case-searched",
+      "title": "Section 08 · Exercise 07 · Use a searched CASE for a condition",
+      "instructions": "Show each employee's salary band: return `High` when salary is at least 3800, otherwise return `Standard`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "A searched CASE has no expression immediately after CASE; each WHEN contains a condition.",
+        "Use `CASE WHEN salary >= 3800 THEN 'High' ELSE 'Standard' END`."
+      ],
+      "explanation": "A searched CASE evaluates each WHEN condition in order. The first true condition supplies the result; ELSE handles rows that do not meet the condition.",
+      "solution": "SELECT employee_id,\n       CASE\n           WHEN salary >= 3800 THEN 'High'\n           ELSE 'Standard'\n       END AS salary_band\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e08": {
+      "category": "case-searched",
+      "title": "Section 08 · Exercise 08 · Use multiple WHEN conditions in order",
+      "instructions": "Classify employees as `Senior` for salary at least 4000, `Mid` for salary at least 3300, and `Entry` otherwise.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "The first true WHEN wins, so the more restrictive threshold should come first.",
+        "Write the 4000 condition before the 3300 condition, followed by ELSE."
+      ],
+      "explanation": "CASE stops at the first true WHEN. Testing the higher threshold first prevents a salary of 4100 from being classified by the lower 3300 condition.",
+      "solution": "SELECT employee_id,\n       CASE\n           WHEN salary >= 4000 THEN 'Senior'\n           WHEN salary >= 3300 THEN 'Mid'\n           ELSE 'Entry'\n       END AS salary_level\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e09": {
+      "category": "case-searched",
+      "title": "Section 08 · Exercise 09 · Combine conditions with AND",
+      "instructions": "Show employees as `North female` only when province is `AN` and gender is `F`. Label all other rows `Other`.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "Searched CASE allows a full condition after WHEN.",
+        "Combine the two conditions with AND inside one WHEN."
+      ],
+      "explanation": "Both conditions must be true for the first WHEN to match. The ELSE branch handles employees who do not meet both requirements, including rows with NULL province or gender.",
+      "solution": "SELECT employee_id,\n       CASE\n           WHEN province = 'AN' AND gender = 'F' THEN 'North female'\n           ELSE 'Other'\n       END AS group_label\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e10": {
+      "category": "coalesce",
+      "title": "Section 08 · Exercise 10 · Return a fallback when a value is NULL",
+      "instructions": "Show each task's identifier and its hours, displaying 0 whenever `hours` is NULL.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "COALESCE returns the first argument that is not NULL.",
+        "Use `COALESCE(hours, 0)` in the SELECT list."
+      ],
+      "explanation": "COALESCE checks its arguments from left to right. When hours is NULL, it returns 0; otherwise it returns the stored hours value.",
+      "solution": "SELECT task_id, COALESCE(hours, 0) AS hours\nFROM tasks;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e11": {
+      "category": "coalesce",
+      "title": "Section 08 · Exercise 11 · Choose the first available phone number",
+      "instructions": "For each contact, return the employee identifier and the first available phone number in this order: business, cell, then home.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "COALESCE can take more than two arguments.",
+        "Use `COALESCE(businessphone, cellphone, homephone)` in that order."
+      ],
+      "explanation": "COALESCE returns the first non-NULL argument. The order matters because businessphone has priority over cellphone, which has priority over homephone.",
+      "solution": "SELECT employee_id,\n       COALESCE(businessphone, cellphone, homephone) AS contact_phone\nFROM contact_info;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e12": {
+      "category": "coalesce",
+      "title": "Section 08 · Exercise 12 · Handle rows where every phone value is NULL",
+      "instructions": "Return the employee identifier and the first available phone number from `contact_info`, checking business, cell and home numbers. Keep the NULL result when none is available.",
+      "difficulty": "Medium",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "COALESCE returns NULL if every supplied argument is NULL.",
+        "Use all three phone columns in the intended priority order; do not add a made-up fallback."
+      ],
+      "explanation": "For employee 4 all three phone columns are NULL, so COALESCE returns NULL. The function does not invent a value when every argument is missing.",
+      "solution": "SELECT employee_id,\n       COALESCE(businessphone, cellphone, homephone) AS contact_phone\nFROM contact_info;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e13": {
+      "category": "nullif",
+      "title": "Section 08 · Exercise 13 · Return NULL when two values are equal",
+      "instructions": "Use NULLIF to show `employee_id` and a manager comparison value that becomes NULL when `manager_id` equals `employee_id`; otherwise return `manager_id`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "NULLIF compares its first two arguments.",
+        "Use `NULLIF(manager_id, employee_id)`; the first argument is returned unless both are equal."
+      ],
+      "explanation": "NULLIF evaluates the second argument and compares it with the first. It returns NULL when they are equal; otherwise it returns the first argument, which is manager_id in this exercise.",
+      "solution": "SELECT employee_id,\n       NULLIF(manager_id, employee_id) AS manager_comparison\nFROM employees;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e14": {
+      "category": "nullif",
+      "title": "Section 08 · Exercise 14 · Compare equal and unequal values",
+      "instructions": "Write a SELECT without a FROM clause that returns two expressions: `NULLIF(1234, 1234)` and `NULLIF(1234, 123 + 4)`.",
+      "difficulty": "Easy",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "SELECT can evaluate literal expressions without a FROM table.",
+        "The first pair is equal; the second pair compares 1234 with the result of 123 + 4."
+      ],
+      "explanation": "The first NULLIF returns NULL because both arguments are 1234. The second returns its first argument, 1234, because 127 is not equal to 1234.",
+      "solution": "SELECT NULLIF(1234, 1234) AS equal_values,\n       NULLIF(1234, 123 + 4) AS different_values;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e15": {
+      "category": "conditional-integration",
+      "title": "Section 08 · Exercise 15 · Describe family relationships with CASE and concatenation",
+      "instructions": "Return one description per family member in the form `name is the relationship of employee`. When relationship is PARTNER, use `husband` for gender M and `wife` for gender F; otherwise use the lower-case relationship value. Join family_members to employees.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "This combines a searched CASE with the familiar JOIN and text concatenation operator.",
+        "Join on employee_id; use CASE WHEN gender and relationship both match, with LOWER(relationship) as the ELSE result."
+      ],
+      "explanation": "The JOIN supplies the employee row for each family member. The searched CASE distinguishes partner labels using both gender and relationship, while `||` builds the final sentence. The first matching WHEN determines the label.",
+      "solution": "SELECT f.name || ' is the ' ||\n       CASE\n           WHEN f.gender = 'M' AND f.relationship = 'PARTNER' THEN 'husband'\n           WHEN f.gender = 'F' AND f.relationship = 'PARTNER' THEN 'wife'\n           ELSE LOWER(f.relationship)\n       END || ' of ' || e.last_name AS family_description\nFROM family_members f\nJOIN employees e ON f.employee_id = e.employee_id;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    },
+    "s08-e16": {
+      "category": "conditional-integration",
+      "title": "Section 08 · Exercise 16 · Combine COALESCE and CASE in a contact report",
+      "instructions": "For each employee, show the employee's name and a phone value. Use COALESCE to choose the first available phone in business/cell/home order. Use CASE to return `No phone` when all three phone values are NULL, otherwise `Available` as a second output column.",
+      "difficulty": "Hard",
+      "type": "sql-query",
+      "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
+      "contentVersion": 1,
+      "datasetId": "learn08-conditional-functions",
+      "orderMatters": false,
+      "compareColumnNames": true,
+      "columnOrderMatters": true,
+      "hints": [
+        "COALESCE handles the fallback value; CASE can test whether all source columns are NULL.",
+        "Use the same COALESCE expression for the phone, and a searched CASE with `businessphone IS NULL AND cellphone IS NULL AND homephone IS NULL`."
+      ],
+      "explanation": "The first expression returns the first non-NULL phone or NULL if none exists. The CASE expression independently classifies whether all three original columns are missing.",
+      "solution": "SELECT e.first_name || ' ' || e.last_name AS employee_name,\n       COALESCE(c.businessphone, c.cellphone, c.homephone) AS contact_phone,\n       CASE\n           WHEN c.businessphone IS NULL\n            AND c.cellphone IS NULL\n            AND c.homephone IS NULL THEN 'No phone'\n           ELSE 'Available'\n       END AS phone_status\nFROM employees e\nJOIN contact_info c ON e.employee_id = c.employee_id;",
+      "allowedStatementKinds": [
+        "SELECT"
+      ]
+    }
+  }
+}

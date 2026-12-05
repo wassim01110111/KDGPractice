@@ -19,7 +19,8 @@
         "sql-canvas-1.json",
         "sql-extreme-t1.json",
         "sql-relational-learning-term-1.json",
-        "sql-mock-term-1.json"
+        "sql-mock-term-1.json",
+        "sql-relational-learning-term-2.json"
       ]
     },
     "programming_fundamentals": {
@@ -41,8 +42,12 @@
     "relational_database_fundamentals": {
       "terms": [
         {
-          "file": "sql-cheat-sheet.md",
+          "file": "relational-database-summary-1.md",
           "name": "Term 1"
+        },
+        {
+          "file": "relational-database-summary-2.md",
+          "name": "Term 2"
         }
       ]
     },
@@ -138,6 +143,11 @@
           "file": "relational-database-term-1-learning.md",
           "name": "Term 1",
           "packageId": "sql-relational-learning-term-1"
+        },
+        {
+          "file": "relational-database-term-2-learning.md",
+          "name": "Term 2",
+          "packageId": "sql-relational-learning-term-2"
         }
       ]
     },

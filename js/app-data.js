@@ -1068,21 +1068,308 @@ const KINDS = {
   DML: /^(insert|update|delete)\b/i,
   DDL: /^(create|drop|alter|truncate)\b/i,
 };
+function stripSqlLeadingComments(sql) {
+  let s = String(sql || "");
+  while (true) {
+    const next = s.replace(/^\s*(?:--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)/, "");
+    if (next === s) break;
+    s = next;
+  }
+  return s.trimStart();
+}
+function splitSqlStatements(sql) {
+  const src = String(sql || "");
+  const out = [];
+  let start = 0;
+  let i = 0;
+  let quote = null;
+  let dollarTag = null;
+  let blockDepth = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+    const next = src[i + 1];
+
+    if (blockDepth > 0) {
+      if (ch === "/" && next === "*") {
+        blockDepth++;
+        i += 2;
+      } else if (ch === "*" && next === "/") {
+        blockDepth--;
+        i += 2;
+      } else {
+        i++;
+      }
+      continue;
+    }
+    if (dollarTag) {
+      if (src.startsWith(dollarTag, i)) {
+        i += dollarTag.length;
+        dollarTag = null;
+      } else {
+        i++;
+      }
+      continue;
+    }
+    if (quote) {
+      if (ch === quote) {
+        if (next === quote) i += 2;
+        else {
+          quote = null;
+          i++;
+        }
+      } else {
+        i++;
+      }
+      continue;
+    }
+
+    if (ch === "-" && next === "-") {
+      const nl = src.indexOf("\n", i + 2);
+      i = nl === -1 ? src.length : nl + 1;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      blockDepth = 1;
+      i += 2;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      i++;
+      continue;
+    }
+    if (ch === "$") {
+      const m = src.slice(i).match(/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/);
+      if (m) {
+        dollarTag = m[0];
+        i += dollarTag.length;
+        continue;
+      }
+    }
+    if (ch === ";") {
+      const chunk = src.slice(start, i);
+      if (stripSqlLeadingComments(chunk)) out.push(chunk.trim());
+      start = i + 1;
+      i++;
+      continue;
+    }
+    i++;
+  }
+  const tail = src.slice(start);
+  if (stripSqlLeadingComments(tail)) out.push(tail.trim());
+  return out;
+}
+function classifySqlStatement(statement) {
+  const s = stripSqlLeadingComments(statement).replace(/^\(+\s*/, "");
+  for (const [kind, re] of Object.entries(KINDS)) {
+    if (re.test(s)) return kind;
+  }
+  return null;
+}
+function isSelectOnlyExercise(ex) {
+  const ok = ex?.allowedStatementKinds;
+  if (!Array.isArray(ok) || !ok.length) return true;
+  return ok.every((k) => String(k).toUpperCase() === "SELECT");
+}
 function checkKind(ex, sql) {
-  const ok = ex.allowedStatementKinds || ["SELECT"],
-    s = sql.replace(/^\s*(--.*\n|\/\*[\s\S]*?\*\/|\s)*/, "");
-  if (!ok.some((k) => KINDS[k] && KINDS[k].test(s)))
+  const ok =
+    Array.isArray(ex?.allowedStatementKinds) && ex.allowedStatementKinds.length
+      ? ex.allowedStatementKinds.map((k) => String(k).toUpperCase())
+      : ["SELECT"];
+  const statements = splitSqlStatements(sql);
+  if (!statements.length) {
+    throw new Error("No SQL statement was provided.");
+  }
+  if (isSelectOnlyExercise(ex) && statements.length > 1) {
     throw new Error(
       `Only ${ok.join("/")} statements are allowed for this exercise. Run one statement at a time.`,
     );
+  }
+  for (const stmt of statements) {
+    const kind = classifySqlStatement(stmt);
+    if (!kind || !ok.includes(kind)) {
+      throw new Error(
+        `Only ${ok.join("/")} statements are allowed for this exercise.${isSelectOnlyExercise(ex) ? " Run one statement at a time." : ""}`,
+      );
+    }
+  }
+  return statements;
 }
+
+function quoteIdent(ident) {
+  return `"${String(ident).replace(/"/g, '""')}"`;
+}
+function formatStateCell(v) {
+  if (v === null || v === undefined) return "NULL";
+  if (v instanceof Date) return v.toISOString();
+  if (typeof v === "object") return JSON.stringify(v);
+  return Core.normNum(v);
+}
+async function snapshotDatabaseState(db, options = {}) {
+  const includeConstraintNames = Boolean(options.compareConstraintNames);
+  const state = new Map();
+
+  const tablesRes = await db.query(
+    `SELECT c.relname AS name, c.relkind AS kind
+     FROM pg_class c
+     JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v')
+     ORDER BY c.relname`,
+  );
+  const tableNames = [];
+  for (const row of tablesRes.rows) {
+    const kindLabel = row.kind === "v" ? "view" : "table";
+    state.set(`${kindLabel}:${row.name}`, `${kindLabel} ${row.name}`);
+    if (row.kind !== "v") tableNames.push(row.name);
+  }
+
+  const viewsRes = await db.query(
+    `SELECT viewname, pg_get_viewdef(format('%I.%I', schemaname, viewname)::regclass, true) AS def
+     FROM pg_views
+     WHERE schemaname = 'public'
+     ORDER BY viewname`,
+  );
+  for (const row of viewsRes.rows) {
+    state.set(`viewdef:${row.viewname}`, String(row.def || "").trim());
+  }
+
+  const colsRes = await db.query(
+    `SELECT c.relname AS table_name,
+            a.attname AS column_name,
+            format_type(a.atttypid, a.atttypmod) AS data_type,
+            a.attnotnull AS not_null,
+            a.attidentity AS identity_mode,
+            pg_get_expr(d.adbin, d.adrelid) AS default_expr
+     FROM pg_attribute a
+     JOIN pg_class c ON c.oid = a.attrelid
+     JOIN pg_namespace n ON n.oid = c.relnamespace
+     LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+     WHERE n.nspname = 'public'
+       AND c.relkind IN ('r', 'p')
+       AND a.attnum > 0
+       AND NOT a.attisdropped
+     ORDER BY c.relname, a.attnum`,
+  );
+  for (const row of colsRes.rows) {
+    const identity =
+      row.identity_mode === "a"
+        ? "GENERATED ALWAYS AS IDENTITY"
+        : row.identity_mode === "d"
+          ? "GENERATED BY DEFAULT AS IDENTITY"
+          : "";
+    const def = row.default_expr ? `DEFAULT ${row.default_expr}` : "";
+    const parts = [
+      row.data_type,
+      row.not_null ? "NOT NULL" : "NULL",
+      identity,
+      def,
+    ].filter(Boolean);
+    state.set(`column:${row.table_name}.${row.column_name}`, parts.join(" | "));
+  }
+
+  const consRes = await db.query(
+    `SELECT c.relname AS table_name,
+            con.conname AS name,
+            con.contype AS type,
+            con.convalidated AS validated,
+            pg_get_constraintdef(con.oid, true) AS def
+     FROM pg_constraint con
+     JOIN pg_class c ON c.oid = con.conrelid
+     JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public'
+     ORDER BY c.relname, con.contype, pg_get_constraintdef(con.oid, true), con.conname`,
+  );
+  for (const row of consRes.rows) {
+    const valTag = row.validated ? "VALID" : "NOT VALID";
+    const normDef = `${row.def} [${valTag}]`;
+    const key = includeConstraintNames
+      ? `constraint:${row.table_name}.${row.name}`
+      : `constraint:${row.table_name}:${row.type}:${normDef}`;
+    state.set(key, includeConstraintNames ? `${row.name}: ${normDef}` : normDef);
+  }
+
+  const seqRes = await db.query(
+    `SELECT sequencename, start_value, min_value, max_value, increment_by, cycle
+     FROM pg_sequences
+     WHERE schemaname = 'public'
+     ORDER BY sequencename`,
+  );
+  for (const row of seqRes.rows) {
+    const liveRes = await db.query(
+      `SELECT last_value, is_called FROM public.${quoteIdent(row.sequencename)}`,
+    );
+    const live = liveRes.rows[0] || {};
+    state.set(
+      `sequence:${row.sequencename}`,
+      `start=${row.start_value}, inc=${row.increment_by}, min=${row.min_value}, max=${row.max_value}, cycle=${row.cycle}, last=${live.last_value ?? "NULL"}, called=${Boolean(live.is_called)}`,
+    );
+  }
+
+  for (const tableName of tableNames) {
+    const dataRes = await db.query(
+      `SELECT * FROM public.${quoteIdent(tableName)}`,
+      [],
+      { rowMode: "array" },
+    );
+    const colNames = dataRes.fields.map((f) => f.name);
+    const formattedRows = dataRes.rows
+      .map((r) =>
+        colNames
+          .map((c, idx) => `${c}=${formatStateCell(r[idx])}`)
+          .join(", "),
+      )
+      .sort();
+    const counts = new Map();
+    for (const line of formattedRows) {
+      const idx = (counts.get(line) || 0) + 1;
+      counts.set(line, idx);
+      state.set(`row:${tableName}#${idx}:${line}`, line);
+    }
+  }
+  return state;
+}
+
+function diffDatabaseStates(before, after) {
+  const rows = [];
+  for (const [key, val] of after.entries()) {
+    if (!before.has(key)) {
+      rows.push(["ADDED", key, val]);
+    } else if (before.get(key) !== val) {
+      rows.push(["CHANGED", key, `${before.get(key)} -> ${val}`]);
+    }
+  }
+  for (const [key, val] of before.entries()) {
+    if (!after.has(key)) {
+      rows.push(["REMOVED", key, val]);
+    }
+  }
+  rows.sort((a, b) => a.join("\u0001").localeCompare(b.join("\u0001")));
+  return {
+    fields: [
+      { name: "change", dataTypeID: 25 },
+      { name: "object", dataTypeID: 25 },
+      { name: "details", dataTypeID: 25 },
+    ],
+    rows,
+  };
+}
+
 async function runStudent(ex, sql) {
   checkKind(ex, sql);
   const t0 = performance.now();
-  const res = await withFreshDb(S.datasets[ex.datasetId], (db) =>
-    runSql(db, sql),
-  );
-  return { res, ms: Math.round(performance.now() - t0) };
+  const ds = S.datasets[ex.datasetId];
+  if (isSelectOnlyExercise(ex)) {
+    const res = await withFreshDb(ds, (db) => runSql(db, sql));
+    return { res, ms: Math.round(performance.now() - t0), stateDiff: false };
+  }
+  const res = await withFreshDb(ds, async (db) => {
+    const before = await snapshotDatabaseState(db, ex);
+    await db.exec(sql);
+    const after = await snapshotDatabaseState(db, ex);
+    return diffDatabaseStates(before, after);
+  });
+  return { res, ms: Math.round(performance.now() - t0), stateDiff: true };
 }
 async function runSqlInRollbackTransaction(db, ds, sql) {
   let began = false;
@@ -1129,32 +1416,117 @@ async function gradeSqlOnDatabase(
     return { correct: false, error: error.message };
   }
 
-  const student = await runSqlInRollbackTransaction(db, ds, sql);
-  if (student.status === "rejected") {
-    return {
-      correct: false,
-      error: describeSqlError(student.reason, sql),
-      setupMs,
-      totalMs: Math.round(performance.now() - t0),
-    };
-  }
+  // SELECT-only exercises: run both queries inside one transaction using
+  // SAVEPOINTs so transaction_timestamp() / TIMESTAMP 'now' / CURRENT_DATE
+  // match identically between student and reference.
+  if (isSelectOnlyExercise(ex)) {
+    let student;
+    let reference;
+    try {
+      await db.exec("BEGIN");
+      await db.exec("SAVEPOINT sp_student");
+      try {
+        student = { status: "fulfilled", value: await runSql(db, sql) };
+      } catch (reason) {
+        student = { status: "rejected", reason };
+      }
+      await db.exec("ROLLBACK TO SAVEPOINT sp_student");
 
-  const reference = await runSqlInRollbackTransaction(db, ds, ex.solution);
-  if (reference.status === "rejected") {
+      if (student.status === "fulfilled") {
+        await db.exec("SAVEPOINT sp_ref");
+        try {
+          reference = {
+            status: "fulfilled",
+            value: await runSql(db, ex.solution),
+          };
+        } catch (reason) {
+          reference = { status: "rejected", reason };
+        }
+        await db.exec("ROLLBACK TO SAVEPOINT sp_ref");
+      }
+      await db.exec("ROLLBACK");
+    } catch {
+      await resetDatabase(db, ds);
+    }
+
+    if (student.status === "rejected") {
+      return {
+        correct: false,
+        error: describeSqlError(student.reason, sql),
+        setupMs,
+        totalMs: Math.round(performance.now() - t0),
+      };
+    }
+    if (reference.status === "rejected") {
+      return {
+        correct: false,
+        error: describeSqlError(reference.reason, ex.solution),
+        res: student.value,
+        setupMs,
+        totalMs: Math.round(performance.now() - t0),
+      };
+    }
+
+    const cmp = compare(student.value, reference.value, ex);
     return {
-      correct: false,
-      error: describeSqlError(reference.reason, ex.solution),
+      correct: cmp.ok,
+      cmp,
       res: student.value,
       setupMs,
       totalMs: Math.round(performance.now() - t0),
     };
   }
 
-  const cmp = compare(student.value, reference.value, ex);
+  // DDL / DML exercises: compare full catalog + sequence + row-data diffs
+  // against the initial dataset baseline, resetting cleanly between runs so
+  // non-transactional sequence advancements stay completely isolated.
+  const baseline = await snapshotDatabaseState(db, ex);
+
+  let studentDiff;
+  try {
+    await db.exec(sql);
+    const studentAfter = await snapshotDatabaseState(db, ex);
+    studentDiff = diffDatabaseStates(baseline, studentAfter);
+  } catch (reason) {
+    await resetDatabase(db, ds);
+    return {
+      correct: false,
+      error: describeSqlError(reason, sql),
+      setupMs,
+      totalMs: Math.round(performance.now() - t0),
+    };
+  }
+
+  await resetDatabase(db, ds);
+
+  let referenceDiff;
+  try {
+    await db.exec(ex.solution);
+    const referenceAfter = await snapshotDatabaseState(db, ex);
+    referenceDiff = diffDatabaseStates(baseline, referenceAfter);
+  } catch (reason) {
+    await resetDatabase(db, ds);
+    return {
+      correct: false,
+      error: describeSqlError(reason, ex.solution),
+      res: studentDiff,
+      setupMs,
+      totalMs: Math.round(performance.now() - t0),
+    };
+  }
+
+  await resetDatabase(db, ds);
+
+  const cmp = compare(studentDiff, referenceDiff, {
+    orderMatters: false,
+    compareColumnNames: true,
+    columnOrderMatters: true,
+  });
   return {
     correct: cmp.ok,
     cmp,
-    res: student.value,
+    res: studentDiff,
+    stateDiff: true,
     setupMs,
     totalMs: Math.round(performance.now() - t0),
   };
@@ -1366,8 +1738,23 @@ const formatSQL = (sql) => {
     "UPDATE",
     "SET",
     "DELETE FROM",
+    "USING",
     "RETURNING",
     "QUALIFY",
+    "CREATE TABLE",
+    "CREATE VIEW",
+    "ALTER TABLE",
+    "DROP TABLE",
+    "TRUNCATE TABLE",
+    "ADD COLUMN",
+    "DROP COLUMN",
+    "ALTER COLUMN",
+    "ADD CONSTRAINT",
+    "DROP CONSTRAINT",
+    "RENAME TO",
+    "RENAME COLUMN",
+    "RENAME CONSTRAINT",
+    "VALIDATE CONSTRAINT",
   ]);
 
   const logical = new Set(["AND", "OR"]);

@@ -938,7 +938,7 @@ function qView(
       rows: 8,
       spellcheck: "false",
       "aria-label": "SQL editor",
-      placeholder: "Write one SQL statement",
+      placeholder: isSelectOnlyExercise(ex) ? "Write one SQL statement" : "Write one or more SQL statements",
     });
     focusTarget = ta;
     ta.value = get() || "";
@@ -962,8 +962,14 @@ function qView(
             const r = await runStudent(ex, sql);
             if (currentRun !== runId || !q.isConnected) return;
             out.replaceChildren(
-              table(r.res),
-              h("small", {}, `${r.ms} ms (fresh database)`),
+              r.stateDiff && !r.res.rows.length
+                ? h("small", {}, "Statement ran; no database changes.")
+                : table(r.res),
+              h(
+                "small",
+                {},
+                `${r.ms} ms (fresh database${r.stateDiff ? " · showing database changes" : ""})`,
+              ),
             );
           } catch (e) {
             if (currentRun !== runId || !q.isConnected) return;
@@ -1012,7 +1018,13 @@ function qView(
             const g = await gradeSql(ex, ta.value);
             if (currentGrading !== gradingId || !q.isConnected) return;
             // Show the result table of the submitted query, like Run does.
-            out.replaceChildren(g.res ? table(g.res) : "");
+            out.replaceChildren(
+              g.res
+                ? g.stateDiff && !g.res.rows.length
+                  ? h("small", {}, "Statement ran; no database changes.")
+                  : table(g.res)
+                : "",
+            );
             if (currentGrading !== gradingId || !q.isConnected) return;
             fb.replaceChildren(
               g.error
@@ -1507,14 +1519,23 @@ function qView(
     let previewLoadScheduled = false;
     let previewIdleHandle = null;
     let previewTimer = null;
+    const isSelectOnly = isSelectOnlyExercise(ex);
     const showPreviewLoading = () => {
       snippet.setAttribute("aria-busy", "true");
       snippet.replaceChildren(
-        h("strong", {}, "Expected result preview"),
+        h(
+          "strong",
+          {},
+          isSelectOnly ? "Expected result preview" : "Expected database changes",
+        ),
         loadingNote(
           dbIsWarm(ex)
-            ? "Loading the first five result rows\u2026"
-            : "Setting up the database and loading the first five rows\u2026",
+            ? isSelectOnly
+              ? "Loading the first five result rows\u2026"
+              : "Loading expected database changes\u2026"
+            : isSelectOnly
+              ? "Setting up the database and loading the first five rows\u2026"
+              : "Setting up the database and loading expected changes\u2026",
         ),
       );
     };
@@ -1524,11 +1545,21 @@ function qView(
       loadingSnippet = true;
       showPreviewLoading();
       try {
-        const { res } = await runStudent(ex, ex.solution);
+        const { res, stateDiff } = await runStudent(ex, ex.solution);
         snippet.replaceChildren(
-          h("strong", {}, "Expected result preview"),
-          h("small", {}, "A preview of rows returned by the reference query."),
-          table(res, ex?.maxRow ?? 5),
+          h(
+            "strong",
+            {},
+            stateDiff ? "Expected database changes" : "Expected result preview",
+          ),
+          h(
+            "small",
+            {},
+            stateDiff
+              ? "Schema and data changes produced by the reference solution."
+              : "A preview of rows returned by the reference query.",
+          ),
+          table(res, ex?.maxRow ?? (stateDiff ? 15 : 5)),
         );
         snippet.dataset.loaded = "true";
       } catch (e) {
