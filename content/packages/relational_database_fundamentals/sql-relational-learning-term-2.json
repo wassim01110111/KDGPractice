@@ -57,7 +57,7 @@
     "s01-e01": {
       "category": "create-table",
       "title": "Section 01 · Exercise 01 · Create a strong-entity table",
-      "instructions": "Create a physical table named `practice_products` for the strong entity Product. Expected structure: `product_id` INTEGER (primary key) and `product_name` VARCHAR(60) (nullable), in this order. No other columns.",
+      "instructions": "Create the table `practice_products` for the entity Product: `product_id` INTEGER primary key and `product_name` VARCHAR(60).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -79,7 +79,7 @@
     "s01-e02": {
       "category": "relationship-model",
       "title": "Section 01 · Exercise 02 · Place a 1:N foreign key on the many side",
-      "instructions": "A department can have many employees, while each employee belongs to one department. Create the parent table first, then the child. Expected structure: `practice_departments` with `department_id` INTEGER (primary key) and `department_name` VARCHAR(40) (nullable); `practice_employees` with `employee_id` INTEGER (primary key), `employee_name` VARCHAR(60) NOT NULL and `department_id` INTEGER (nullable) that is a foreign key to `practice_departments (department_id)`. Columns in the order listed, no other columns.",
+      "instructions": "One department has many employees; each employee belongs to one department. Create `practice_departments` (`department_id` INTEGER primary key, `department_name` VARCHAR(40)) and `practice_employees` (`employee_id` INTEGER primary key, `employee_name` VARCHAR(60) NOT NULL, `department_id` INTEGER foreign key to `practice_departments`).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -101,7 +101,7 @@
     "s01-e03": {
       "category": "weak-entity",
       "title": "Section 01 · Exercise 03 · Create a weak entity with a composite primary key",
-      "instructions": "An order line belongs to an order and is identified by its line number within that order. Expected structure: `practice_orders` with `order_no` INTEGER (primary key) and `order_date` DATE NOT NULL; `practice_order_lines` with `order_no` INTEGER NOT NULL, `line_no` INTEGER NOT NULL, `item_no` INTEGER NOT NULL and `quantity` INTEGER NOT NULL, a composite primary key (`order_no`, `line_no`) and a foreign key from `order_no` to `practice_orders (order_no)`. Columns in the order listed.",
+      "instructions": "An order line is identified by its line number within an order. Create `practice_orders` (`order_no` INTEGER primary key, `order_date` DATE NOT NULL) and `practice_order_lines` (`order_no`, `line_no`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`order_no`, `line_no`); `order_no` is a foreign key to `practice_orders`).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -123,7 +123,7 @@
     "s01-e04": {
       "category": "relationship-model",
       "title": "Section 01 · Exercise 04 · Model another one-to-many relationship",
-      "instructions": "A customer can place several orders. Put the customer identifier in the order table as a foreign key. Expected structure: `practice_customers` with `customer_id` INTEGER (primary key) and `customer_name` VARCHAR(60) NOT NULL; `practice_customer_orders` with `order_no` INTEGER (primary key), `customer_id` INTEGER (nullable) that is a foreign key to `practice_customers (customer_id)`, and `order_date` DATE (nullable). Table names are plural and lowercase; column names are singular, exactly as listed.",
+      "instructions": "A customer can place several orders. Create `practice_customers` (`customer_id` INTEGER primary key, `customer_name` VARCHAR(60) NOT NULL) and `practice_customer_orders` (`order_no` INTEGER primary key, `customer_id` INTEGER foreign key to `practice_customers`, `order_date` DATE). Only the table names are plural.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -145,7 +145,7 @@
     "s01-e05": {
       "category": "delete-rule",
       "title": "Section 01 · Exercise 05 · Use the restricted default delete rule",
-      "instructions": "Products reference categories. Leave the `ON DELETE` action unspecified so a category cannot be deleted while products still refer to it. Expected structure: `practice_categories` with `category_id` INTEGER (primary key) and `category_name` VARCHAR(40) NOT NULL; `practice_products` with `product_id` INTEGER (primary key) and `category_id` INTEGER (nullable) that is a foreign key to `practice_categories (category_id)` with no ON DELETE option (the default, NO ACTION). Columns in the order listed.",
+      "instructions": "Create `practice_categories` (`category_id` INTEGER primary key, `category_name` VARCHAR(40) NOT NULL) and `practice_products` (`product_id` INTEGER primary key, `category_id` INTEGER foreign key to `practice_categories`). Leave out ON DELETE, so a category that still has products cannot be deleted.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -167,7 +167,7 @@
     "s01-e06": {
       "category": "delete-rule",
       "title": "Section 01 · Exercise 06 · Choose cascading deletion",
-      "instructions": "Each task belongs to a project, and deleting a project must also delete its tasks. Expected structure: `practice_projects` with `project_id` INTEGER (primary key) and `project_name` VARCHAR(50) NOT NULL; `practice_tasks` with `task_id` INTEGER (primary key), `project_id` INTEGER (nullable) that is a foreign key to `practice_projects (project_id)` with ON DELETE CASCADE, and `task_name` VARCHAR(60) (nullable). Columns in the order listed.",
+      "instructions": "Create `practice_projects` (`project_id` INTEGER primary key, `project_name` VARCHAR(50) NOT NULL) and `practice_tasks` (`task_id` INTEGER primary key, `project_id` INTEGER foreign key to `practice_projects`, `task_name` VARCHAR(60)). Deleting a project must also delete its tasks.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -189,7 +189,7 @@
     "s01-e07": {
       "category": "delete-rule",
       "title": "Section 01 · Exercise 07 · Choose nullifying deletion",
-      "instructions": "A member may have no team. Deleting a team must keep the member row and set its `team_id` to NULL. Expected structure: `practice_teams` with `team_id` INTEGER (primary key) and `team_name` VARCHAR(40) NOT NULL; `practice_members` with `member_id` INTEGER (primary key), `member_name` VARCHAR(50) NOT NULL and `team_id` INTEGER (nullable) that is a foreign key to `practice_teams (team_id)` with ON DELETE SET NULL. Columns in the order listed.",
+      "instructions": "Create `practice_teams` (`team_id` INTEGER primary key, `team_name` VARCHAR(40) NOT NULL) and `practice_members` (`member_id` INTEGER primary key, `member_name` VARCHAR(50) NOT NULL, `team_id` INTEGER foreign key to `practice_teams`). Deleting a team keeps its members and sets their `team_id` to NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -211,7 +211,7 @@
     "s01-e08": {
       "category": "relationship-integration",
       "title": "Section 01 · Exercise 08 · Model an optional 1:N relationship",
-      "instructions": "A project may have several comments, and a comment may remain when its project is removed. Expected structure: `practice_projects` with `project_id` INTEGER (primary key) and `project_name` VARCHAR(50) NOT NULL; `practice_comments` with `comment_id` INTEGER (primary key), `project_id` INTEGER (nullable) that is a foreign key to `practice_projects (project_id)` with ON DELETE SET NULL, and `comment_text` VARCHAR(100) NOT NULL. Columns in the order listed.",
+      "instructions": "Create `practice_projects` (`project_id` INTEGER primary key, `project_name` VARCHAR(50) NOT NULL) and `practice_comments` (`comment_id` INTEGER primary key, `project_id` INTEGER foreign key to `practice_projects`, `comment_text` VARCHAR(100) NOT NULL). A comment stays when its project is deleted; its `project_id` becomes NULL.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -233,7 +233,7 @@
     "s01-e09": {
       "category": "relationship-integration",
       "title": "Section 01 · Exercise 09 · Model a dependent child that is removed with its parent",
-      "instructions": "A shipment can contain many shipment items. An item cannot exist without its shipment, and deleting a shipment deletes its items. Expected structure: `practice_shipments` with `shipment_id` INTEGER (primary key) and `shipped_on` DATE NOT NULL; `practice_shipment_items` with `shipment_id` INTEGER NOT NULL (foreign key to `practice_shipments (shipment_id)` with ON DELETE CASCADE), `item_no` INTEGER NOT NULL and `quantity` INTEGER NOT NULL, with composite primary key (`shipment_id`, `item_no`). Columns in the order listed.",
+      "instructions": "Create `practice_shipments` (`shipment_id` INTEGER primary key, `shipped_on` DATE NOT NULL) and `practice_shipment_items` (`shipment_id`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`shipment_id`, `item_no`); `shipment_id` is a foreign key to `practice_shipments`). Deleting a shipment also deletes its items.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -255,7 +255,7 @@
     "s01-e10": {
       "category": "model-integration",
       "title": "Section 01 · Exercise 10 · Translate a small order model independently",
-      "instructions": "Implement a physical model for orders and their lines. An order has an identifier and a date. Each line is owned by an order, has a line number that is unique only within that order, and stores an item number and a quantity. Expected structure: `practice_orders` with `order_no` INTEGER (primary key) and `order_date` DATE NOT NULL; `practice_order_lines` with `order_no` INTEGER NOT NULL, `line_no` INTEGER NOT NULL, `item_no` INTEGER NOT NULL and `quantity` INTEGER NOT NULL, a composite primary key (`order_no`, `line_no`) and a foreign key from `order_no` to `practice_orders (order_no)`. Columns in the order listed.",
+      "instructions": "Model orders and their lines. Create `practice_orders` (`order_no` INTEGER primary key, `order_date` DATE NOT NULL) and `practice_order_lines` (`order_no`, `line_no`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`order_no`, `line_no`); `order_no` is a foreign key to `practice_orders`).",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 01",
@@ -277,7 +277,7 @@
     "s02-e01": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 01 · List the tables in the public schema",
-      "instructions": "Use `information_schema.tables` to list the table names in the `public` schema, sorted alphabetically. Note that `information_schema.tables` lists views as well as base tables, so the view is included. Expected result: one column `table_name`; 5 rows in this order: `department_directory` (a view), `departments`, `employees`, `projects`, `tasks`.",
+      "instructions": "List the table names in the `public` schema from `information_schema.tables`, sorted alphabetically. Views are included. Expected: column `table_name`, 5 rows: `department_directory`, `departments`, `employees`, `projects`, `tasks`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -299,7 +299,7 @@
     "s02-e02": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 02 · Inspect the columns of employees",
-      "instructions": "Use `information_schema.columns` to show the column name, data type and nullability of the `employees` table in the public schema, sorted by ordinal position. Expected result: columns `column_name`, `data_type`, `is_nullable`; 4 rows in this order: `employee_id` / integer / NO, `first_name` / character varying / NO, `salary` / numeric / YES, `department_id` / integer / YES.",
+      "instructions": "From `information_schema.columns`, show the column name, data type and nullability of `employees` in the public schema, in column order. Expected: `column_name`, `data_type`, `is_nullable`; 4 rows: employee_id / integer / NO, first_name / character varying / NO, salary / numeric / YES, department_id / integer / YES.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -321,7 +321,7 @@
     "s02-e03": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 03 · List table constraints",
-      "instructions": "Inspect the constraints defined on `employees`: return the constraint name, constraint type and table name from `information_schema.table_constraints`, sorted by constraint name. NOT NULL columns also appear here, as rows of type CHECK with names that PostgreSQL generates. Expected result: columns `constraint_name`, `constraint_type`, `table_name` (always `employees`); 5 rows: two CHECK rows for the NOT NULL columns `employee_id` and `first_name` (generated names that start with digits, so they sort first), then `employees_department_id_fkey` (FOREIGN KEY), `employees_salary_check` (CHECK) and `pk_employees` (PRIMARY KEY).",
+      "instructions": "From `information_schema.table_constraints`, list the constraint name, type and table name for `employees`, sorted by constraint name. NOT NULL columns also appear as CHECK rows. Expected: `constraint_name`, `constraint_type`, `table_name`; 5 rows: two generated NOT NULL rows (CHECK), `employees_department_id_fkey`, `employees_salary_check`, `pk_employees`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -343,7 +343,7 @@
     "s02-e04": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 04 · Inspect CHECK constraints",
-      "instructions": "List the check-constraint names and their check clauses from `information_schema.check_constraints` for the public schema, sorted by constraint name. This view also lists NOT NULL columns as check constraints (generated names, clauses such as `employee_id IS NOT NULL`). Expected result: columns `constraint_name`, `check_clause`; 9 rows: 7 generated NOT NULL rows (for `departments.department_id`, `departments.department_name`, `employees.employee_id`, `employees.first_name`, `projects.project_id`, `projects.project_name` and `tasks.task_id`), which sort first because their names start with digits, followed by the two real CHECK constraints `employees_salary_check` (salary >= 0) and `tasks_hours_check` (hours >= 0).",
+      "instructions": "From `information_schema.check_constraints`, list the constraint names and check clauses for the public schema, sorted by name. NOT NULL columns count as checks too. Expected: `constraint_name`, `check_clause`; 9 rows: 7 generated NOT NULL rows, then `employees_salary_check` and `tasks_hours_check`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -365,7 +365,7 @@
     "s02-e05": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 05 · Inspect referential constraints",
-      "instructions": "Use `information_schema.referential_constraints` to list the constraint name, delete rule and update rule of the foreign keys in the public schema, sorted by constraint name. Expected result: columns `constraint_name`, `delete_rule`, `update_rule`; 4 rows, with NO ACTION in both rule columns, in this order: `employees_department_id_fkey`, `projects_department_id_fkey`, `tasks_employee_id_fkey`, `tasks_project_id_fkey`.",
+      "instructions": "From `information_schema.referential_constraints`, list the constraint name, delete rule and update rule of the public foreign keys, sorted by name. Expected: `constraint_name`, `delete_rule`, `update_rule`; 4 rows (NO ACTION / NO ACTION): `employees_department_id_fkey`, `projects_department_id_fkey`, `tasks_employee_id_fkey`, `tasks_project_id_fkey`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -387,7 +387,7 @@
     "s02-e06": {
       "category": "information-schema",
       "title": "Section 02 · Exercise 06 · List views in the public schema",
-      "instructions": "Use `information_schema.views` to list the names of all views in the public schema, sorted by name. Expected result: one column `table_name`; 1 row: `department_directory`.",
+      "instructions": "From `information_schema.views`, list the names of the views in the public schema, sorted by name. Expected: column `table_name`, 1 row: `department_directory`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -409,7 +409,7 @@
     "s02-e07": {
       "category": "metadata-integration",
       "title": "Section 02 · Exercise 07 · Summarize the employees table definition",
-      "instructions": "Create a compact column report for `employees` showing column name, data type and nullability. Include only public-schema columns and return them in table (ordinal-position) order. This is the same metadata pattern as the earlier columns exercise. Expected result: columns `column_name`, `data_type`, `is_nullable`; 4 rows in this order: `employee_id` / integer / NO, `first_name` / character varying / NO, `salary` / numeric / YES, `department_id` / integer / YES.",
+      "instructions": "Report the column name, data type and nullability of `employees` (public schema) in column order. Expected: `column_name`, `data_type`, `is_nullable`; 4 rows: employee_id / integer / NO, first_name / character varying / NO, salary / numeric / YES, department_id / integer / YES.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -431,7 +431,7 @@
     "s02-e08": {
       "category": "ddl-review",
       "title": "Section 02 · Exercise 08 · Find all public tables that have a primary-key constraint",
-      "instructions": "Return the names of public tables that have a primary-key constraint, without duplicate names, sorted alphabetically. The view has no constraints, so it does not appear. Expected result: one column `table_name`; 4 rows in this order: `departments`, `employees`, `projects`, `tasks`.",
+      "instructions": "List the public tables that have a primary key, without duplicates, sorted alphabetically. Expected: column `table_name`, 4 rows: `departments`, `employees`, `projects`, `tasks`.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 02",
@@ -453,7 +453,7 @@
     "s03-e01": {
       "category": "create-table",
       "title": "Section 03 · Exercise 01 · Create a table with CHAR",
-      "instructions": "Create `practice_articles` with a fixed-length seven-character code and a title, and make the code the primary key. Expected structure: `article_code` CHAR(7) (primary key) and `article_title` VARCHAR(80) (nullable), in this order.",
+      "instructions": "Create `practice_articles`: `article_code` CHAR(7) primary key and `article_title` VARCHAR(80).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -475,7 +475,7 @@
     "s03-e02": {
       "category": "create-table",
       "title": "Section 03 · Exercise 02 · Create a table with VARCHAR",
-      "instructions": "Create `practice_authors` with an integer primary key and a name of up to 50 characters. Expected structure: `author_id` INTEGER (primary key) and `full_name` VARCHAR(50) (nullable), in this order.",
+      "instructions": "Create `practice_authors`: `author_id` INTEGER primary key and `full_name` VARCHAR(50).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -497,7 +497,7 @@
     "s03-e03": {
       "category": "create-table",
       "title": "Section 03 · Exercise 03 · Define a NUMERIC column with decimal places",
-      "instructions": "Create `practice_prices` with an integer primary key and a price column. Expected structure: `price_id` INTEGER (primary key) and `unit_price` NUMERIC(7,2) (nullable), in this order.",
+      "instructions": "Create `practice_prices`: `price_id` INTEGER primary key and `unit_price` NUMERIC(7,2).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -519,7 +519,7 @@
     "s03-e04": {
       "category": "create-table",
       "title": "Section 03 · Exercise 04 · Define a DATE column",
-      "instructions": "Create `practice_events` with an integer primary key, an event name and a date column. Expected structure: `event_id` INTEGER (primary key), `event_name` VARCHAR(50) NOT NULL and `event_date` DATE (nullable), in this order.",
+      "instructions": "Create `practice_events`: `event_id` INTEGER primary key, `event_name` VARCHAR(50) NOT NULL and `event_date` DATE.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -541,7 +541,7 @@
     "s03-e05": {
       "category": "create-table",
       "title": "Section 03 · Exercise 05 · Define TIME and TIMESTAMP columns",
-      "instructions": "Create `practice_sessions` with an integer primary key, a time column and a timestamp column. Expected structure: `session_id` INTEGER (primary key), `start_time` TIME(0) (nullable) and `started_at` TIMESTAMP(3) (nullable), in this order.",
+      "instructions": "Create `practice_sessions`: `session_id` INTEGER primary key, `start_time` TIME(0) and `started_at` TIMESTAMP(3).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -563,7 +563,7 @@
     "s03-e06": {
       "category": "create-table",
       "title": "Section 03 · Exercise 06 · Define an INTERVAL column",
-      "instructions": "Create `practice_contracts` with an integer primary key, a contract name and a duration. Expected structure: `contract_id` INTEGER (primary key), `contract_name` VARCHAR(50) (nullable) and `duration` INTERVAL (nullable), in this order.",
+      "instructions": "Create `practice_contracts`: `contract_id` INTEGER primary key, `contract_name` VARCHAR(50) and `duration` INTERVAL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -585,7 +585,7 @@
     "s03-e07": {
       "category": "create-table",
       "title": "Section 03 · Exercise 07 · Use a DEFAULT value",
-      "instructions": "Create `practice_subscriptions` with an integer primary key and a status that defaults to the text `PENDING`. Expected structure: `subscription_id` INTEGER (primary key) and `status` VARCHAR(20) (nullable) with DEFAULT 'PENDING', in this order.",
+      "instructions": "Create `practice_subscriptions`: `subscription_id` INTEGER primary key and `status` VARCHAR(20) with default 'PENDING'.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -607,7 +607,7 @@
     "s03-e08": {
       "category": "create-table",
       "title": "Section 03 · Exercise 08 · Set defaults for a date and a number",
-      "instructions": "Create `practice_memberships` with an integer primary key and two defaulted columns. Expected structure: `membership_id` INTEGER (primary key), `start_date` DATE DEFAULT CURRENT_DATE and `monthly_fee` NUMERIC(7,2) DEFAULT 25.00, in this order; both defaulted columns are nullable.",
+      "instructions": "Create `practice_memberships`: `membership_id` INTEGER primary key, `start_date` DATE DEFAULT CURRENT_DATE and `monthly_fee` NUMERIC(7,2) DEFAULT 25.00.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -629,7 +629,7 @@
     "s03-e09": {
       "category": "create-table",
       "title": "Section 03 · Exercise 09 · Add a primary key as a column constraint",
-      "instructions": "Create `practice_rooms` with the primary key written as a column constraint. Expected structure: `room_code` VARCHAR(10) (primary key) and `room_name` VARCHAR(40) NOT NULL, in this order. The primary-key constraint name is not compared.",
+      "instructions": "Create `practice_rooms`: `room_code` VARCHAR(10) primary key (written as a column constraint) and `room_name` VARCHAR(40) NOT NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -651,7 +651,7 @@
     "s03-e10": {
       "category": "create-table",
       "title": "Section 03 · Exercise 10 · Require a value with NOT NULL",
-      "instructions": "Create `practice_suppliers` with an integer primary key and a required supplier name. Write the NOT NULL constraint with the name `nn_practice_supplier_name`; PostgreSQL accepts this syntax but does not keep the name, so only the NOT NULL itself is checked. Expected structure: `supplier_id` INTEGER (primary key) and `supplier_name` VARCHAR(50) NOT NULL, in this order.",
+      "instructions": "Create `practice_suppliers`: `supplier_id` INTEGER primary key and `supplier_name` VARCHAR(50) NOT NULL. Name the NOT NULL constraint `nn_practice_supplier_name` (PostgreSQL may ignore the name).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -673,7 +673,7 @@
     "s03-e11": {
       "category": "create-table",
       "title": "Section 03 · Exercise 11 · Use a text condition in CHECK",
-      "instructions": "Create `practice_provinces` with an integer primary key and a required two-character province code, plus a CHECK constraint that compares the code with `UPPER(province_code)` so only uppercase codes are accepted. Expected structure: `province_id` INTEGER (primary key) and `province_code` CHAR(2) NOT NULL with CHECK (`province_code = UPPER(province_code)`), in this order. The CHECK constraint name is not compared.",
+      "instructions": "Create `practice_provinces`: `province_id` INTEGER primary key and `province_code` CHAR(2) NOT NULL, with a CHECK that `province_code = UPPER(province_code)`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -695,7 +695,7 @@
     "s03-e12": {
       "category": "create-table",
       "title": "Section 03 · Exercise 12 · Restrict values with CHECK",
-      "instructions": "Create `practice_vehicles` with an integer primary key and a model year that must be between 1990 and 2035 inclusive. Expected structure: `vehicle_id` INTEGER (primary key) and `model_year` INTEGER (nullable) with a CHECK constraint named exactly `ch_practice_model_year`: `model_year BETWEEN 1990 AND 2035`. The constraint name is compared for this exercise.",
+      "instructions": "Create `practice_vehicles`: `vehicle_id` INTEGER primary key and `model_year` INTEGER with a CHECK constraint named `ch_practice_model_year` (`model_year` between 1990 and 2035 inclusive).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -718,7 +718,7 @@
     "s03-e13": {
       "category": "create-table",
       "title": "Section 03 · Exercise 13 · Prevent duplicate values with UNIQUE",
-      "instructions": "Create `practice_accounts` with an integer primary key and a login name that must be unique but may be NULL. Expected structure: `account_id` INTEGER (primary key) and `login_name` VARCHAR(40) with a UNIQUE constraint and no NOT NULL, in this order. The UNIQUE constraint name is not compared.",
+      "instructions": "Create `practice_accounts`: `account_id` INTEGER primary key and `login_name` VARCHAR(40), unique but allowed to be NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -740,7 +740,7 @@
     "s03-e14": {
       "category": "create-table",
       "title": "Section 03 · Exercise 14 · Reference an existing parent table",
-      "instructions": "Create `practice_staff` with a foreign key to the existing `departments` table of this dataset. Expected structure: `staff_id` INTEGER (primary key), `staff_name` VARCHAR(50) NOT NULL and `department_id` INTEGER (nullable) that is a foreign key to `departments (department_id)`, in this order.",
+      "instructions": "Create `practice_staff`: `staff_id` INTEGER primary key, `staff_name` VARCHAR(50) NOT NULL and `department_id` INTEGER foreign key to the existing `departments` table.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -762,7 +762,7 @@
     "s03-e15": {
       "category": "create-table",
       "title": "Section 03 · Exercise 15 · Create a composite primary key",
-      "instructions": "Create `practice_exam_results` whose pair `(student_id, exam_id)` uniquely identifies each result, using a table-level primary-key constraint. Expected structure: `student_id` INTEGER NOT NULL, `exam_id` INTEGER NOT NULL and `score` NUMERIC(5,2) (nullable), in this order, with composite primary key (`student_id`, `exam_id`). The constraint name is not compared.",
+      "instructions": "Create `practice_exam_results`: `student_id` INTEGER NOT NULL, `exam_id` INTEGER NOT NULL and `score` NUMERIC(5,2), with a table-level primary key (`student_id`, `exam_id`).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -784,7 +784,7 @@
     "s03-e16": {
       "category": "create-table",
       "title": "Section 03 · Exercise 16 · Make a combination UNIQUE",
-      "instructions": "Create `practice_parking_assignments` with an integer primary key and a table-level UNIQUE constraint on the combination of employee and parking spot. Expected structure: `assignment_id` INTEGER (primary key), `employee_id` INTEGER (nullable) and `parking_spot` INTEGER (nullable), in this order, with UNIQUE (`employee_id`, `parking_spot`). Neither column is unique on its own. The constraint name is not compared.",
+      "instructions": "Create `practice_parking_assignments`: `assignment_id` INTEGER primary key, `employee_id` INTEGER and `parking_spot` INTEGER, with a table-level UNIQUE on (`employee_id`, `parking_spot`).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -806,7 +806,7 @@
     "s03-e17": {
       "category": "create-table",
       "title": "Section 03 · Exercise 17 · Follow the physical naming convention",
-      "instructions": "Create a table named `practice_order_items` that follows the physical naming convention (plural lowercase table name, simple lowercase column names, well under PostgreSQL's 63-character identifier limit). Expected structure: `order_item_id` INTEGER (primary key) and `description` VARCHAR(80) (nullable), in this order.",
+      "instructions": "Create `practice_order_items`: `order_item_id` INTEGER primary key and `description` VARCHAR(80). Use lowercase names.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -828,7 +828,7 @@
     "s03-e18": {
       "category": "create-table",
       "title": "Section 03 · Exercise 18 · Define NUMERIC with precision but no scale",
-      "instructions": "Create `practice_whole_amounts` with an integer primary key and a numeric column with precision four and no declared decimal places. Expected structure: `amount_id` INTEGER (primary key) and `amount` NUMERIC(4) (precision 4, scale 0, nullable), in this order.",
+      "instructions": "Create `practice_whole_amounts`: `amount_id` INTEGER primary key and `amount` NUMERIC(4).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -850,7 +850,7 @@
     "s03-e19": {
       "category": "create-table",
       "title": "Section 03 · Exercise 19 · Define an unconstrained NUMERIC column",
-      "instructions": "Create `practice_flexible_amounts` with an integer primary key and a numeric column without any precision or scale. Expected structure: `amount_id` INTEGER (primary key) and `amount` NUMERIC (no precision or scale, nullable), in this order.",
+      "instructions": "Create `practice_flexible_amounts`: `amount_id` INTEGER primary key and `amount` NUMERIC (no precision or scale).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -872,7 +872,7 @@
     "s03-e20": {
       "category": "create-table",
       "title": "Section 03 · Exercise 20 · Use DECIMAL as a NUMERIC alternative",
-      "instructions": "Create `practice_invoice_amounts` with an integer primary key and an amount of eight total digits with two decimal places, written as DECIMAL. Expected structure: `invoice_id` INTEGER (primary key) and `amount` DECIMAL(8,2) (stored by PostgreSQL as NUMERIC(8,2), nullable), in this order.",
+      "instructions": "Create `practice_invoice_amounts`: `invoice_id` INTEGER primary key and `amount` DECIMAL(8,2).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -894,7 +894,7 @@
     "s03-e21": {
       "category": "create-table",
       "title": "Section 03 · Exercise 21 · Define a NUMERIC column with a negative scale",
-      "instructions": "Create `practice_rounded_hundreds` with an integer primary key and an amount column whose values are rounded to the nearest hundred. Expected structure: `amount_id` INTEGER (primary key) and `amount` NUMERIC(6,-2) (precision 6, scale -2, nullable), in this order. A negative scale needs PostgreSQL 15 or newer.",
+      "instructions": "Create `practice_rounded_hundreds`: `amount_id` INTEGER primary key and `amount` NUMERIC(6,-2) (needs PostgreSQL 15+).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -916,7 +916,7 @@
     "s03-e22": {
       "category": "date-time",
       "title": "Section 03 · Exercise 22 · Use PostgreSQL special date and time inputs",
-      "instructions": "Write a SELECT without a FROM clause that returns one row with eight columns, in this order and with these exact aliases: `epoch_date` = DATE 'epoch', `future_limit` = DATE 'infinity', `past_limit` = DATE '-infinity', `today_date` = DATE 'today', `tomorrow_date` = DATE 'tomorrow', `yesterday_date` = DATE 'yesterday', `current_moment` = TIMESTAMP 'now' and `midnight_utc` = TIME 'allballs'. Expected result: 1 row: 1970-01-01, infinity, -infinity, today's date, tomorrow's date, yesterday's date, the current timestamp and 00:00:00. Four of these values depend on when the query is run.",
+      "instructions": "Write a SELECT without FROM that returns one row with these columns: `epoch_date` = DATE 'epoch', `future_limit` = DATE 'infinity', `past_limit` = DATE '-infinity', `today_date` = DATE 'today', `tomorrow_date` = DATE 'tomorrow', `yesterday_date` = DATE 'yesterday', `current_moment` = TIMESTAMP 'now', `midnight_utc` = TIME 'allballs'. The today, tomorrow, yesterday and now values depend on when you run it.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -938,7 +938,7 @@
     "s03-e23": {
       "category": "date-time",
       "title": "Section 03 · Exercise 23 · Use CURRENT_TIMESTAMP defaults with date and time columns",
-      "instructions": "Create `practice_clock_records` whose three date/time columns all default to `CURRENT_TIMESTAMP`. Expected structure: `record_id` INTEGER (primary key), `record_date` DATE DEFAULT CURRENT_TIMESTAMP, `record_time` TIME DEFAULT CURRENT_TIMESTAMP and `record_moment` TIMESTAMP DEFAULT CURRENT_TIMESTAMP, in this order; the three defaulted columns are nullable.",
+      "instructions": "Create `practice_clock_records`: `record_id` INTEGER primary key, `record_date` DATE, `record_time` TIME and `record_moment` TIMESTAMP, all three defaulting to CURRENT_TIMESTAMP.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -960,7 +960,7 @@
     "s03-e24": {
       "category": "date-time",
       "title": "Section 03 · Exercise 24 · Work with an INTERVAL value and a date-time difference",
-      "instructions": "Write one SELECT without a FROM clause that returns one row with three columns, in this order and with these exact aliases: `stated_interval` = INTERVAL '3 years 2 months 12:13:14' (three years, two months, 12 hours, 13 minutes, 14 seconds), `iso_interval` = INTERVAL 'P1Y2M3DT4H5M6S' (the same kind of value in ISO 8601 notation: 1 year, 2 months, 3 days, 4 hours, 5 minutes, 6 seconds) and `elapsed_interval` = TIMESTAMP '2026-04-15 12:00:00' minus TIMESTAMP '2026-04-10 09:00:00'. Expected result: 1 row: `3 years 2 mons 12:13:14`, `1 year 2 mons 3 days 04:05:06`, `5 days 03:00:00`.",
+      "instructions": "Write one SELECT without FROM returning three columns: `stated_interval` = INTERVAL '3 years 2 months 12:13:14', `iso_interval` = INTERVAL 'P1Y2M3DT4H5M6S', and `elapsed_interval` = TIMESTAMP '2026-04-15 12:00:00' minus TIMESTAMP '2026-04-10 09:00:00'. Expected: 1 row: 3 years 2 mons 12:13:14 | 1 year 2 mons 3 days 04:05:06 | 5 days 03:00:00.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -982,7 +982,7 @@
     "s03-e25": {
       "category": "create-table",
       "title": "Section 03 · Exercise 25 · Create a composite foreign key",
-      "instructions": "The existing `course_sections` table has the composite key `(section_id, campus_code)`. Create `practice_enrolments` so each row references a valid section through both columns together. Expected structure: `enrolment_id` INTEGER (primary key), `section_id` INTEGER NOT NULL and `campus_code` CHAR(3) NOT NULL, in this order, with a table-level foreign key (`section_id`, `campus_code`) referencing `course_sections (section_id, campus_code)`. The foreign-key constraint name is not compared.",
+      "instructions": "`course_sections` has the composite key (`section_id`, `campus_code`). Create `practice_enrolments`: `enrolment_id` INTEGER primary key, `section_id` INTEGER NOT NULL and `campus_code` CHAR(3) NOT NULL, with a composite foreign key (`section_id`, `campus_code`) to `course_sections`.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1004,7 +1004,7 @@
     "s03-e26": {
       "category": "create-table",
       "title": "Section 03 · Exercise 26 · Combine CHECK and a composite key",
-      "instructions": "Create `practice_project_budgets` with `project_id` and `budget_year` as a composite primary key and a budget amount that must be greater than zero in every row. Expected structure: `project_id` INTEGER NOT NULL, `budget_year` INTEGER NOT NULL and `budget_amount` NUMERIC(9,2) (nullable), in this order, with composite primary key (`project_id`, `budget_year`) and a table-level CHECK (`budget_amount > 0`) that is evaluated per row. Constraint names are not compared.",
+      "instructions": "Create `practice_project_budgets`: `project_id` INTEGER NOT NULL, `budget_year` INTEGER NOT NULL and `budget_amount` NUMERIC(9,2), with primary key (`project_id`, `budget_year`) and a CHECK that `budget_amount > 0`.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1026,7 +1026,7 @@
     "s03-e27": {
       "category": "create-table",
       "title": "Section 03 · Exercise 27 · Apply ON DELETE CASCADE",
-      "instructions": "Each book references a publisher, and deleting a publisher should delete its books too. Expected structure: `practice_publishers` with `publisher_id` INTEGER (primary key) and `publisher_name` VARCHAR(50) NOT NULL; `practice_books` with `book_id` INTEGER (primary key), `publisher_id` INTEGER (nullable) that is a foreign key to `practice_publishers (publisher_id)` with ON DELETE CASCADE, and `title` VARCHAR(80) NOT NULL. Columns in the order listed.",
+      "instructions": "Create `practice_publishers` (`publisher_id` INTEGER primary key, `publisher_name` VARCHAR(50) NOT NULL) and `practice_books` (`book_id` INTEGER primary key, `publisher_id` INTEGER foreign key to `practice_publishers`, `title` VARCHAR(80) NOT NULL). Deleting a publisher deletes its books.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1048,7 +1048,7 @@
     "s03-e28": {
       "category": "create-table",
       "title": "Section 03 · Exercise 28 · Apply ON DELETE SET NULL",
-      "instructions": "A player may remain in the database after their coach is deleted, with `coach_id` set to NULL, so the coach reference must be nullable. Expected structure: `practice_coaches` with `coach_id` INTEGER (primary key) and `coach_name` VARCHAR(50) NOT NULL; `practice_players` with `player_id` INTEGER (primary key), `player_name` VARCHAR(50) NOT NULL and `coach_id` INTEGER (nullable) that is a foreign key to `practice_coaches (coach_id)` with ON DELETE SET NULL. Columns in the order listed.",
+      "instructions": "Create `practice_coaches` (`coach_id` INTEGER primary key, `coach_name` VARCHAR(50) NOT NULL) and `practice_players` (`player_id` INTEGER primary key, `player_name` VARCHAR(50) NOT NULL, `coach_id` INTEGER foreign key to `practice_coaches`). Deleting a coach keeps the players and sets `coach_id` to NULL.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1070,7 +1070,7 @@
     "s03-e29": {
       "category": "create-table",
       "title": "Section 03 · Exercise 29 · Distinguish omitted values from explicit NULL",
-      "instructions": "Create `practice_delivery_slots`, then insert one row that omits `slot_status` and another that explicitly supplies NULL. Expected structure: `slot_id` INTEGER (primary key) and `slot_status` VARCHAR(15) (nullable) with DEFAULT 'OPEN', in this order. Insert `slot_id` 1 without mentioning `slot_status`, and `slot_id` 2 with `slot_status` set to NULL. Expected data: (1, 'OPEN') and (2, NULL).",
+      "instructions": "Create `practice_delivery_slots`: `slot_id` INTEGER primary key and `slot_status` VARCHAR(15) DEFAULT 'OPEN'. Then insert slot 1 without `slot_status`, and slot 2 with `slot_status` set to NULL. Expected rows: (1, 'OPEN') and (2, NULL).",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1093,7 +1093,7 @@
     "s03-e30": {
       "category": "create-table",
       "title": "Section 03 · Exercise 30 · Choose a suitable numeric precision",
-      "instructions": "Create `practice_measurements` with an integer primary key and a measurement that can hold up to four digits before the decimal point and two after it. Expected structure: `measurement_id` INTEGER (primary key) and `measurement_value` NUMERIC(6,2) (nullable), in this order.",
+      "instructions": "Create `practice_measurements`: `measurement_id` INTEGER primary key and `measurement_value` NUMERIC(6,2) (four digits before the decimal point, two after).",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1115,7 +1115,7 @@
     "s03-e31": {
       "category": "create-table",
       "title": "Section 03 · Exercise 31 · Design a table using date and time values",
-      "instructions": "Create `practice_appointments` with an integer primary key, a date, a time without fractional seconds and a creation moment that defaults to `CURRENT_TIMESTAMP`. Expected structure: `appointment_id` INTEGER (primary key), `appointment_date` DATE NOT NULL, `start_time` TIME(0) NOT NULL and `created_at` TIMESTAMP(0) (nullable) with DEFAULT CURRENT_TIMESTAMP, in this order.",
+      "instructions": "Create `practice_appointments`: `appointment_id` INTEGER primary key, `appointment_date` DATE NOT NULL, `start_time` TIME(0) NOT NULL and `created_at` TIMESTAMP(0) DEFAULT CURRENT_TIMESTAMP.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1137,7 +1137,7 @@
     "s03-e32": {
       "category": "create-table",
       "title": "Section 03 · Exercise 32 · Build a constrained 1:N structure",
-      "instructions": "Create `practice_departments` and `practice_employees`, each with a primary key, a 1:N relationship from department to employee, required employee names and non-negative salaries. Name the constraints (the names themselves are not compared). Expected structure: `practice_departments` with `department_id` INTEGER (primary key) and `department_name` VARCHAR(40) NOT NULL; `practice_employees` with `employee_id` INTEGER (primary key), `employee_name` VARCHAR(60) NOT NULL, `department_id` INTEGER that is a foreign key to `practice_departments (department_id)` (declared without NOT NULL), and `salary` NUMERIC(8,2) (nullable) with CHECK (`salary >= 0`). Columns in the order listed.",
+      "instructions": "Create `practice_departments` (`department_id` INTEGER primary key, `department_name` VARCHAR(40) NOT NULL) and `practice_employees` (`employee_id` INTEGER primary key, `employee_name` VARCHAR(60) NOT NULL, `department_id` INTEGER foreign key to `practice_departments`, `salary` NUMERIC(8,2) with CHECK `salary >= 0`). Give the constraints names.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1159,7 +1159,7 @@
     "s03-e33": {
       "category": "create-table",
       "title": "Section 03 · Exercise 33 · Design an order-line model with multiple constraints",
-      "instructions": "Create `practice_orders` and `practice_order_lines` with named constraints (the names themselves are not compared). Expected structure: `practice_orders` with `order_no` INTEGER (primary key) and `order_date` DATE NOT NULL; `practice_order_lines` with `order_no` INTEGER NOT NULL, `line_no` INTEGER NOT NULL, `item_no` INTEGER NOT NULL and `quantity` INTEGER NOT NULL with CHECK (`quantity > 0`), composite primary key (`order_no`, `line_no`), and a foreign key from `order_no` to `practice_orders (order_no)`. Columns in the order listed.",
+      "instructions": "Create `practice_orders` (`order_no` INTEGER primary key, `order_date` DATE NOT NULL) and `practice_order_lines` (`order_no`, `line_no`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`order_no`, `line_no`); `order_no` is a foreign key to `practice_orders`; CHECK `quantity > 0`). Give the constraints names.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 03",
@@ -1181,7 +1181,7 @@
     "s04-e01": {
       "category": "insert",
       "title": "Section 04 · Exercise 01 · Insert one row with a column list",
-      "instructions": "Insert a new region with `region_id` 3 and name `East` into `regions`, naming the target columns explicitly. Expected result: `regions` contains 3 rows: (1, North), (2, South), (3, East).",
+      "instructions": "Insert region 3, `East`, into `regions`, naming the columns. Expected: `regions` has 3 rows: (1, North), (2, South), (3, East).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1203,7 +1203,7 @@
     "s04-e02": {
       "category": "insert",
       "title": "Section 04 · Exercise 02 · Insert multiple rows in one statement",
-      "instructions": "Add two new departments: department 50 named `Training` in region 1, and department 60 named `Design` in region 2. Expected result: `departments` gains the rows (50, Training, 1) and (60, Design, 2) and has 6 rows in total; the existing rows are unchanged.",
+      "instructions": "Add department 50 `Training` in region 1 and department 60 `Design` in region 2. Expected: `departments` has 2 new rows and 6 in total.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1225,7 +1225,7 @@
     "s04-e03": {
       "category": "insert",
       "title": "Section 04 · Exercise 03 · Use a default by omitting a column",
-      "instructions": "Insert employee 5, `Lina Vermeulen`, into department 30. Supply only the employee identifier, first name, last name and department, so the salary and start-date defaults apply. Expected result: a new `employees` row with employee_id 5, first_name Lina, last_name Vermeulen, department_id 30, salary 2500.00 (default), start_date = the current date (default CURRENT_DATE) and parking_spot NULL; the other rows are unchanged.",
+      "instructions": "Insert employee 5, `Lina Vermeulen`, department 30, giving only id, names and department so the defaults apply. Expected: salary 2500.00, start_date = today, parking_spot NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1247,7 +1247,7 @@
     "s04-e04": {
       "category": "insert",
       "title": "Section 04 · Exercise 04 · Insert a date using TO_DATE",
-      "instructions": "Insert employee 6, `Omar De Smet`, into department 20 with salary 3900.00 and start date 15 April 2026, converting the date text with `TO_DATE`. Expected result: a new `employees` row (6, Omar, De Smet, department 20, salary 3900.00, start_date 2026-04-15, parking_spot NULL); the other rows are unchanged.",
+      "instructions": "Insert employee 6, `Omar De Smet`, department 20, salary 3900.00, start date 15 April 2026 (use `TO_DATE`). Expected: one new row with start_date 2026-04-15 and parking_spot NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1269,7 +1269,7 @@
     "s04-e05": {
       "category": "insert",
       "title": "Section 04 · Exercise 05 · Supply NULL explicitly instead of using a default",
-      "instructions": "Insert employee 7, `Iris Willems`, into department 40 and explicitly set the salary to NULL, so the salary default is not used. Expected result: a new `employees` row with employee_id 7, first_name Iris, last_name Willems, department_id 40, salary NULL, start_date = the current date (default CURRENT_DATE) and parking_spot NULL; the other rows are unchanged.",
+      "instructions": "Insert employee 7, `Iris Willems`, department 40, with salary explicitly NULL (not the default). Expected: salary NULL, start_date = today, parking_spot NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1291,7 +1291,7 @@
     "s04-e06": {
       "category": "insert",
       "title": "Section 04 · Exercise 06 · Insert without a column list",
-      "instructions": "Insert a row into `project_notes` by supplying all columns in table-definition order (note_id, employee_id, note_text): note 4, employee 2, text `Release checklist`, without a column list. Expected result: `project_notes` gains the row (4, 2, 'Release checklist') and has 4 rows in total.",
+      "instructions": "Insert into `project_notes` without a column list: note 4, employee 2, text `Release checklist`. Expected: `project_notes` has 4 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1313,7 +1313,7 @@
     "s04-e07": {
       "category": "update",
       "title": "Section 04 · Exercise 07 · Update one row using WHERE",
-      "instructions": "Change the name of department 30 to `Customer Support`. Expected result: department 30 now has department_name `Customer Support` (its region_id stays 2); all other rows are unchanged.",
+      "instructions": "Rename department 30 to `Customer Support`. Expected: only that name changes.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1335,7 +1335,7 @@
     "s04-e08": {
       "category": "update",
       "title": "Section 04 · Exercise 08 · Update a value with a calculation",
-      "instructions": "Increase the salary of employee 1 by 150.00, changing only that employee. Expected result: employee 1's salary goes from 3200.00 to 3350.00; all other employees are unchanged.",
+      "instructions": "Increase employee 1's salary by 150.00. Expected: 3200.00 becomes 3350.00; nobody else changes.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1357,7 +1357,7 @@
     "s04-e09": {
       "category": "update",
       "title": "Section 04 · Exercise 09 · Update more than one column",
-      "instructions": "For employee 2, change the first name to `John` and set the parking spot to 22. Expected result: employee 2 has first_name John, parking_spot 22 and keeps last_name Peeters; all other columns and rows are unchanged.",
+      "instructions": "For employee 2, set the first name to `John` and the parking spot to 22. Expected: only those two values change.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1379,7 +1379,7 @@
     "s04-e10": {
       "category": "update-from",
       "title": "Section 04 · Exercise 10 · Update using one additional table",
-      "instructions": "Increase the salary of every employee who works in the `Research` department by 200.00, using `departments` in the UPDATE statement's FROM clause. Expected result: only employee 2 (Jonas, the only Research employee) changes, from 4100.00 to 4300.00; all other employees are unchanged.",
+      "instructions": "Raise the salary by 200.00 for everyone in the `Research` department, using `departments` in FROM. Expected: only employee 2 changes, 4100.00 becomes 4300.00.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1401,7 +1401,7 @@
     "s04-e11": {
       "category": "update-from",
       "title": "Section 04 · Exercise 11 · Update using a join between FROM tables",
-      "instructions": "Increase the salary by 100.00 for employees whose department is in the `North` region, joining `departments` to `regions` in FROM and connecting the updated employee table in WHERE. Expected result: North is region 1 (departments 10 and 20), so employees 1, 2 and 3 change: 3200.00 to 3300.00, 4100.00 to 4200.00 and 2950.00 to 3050.00. Employee 4 (department 30, South) stays 3600.00.",
+      "instructions": "Raise the salary by 100.00 for employees in the `North` region, joining `departments` and `regions` in FROM. Expected: employees 1, 2, 3 become 3300.00, 4200.00, 3050.00; employee 4 stays 3600.00.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1423,7 +1423,7 @@
     "s04-e12": {
       "category": "update-from",
       "title": "Section 04 · Exercise 12 · Use a SELECT result as the new value",
-      "instructions": "Set employee 4's salary to the highest salary currently stored in `employees`, using a SELECT expression as the assigned value. Expected result: employee 4's salary goes from 3600.00 to 4100.00 (the current maximum, Jonas's salary); all other employees are unchanged.",
+      "instructions": "Set employee 4's salary to the highest salary in `employees`, using a SELECT as the value. Expected: employee 4 becomes 4100.00; nobody else changes.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1445,7 +1445,7 @@
     "s04-e13": {
       "category": "constraint-enforcement",
       "title": "Section 04 · Exercise 13 · Delete a parent row that has no dependent rows",
-      "instructions": "Delete department 40. No employee or project in the supplied dataset references this department. Expected result: `departments` has 3 rows left (10, 20 and 30); no other table changes.",
+      "instructions": "Delete department 40 (nothing references it). Expected: `departments` has 3 rows left.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1467,7 +1467,7 @@
     "s04-e14": {
       "category": "delete",
       "title": "Section 04 · Exercise 14 · Delete one row with WHERE",
-      "instructions": "Delete project note 3 from `project_notes`. Expected result: `project_notes` keeps 2 rows: notes 1 and 2.",
+      "instructions": "Delete project note 3. Expected: notes 1 and 2 remain.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1489,7 +1489,7 @@
     "s04-e15": {
       "category": "delete",
       "title": "Section 04 · Exercise 15 · Delete every row from a staging table",
-      "instructions": "Remove all rows from `project_notes` using DELETE (not TRUNCATE or DROP). Expected result: `project_notes` still exists but has 0 rows.",
+      "instructions": "Delete all rows from `project_notes` with DELETE; keep the table. Expected: the table exists with 0 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1511,7 +1511,7 @@
     "s04-e16": {
       "category": "delete-using",
       "title": "Section 04 · Exercise 16 · Delete using another table",
-      "instructions": "Delete every project note written by an employee whose first name is `Suzan`, using PostgreSQL's DELETE ... USING form. Expected result: Suzan is employee 3, so note 1 is deleted; `project_notes` keeps notes 2 and 3 and no employee rows are deleted.",
+      "instructions": "Delete the project notes written by the employee whose first name is `Suzan`, using DELETE ... USING. Expected: note 1 is deleted; notes 2 and 3 remain.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1533,7 +1533,7 @@
     "s04-e17": {
       "category": "constraint-enforcement",
       "title": "Section 04 · Exercise 17 · Insert a child row with a valid foreign key",
-      "instructions": "Insert a task for employee 4 on project 300 with 3.5 hours, listing the task columns explicitly. Expected result: `tasks` gains the row (employee_id 4, project_id 300, hours 3.5) and has 4 rows in total.",
+      "instructions": "Insert a task for employee 4 on project 300 with 3.5 hours, naming the columns. Expected: `tasks` has 4 rows.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1555,7 +1555,7 @@
     "s04-e18": {
       "category": "constraint-enforcement",
       "title": "Section 04 · Exercise 18 · Update a foreign key to another valid parent",
-      "instructions": "Move employee 3 from department 10 to department 20 by updating only the `department_id` value. Expected result: employee 3 now has department_id 20; nothing else changes.",
+      "instructions": "Move employee 3 from department 10 to department 20 by updating only `department_id`. Expected: only that value changes.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1577,7 +1577,7 @@
     "s04-e19": {
       "category": "dml-integration",
       "title": "Section 04 · Exercise 19 · Update salaries using region and department membership",
-      "instructions": "Increase salaries by 5% for employees in the North region whose current salary is at least 3000, using the department and region tables to identify them. Expected result: North is region 1 (departments 10 and 20). Employee 1 goes from 3200.00 to 3360.00 and employee 2 from 4100.00 to 4305.00. Employee 3 (2950.00, below 3000) and employee 4 (South) are unchanged.",
+      "instructions": "Raise salaries by 5% for North-region employees earning at least 3000. Expected: employee 1 becomes 3360.00 and employee 2 becomes 4305.00; employees 3 and 4 are unchanged.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1599,7 +1599,7 @@
     "s04-e20": {
       "category": "dml-integration",
       "title": "Section 04 · Exercise 20 · Delete notes for employees in a selected department",
-      "instructions": "Delete project notes belonging to employees in department 10, using DELETE ... USING and including both the employee-to-note relationship and the department filter. Expected result: employees 1 and 3 are in department 10, so notes 2 and 1 are deleted; `project_notes` keeps only note 3 (3, 2, 'Test report').",
+      "instructions": "Delete the project notes of employees in department 10, using DELETE ... USING. Expected: notes 1 and 2 are deleted; only note 3 remains.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1621,7 +1621,7 @@
     "s05-e01": {
       "category": "truncate",
       "title": "Section 05 · Exercise 01 · Empty a table with TRUNCATE",
-      "instructions": "Remove all rows from `staging_rows` using TRUNCATE and keep the table definition. Expected result: `staging_rows` still exists (columns staging_id, payload) and has 0 rows.",
+      "instructions": "Empty `staging_rows` with TRUNCATE, keeping the table. Expected: 0 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1643,7 +1643,7 @@
     "s05-e02": {
       "category": "truncate",
       "title": "Section 05 · Exercise 02 · Truncate more than one table",
-      "instructions": "Empty both `staging_rows` and `archived_notes` in one TRUNCATE statement. Expected result: both tables still exist and have 0 rows; no other table changes.",
+      "instructions": "Empty `staging_rows` and `archived_notes` in one TRUNCATE statement. Expected: both tables exist with 0 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1665,7 +1665,7 @@
     "s05-e03": {
       "category": "truncate",
       "title": "Section 05 · Exercise 03 · Restart an identity sequence when truncating",
-      "instructions": "Empty `import_batches` and restart its identity so the next generated identifier starts again from the identity's starting value. Expected result: `import_batches` still exists with 0 rows, and the next identifier it generates is 1.",
+      "instructions": "Empty `import_batches` and restart its identity. Expected: 0 rows; the next generated id is 1.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1687,7 +1687,7 @@
     "s05-e04": {
       "category": "truncate",
       "title": "Section 05 · Exercise 04 · Truncate a referenced parent with CASCADE",
-      "instructions": "Empty `temp_departments` even though `temp_employees` contains a foreign key to it, using the required cascade option. Expected result: because of CASCADE, both `temp_departments` and `temp_employees` are emptied (0 rows each); both tables still exist.",
+      "instructions": "Empty `temp_departments` with TRUNCATE even though `temp_employees` references it (use the cascade option). Expected: both tables are emptied.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1709,7 +1709,7 @@
     "s05-e05": {
       "category": "truncate",
       "title": "Section 05 · Exercise 05 · Choose CONTINUE IDENTITY explicitly",
-      "instructions": "Empty `import_batches` but preserve its current identity sequence position, stating the default behaviour explicitly in the command. Expected result: `import_batches` still exists with 0 rows, and the next generated identifier continues at 3.",
+      "instructions": "Empty `import_batches` but keep the identity position, stating that option explicitly. Expected: 0 rows; the next generated id is 3.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1731,7 +1731,7 @@
     "s05-e06": {
       "category": "drop-table",
       "title": "Section 05 · Exercise 06 · Drop a table safely when it may not exist",
-      "instructions": "Remove `archived_notes`, without an error if the table is already absent. Expected result: the table `archived_notes` no longer exists; all other tables are unchanged.",
+      "instructions": "Drop `archived_notes`, with no error if it is already gone. Expected: the table no longer exists.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1753,7 +1753,7 @@
     "s05-e07": {
       "category": "drop-table",
       "title": "Section 05 · Exercise 07 · Drop a table with RESTRICT",
-      "instructions": "Drop `staging_rows` and explicitly use RESTRICT. No object in this dataset depends on this table. Expected result: the table `staging_rows` no longer exists; all other tables are unchanged.",
+      "instructions": "Drop `staging_rows` and explicitly use RESTRICT. Expected: the table no longer exists.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1775,7 +1775,7 @@
     "s05-e08": {
       "category": "drop-table",
       "title": "Section 05 · Exercise 08 · Drop a parent table with CASCADE",
-      "instructions": "Drop `projects` even though `tasks` has a foreign key referencing it, using CASCADE. Expected result: `projects` no longer exists; `tasks` still exists with its 2 rows (100, 1) and (101, 2) but without the foreign-key constraint to `projects`.",
+      "instructions": "Drop `projects` with CASCADE even though `tasks` references it. Expected: `projects` is gone; `tasks` keeps its 2 rows but loses the foreign key.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1797,7 +1797,7 @@
     "s06-e01": {
       "category": "alter-table-add",
       "title": "Section 06 · Exercise 01 · Add one column",
-      "instructions": "Add a `work_email` column of type `VARCHAR(80)` to `employee_profiles`. Expected result: `employee_profiles` has the columns profile_id, last_name, salary, parking_spot, middle_name, status, work_email (new, last, nullable, NULL in all 3 existing rows).",
+      "instructions": "Add the column `work_email` VARCHAR(80) to `employee_profiles`. Expected: it is the last column, NULL in all rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1819,7 +1819,7 @@
     "s06-e02": {
       "category": "alter-table-add",
       "title": "Section 06 · Exercise 02 · Add two columns in one ALTER TABLE",
-      "instructions": "Add `food_allergy VARCHAR(30)` and `diet VARCHAR(30)` to `employee_profiles` in one ALTER TABLE statement. Expected result: the table keeps its 6 columns and gains `food_allergy` and then `diet` after them, both nullable, NULL in all 3 existing rows.",
+      "instructions": "In one ALTER TABLE, add `food_allergy` VARCHAR(30) and `diet` VARCHAR(30) to `employee_profiles`. Expected: both added at the end, in that order.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1841,7 +1841,7 @@
     "s06-e03": {
       "category": "alter-table-constraint",
       "title": "Section 06 · Exercise 03 · Add a CHECK constraint",
-      "instructions": "Add a CHECK constraint named exactly `ch_employee_salary_positive` to `employee_profiles` requiring salary to be at least zero. Expected result: the table has a CHECK constraint `ch_employee_salary_positive` with condition `salary >= 0`; the existing rows already satisfy it and are unchanged.",
+      "instructions": "Add a CHECK constraint named `ch_employee_salary_positive` to `employee_profiles`: `salary >= 0`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1864,7 +1864,7 @@
     "s06-e04": {
       "category": "alter-table-drop",
       "title": "Section 06 · Exercise 04 · Drop a column",
-      "instructions": "Remove the `middle_name` column from `employee_profiles`. Expected result: the table has the columns profile_id, last_name, salary, parking_spot, status; the other data is unchanged.",
+      "instructions": "Remove the column `middle_name` from `employee_profiles`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1886,7 +1886,7 @@
     "s06-e05": {
       "category": "alter-table-drop",
       "title": "Section 06 · Exercise 05 · Drop a constraint if it exists",
-      "instructions": "Remove the constraint `ch_employee_salary_positive` from `employee_profiles`, without an error if it is absent. In this dataset the table also has the constraint `ch_profile_status`. Expected result: `ch_employee_salary_positive` no longer exists; `ch_profile_status` is still there and unchanged.",
+      "instructions": "Drop the constraint `ch_employee_salary_positive` from `employee_profiles`, with no error if it is missing. Expected: `ch_profile_status` stays.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1909,7 +1909,7 @@
     "s06-e06": {
       "category": "alter-table-add",
       "title": "Section 06 · Exercise 06 · Add a column only when it is not already present",
-      "instructions": "Add a `profile_note VARCHAR(40)` column to `employee_profiles`, without an error if that column already exists. The column does not exist yet in this dataset. Expected result: `profile_note` VARCHAR(40) (nullable) is added as the last column, after status.",
+      "instructions": "Add `profile_note` VARCHAR(40) to `employee_profiles`, with no error if it already exists. Expected: it is added as the last column.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1931,7 +1931,7 @@
     "s06-e07": {
       "category": "alter-table-drop",
       "title": "Section 06 · Exercise 07 · Drop a column with IF EXISTS and RESTRICT",
-      "instructions": "Remove `middle_name` from `employee_profiles` only if it exists, stating RESTRICT explicitly. The column exists in this dataset. Expected result: `middle_name` is gone; the other columns and data are unchanged.",
+      "instructions": "Drop the column `middle_name` from `employee_profiles` only if it exists, stating RESTRICT. Expected: the column is gone.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1953,7 +1953,7 @@
     "s06-e08": {
       "category": "alter-table-constraint",
       "title": "Section 06 · Exercise 08 · Replace a constraint in one statement",
-      "instructions": "Make the surname rule require uppercase text: drop a constraint named `ch_employee_last_name` if it exists and add a new CHECK constraint with that same name requiring `last_name = UPPER(last_name)`, in a single ALTER TABLE statement. In this dataset the old constraint does not exist yet, so only the new one is created. Expected result: `employee_profiles` has a CHECK constraint `ch_employee_last_name` with condition `last_name = UPPER(last_name)`; the existing surnames (KHAN, PEETERS, JACOBS) already satisfy it.",
+      "instructions": "In one ALTER TABLE, drop the constraint `ch_employee_last_name` if it exists and add a CHECK with the same name: `last_name = UPPER(last_name)`. (It does not exist yet here, so it is just created.)",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1976,7 +1976,7 @@
     "s06-e09": {
       "category": "alter-column",
       "title": "Section 06 · Exercise 09 · Change a column's data type",
-      "instructions": "Change `parking_spot` in `employee_profiles` from INTEGER to `NUMERIC(5)`. Expected result: `parking_spot` is NUMERIC(5) (precision 5, scale 0); its values stay 11, NULL and 13.",
+      "instructions": "Change `parking_spot` in `employee_profiles` from INTEGER to NUMERIC(5). Expected: the values stay 11, NULL, 13.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -1998,7 +1998,7 @@
     "s06-e10": {
       "category": "alter-column",
       "title": "Section 06 · Exercise 10 · Set a default for future values",
-      "instructions": "Set the default value of `salary` in `employee_profiles` to 0. Expected result: `salary` keeps its type NUMERIC(8,2) and now has DEFAULT 0 (it was 2500.00); existing values are unchanged.",
+      "instructions": "Set the default of `salary` in `employee_profiles` to 0.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2020,7 +2020,7 @@
     "s06-e11": {
       "category": "alter-column",
       "title": "Section 06 · Exercise 11 · Remove a column's default",
-      "instructions": "Remove the default from the `status` column in `employee_profiles`. Expected result: `status` has no default any more (it was 'ACTIVE'); existing values are unchanged.",
+      "instructions": "Remove the default from `status` in `employee_profiles`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2042,7 +2042,7 @@
     "s06-e12": {
       "category": "alter-column",
       "title": "Section 06 · Exercise 12 · Require a value with SET NOT NULL",
-      "instructions": "Make `last_name` in `employee_profiles` NOT NULL. In this dataset the column is currently nullable and every existing row already has a value. Expected result: `last_name` is VARCHAR(30) NOT NULL; the data is unchanged.",
+      "instructions": "Make `last_name` in `employee_profiles` NOT NULL (it is nullable here, and all rows have a value).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2064,7 +2064,7 @@
     "s06-e13": {
       "category": "alter-column",
       "title": "Section 06 · Exercise 13 · Allow NULL values again",
-      "instructions": "Remove the NOT NULL requirement from `last_name` in `employee_profiles`. Expected result: `last_name` is VARCHAR(30) and nullable; the data is unchanged.",
+      "instructions": "Make `last_name` in `employee_profiles` nullable again (remove NOT NULL).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2086,7 +2086,7 @@
     "s06-e14": {
       "category": "not-valid-validate",
       "title": "Section 06 · Exercise 14 · Add a CHECK constraint as NOT VALID",
-      "instructions": "Add a CHECK constraint named exactly `ch_profile_status` requiring status to be either `ACTIVE` or `INACTIVE`, adding it as NOT VALID so existing rows are not checked now. Expected result: `employee_profiles` has the CHECK constraint `ch_profile_status` with condition `status IN ('ACTIVE', 'INACTIVE')` in the not-validated state.",
+      "instructions": "Add a CHECK constraint named `ch_profile_status` to `employee_profiles`: `status IN ('ACTIVE', 'INACTIVE')`. Add it as NOT VALID.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2109,7 +2109,7 @@
     "s06-e15": {
       "category": "not-valid-validate",
       "title": "Section 06 · Exercise 15 · Validate a constraint",
-      "instructions": "Validate the existing `ch_profile_status` constraint on `employee_profiles` (it currently exists as NOT VALID). Expected result: `ch_profile_status` is now validated; all existing rows satisfy it and the data is unchanged.",
+      "instructions": "Validate the existing constraint `ch_profile_status` on `employee_profiles`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2132,7 +2132,7 @@
     "s06-e16": {
       "category": "rename",
       "title": "Section 06 · Exercise 16 · Rename a table",
-      "instructions": "Rename `employee_profiles` to `staff_profiles`. Expected result: the table `staff_profiles` exists with the same columns and 3 rows; `employee_profiles` no longer exists.",
+      "instructions": "Rename the table `employee_profiles` to `staff_profiles`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2154,7 +2154,7 @@
     "s06-e17": {
       "category": "rename",
       "title": "Section 06 · Exercise 17 · Rename a column",
-      "instructions": "Rename the `last_name` column in `employee_profiles` to `surname`. Expected result: the second column is now called `surname` (still VARCHAR(30) NOT NULL); the data is unchanged and the table keeps the name `employee_profiles`.",
+      "instructions": "Rename the column `last_name` in `employee_profiles` to `surname`.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2176,7 +2176,7 @@
     "s06-e18": {
       "category": "rename",
       "title": "Section 06 · Exercise 18 · Rename a constraint",
-      "instructions": "Rename the primary-key constraint on `employee_profiles` from `pk_employee_profiles` to `pk_staff_profiles`. Expected result: the primary key is now named `pk_staff_profiles`; the table keeps the name `employee_profiles` and its data is unchanged.",
+      "instructions": "Rename the primary-key constraint of `employee_profiles` from `pk_employee_profiles` to `pk_staff_profiles` (the table keeps its name).",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2199,7 +2199,7 @@
     "s06-e19": {
       "category": "identity",
       "title": "Section 06 · Exercise 19 · Create an ALWAYS identity column",
-      "instructions": "Create `practice_identity_always` with an identity primary key generated ALWAYS and a required label. Expected structure: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY (primary key) and `record_label` VARCHAR(40) NOT NULL, in this order.",
+      "instructions": "Create `practice_identity_always`: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY primary key and `record_label` VARCHAR(40) NOT NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2221,7 +2221,7 @@
     "s06-e20": {
       "category": "identity",
       "title": "Section 06 · Exercise 20 · Create a BY DEFAULT identity column",
-      "instructions": "Create `practice_identity_default` with an identity primary key generated BY DEFAULT and a required label. Expected structure: `record_id` INTEGER GENERATED BY DEFAULT AS IDENTITY (primary key) and `record_label` VARCHAR(40) NOT NULL, in this order.",
+      "instructions": "Create `practice_identity_default`: `record_id` INTEGER GENERATED BY DEFAULT AS IDENTITY primary key and `record_label` VARCHAR(40) NOT NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2243,7 +2243,7 @@
     "s06-e21": {
       "category": "identity",
       "title": "Section 06 · Exercise 21 · Set identity sequence options",
-      "instructions": "Create `practice_identity_options` with an identity primary key and a required label. Expected structure: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY (primary key) with START WITH 10, INCREMENT BY 2, MINVALUE 10, MAXVALUE 90 and NO CYCLE, and `record_label` VARCHAR(40) NOT NULL, in this order.",
+      "instructions": "Create `practice_identity_options`: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY primary key (START WITH 10, INCREMENT BY 2, MINVALUE 10, MAXVALUE 90, NO CYCLE) and `record_label` VARCHAR(40) NOT NULL.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2265,7 +2265,7 @@
     "s06-e22": {
       "category": "identity",
       "title": "Section 06 · Exercise 22 · Insert a row without supplying an ALWAYS identity",
-      "instructions": "Insert the label `first import` into `identity_always_records` without supplying `record_id`. Expected result: the table has 1 row: (record_id 1, label 'first import'), with the identifier generated automatically.",
+      "instructions": "Insert the label `first import` into `identity_always_records` without giving `record_id`. Expected: one row (1, 'first import').",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2287,7 +2287,7 @@
     "s06-e23": {
       "category": "identity",
       "title": "Section 06 · Exercise 23 · Supply an explicit BY DEFAULT identity value",
-      "instructions": "Insert a row with identifier 100 and label `manual import` into `identity_default_records`. Expected result: the table has 1 row: (record_id 100, label 'manual import').",
+      "instructions": "Insert id 100 with label `manual import` into `identity_default_records`. Expected: one row (100, 'manual import').",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2309,7 +2309,7 @@
     "s06-e24": {
       "category": "identity",
       "title": "Section 06 · Exercise 24 · Convert an existing column to an identity column",
-      "instructions": "The `identity_imports` table has a normal NUMERIC(5) column `family_id` and currently has no rows. Change `family_id` to INTEGER, require it to be NOT NULL, then add a GENERATED ALWAYS identity starting at 5, using one ALTER TABLE statement with three actions. Expected result: `family_id` is INTEGER NOT NULL and GENERATED ALWAYS AS IDENTITY with start value 5; `last_name` VARCHAR(30) NOT NULL is unchanged.",
+      "instructions": "`identity_imports.family_id` is NUMERIC(5) and the table is empty. In one ALTER TABLE with three actions: change it to INTEGER, make it NOT NULL, and add GENERATED ALWAYS AS IDENTITY starting at 5.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2331,7 +2331,7 @@
     "s06-e25": {
       "category": "identity",
       "title": "Section 06 · Exercise 25 · Change identity mode and restart its next value",
-      "instructions": "Change `identity_default_records.record_id` from GENERATED BY DEFAULT to GENERATED ALWAYS and restart its identity sequence at 10. Expected result: `record_id` is still an identity column but now GENERATED ALWAYS, and the next generated value is 10.",
+      "instructions": "Change `identity_default_records.record_id` to GENERATED ALWAYS and restart its sequence at 10.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2353,7 +2353,7 @@
     "s06-e26": {
       "category": "identity",
       "title": "Section 06 · Exercise 26 · Drop identity generation",
-      "instructions": "Remove identity generation from `identity_default_records.record_id`, keeping the column itself. Expected result: `record_id` remains an INTEGER NOT NULL primary-key column but is no longer an identity column.",
+      "instructions": "Remove the identity from `identity_default_records.record_id`; keep the column.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2375,7 +2375,7 @@
     "s06-e27": {
       "category": "not-valid-validate",
       "title": "Section 06 · Exercise 27 · Add a foreign key as NOT VALID",
-      "instructions": "Create a parent table named `profile_departments`, add a nullable `department_id` column to `employee_profiles`, then add a foreign key from it to the new parent table as NOT VALID. Expected result: `profile_departments` has one column `department_id` INTEGER (primary key); `employee_profiles` gains `department_id` INTEGER (nullable, last column, NULL in all rows) and a FOREIGN KEY (`department_id`) REFERENCES `profile_departments (department_id)` in the not-validated state. The foreign-key constraint name is not compared.",
+      "instructions": "Create `profile_departments` (`department_id` INTEGER primary key). Add a nullable `department_id` INTEGER column to `employee_profiles`, then add a foreign key from it to `profile_departments` as NOT VALID.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2397,7 +2397,7 @@
     "s06-e28": {
       "category": "identity",
       "title": "Section 06 · Exercise 28 · Change an identity column to BY DEFAULT",
-      "instructions": "Change `identity_always_records.record_id` from GENERATED ALWAYS to GENERATED BY DEFAULT. Expected result: `record_id` is still an identity primary-key column but now GENERATED BY DEFAULT.",
+      "instructions": "Change `identity_always_records.record_id` from GENERATED ALWAYS to GENERATED BY DEFAULT.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2419,7 +2419,7 @@
     "s06-e29": {
       "category": "identity",
       "title": "Section 06 · Exercise 29 · Set CYCLE for an identity with a bounded range",
-      "instructions": "Create `practice_cycling_ids` with an identity primary key that cycles, and a required label. Expected structure: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY (primary key) with START WITH 1, INCREMENT BY 1, MINVALUE 1, MAXVALUE 5 and CYCLE, and `record_label` VARCHAR(40) NOT NULL, in this order.",
+      "instructions": "Create `practice_cycling_ids`: `record_id` INTEGER GENERATED ALWAYS AS IDENTITY primary key (START WITH 1, INCREMENT BY 1, MINVALUE 1, MAXVALUE 5, CYCLE) and `record_label` VARCHAR(40) NOT NULL.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2441,7 +2441,7 @@
     "s06-e30": {
       "category": "alter-integration",
       "title": "Section 06 · Exercise 30 · Apply several table changes together",
-      "instructions": "On `employee_profiles`, add a nullable `work_location VARCHAR(40)`, set the salary default to 3000 and remove the default from `status`, using one ALTER TABLE statement. Expected result: `work_location` VARCHAR(40) (nullable) is added as the last column; `salary` has DEFAULT 3000; `status` has no default; existing data is unchanged.",
+      "instructions": "In one ALTER TABLE on `employee_profiles`: add a nullable `work_location` VARCHAR(40), set the `salary` default to 3000, and remove the `status` default.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 06",
@@ -2463,7 +2463,7 @@
     "s07-e01": {
       "category": "union",
       "title": "Section 07 · Exercise 01 · Combine two location lists with UNION",
-      "instructions": "Return one combined list of the locations in `employee_locations` and `office_locations`, without duplicates. Expected result: one column `location`; 6 rows (any order): Antwerp, Brussels, Ghent, Leuven, Maastricht, maastricht. `Maastricht` and `maastricht` are different values.",
+      "instructions": "Combine the locations of `employee_locations` and `office_locations`, without duplicates. Expected: column `location`, 6 rows: Antwerp, Brussels, Ghent, Leuven, Maastricht, maastricht (different values).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2485,7 +2485,7 @@
     "s07-e02": {
       "category": "union-all",
       "title": "Section 07 · Exercise 02 · Keep duplicates with UNION ALL",
-      "instructions": "Combine all employee locations and office locations, keeping repeated values. Expected result: one column `location`; 10 rows (any order): Antwerp 3 times, Brussels 2, Ghent 1, Leuven 2, Maastricht 1, maastricht 1.",
+      "instructions": "Combine all locations of `employee_locations` and `office_locations`, keeping duplicates. Expected: column `location`, 10 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2507,7 +2507,7 @@
     "s07-e03": {
       "category": "intersect",
       "title": "Section 07 · Exercise 03 · Find locations present in both tables",
-      "instructions": "Return the locations that appear in both `employee_locations` and `office_locations`. Expected result: one column `location`; 2 rows (any order): Antwerp, Brussels.",
+      "instructions": "Return the locations found in both `employee_locations` and `office_locations`. Expected: column `location`, 2 rows: Antwerp, Brussels.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2529,7 +2529,7 @@
     "s07-e04": {
       "category": "except",
       "title": "Section 07 · Exercise 04 · Find employee locations absent from office locations",
-      "instructions": "Return the locations from `employee_locations` that do not appear in `office_locations`. Expected result: one column `location`; 3 rows (any order): Ghent, Maastricht, maastricht.",
+      "instructions": "Return the `employee_locations` locations that are not in `office_locations`. Expected: column `location`, 3 rows: Ghent, Maastricht, maastricht.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2551,7 +2551,7 @@
     "s07-e05": {
       "category": "set-ordering",
       "title": "Section 07 · Exercise 05 · Sort the final combined result",
-      "instructions": "Return all distinct locations from employees and offices, sorted from Z to A, applying the ordering to the combined result. Expected result: one column `location`; 6 rows in descending text order: Leuven, Ghent, Brussels, Antwerp, plus the two values Maastricht and maastricht (different values; their order relative to each other and to the others follows the database's text sort).",
+      "instructions": "Combine the distinct locations of employees and offices, sorted Z to A (sort the combined result). Expected: column `location`, 6 rows.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2573,7 +2573,7 @@
     "s07-e06": {
       "category": "set-compatibility",
       "title": "Section 07 · Exercise 06 · Combine results with matching output types",
-      "instructions": "Return one list combining employee locations with project locations, without duplicates; both branches return the single text column `location`. Expected result: one column `location`; 6 rows (any order): Antwerp, Bruges, Brussels, Ghent, Maastricht, maastricht.",
+      "instructions": "Combine the locations of `employee_locations` and `project_locations`, without duplicates. Expected: column `location`, 6 rows: Antwerp, Bruges, Brussels, Ghent, Maastricht, maastricht.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2595,7 +2595,7 @@
     "s07-e07": {
       "category": "union",
       "title": "Section 07 · Exercise 07 · Keep case-distinct text values as distinct results",
-      "instructions": "Combine employee and office locations with UNION and show the result alphabetically, without changing text case before combining. Expected result: one column `location`; 6 rows sorted ascending by plain text: Antwerp, Brussels, Ghent, Leuven, plus the two values Maastricht and maastricht (different values; their relative order follows the database's text sort).",
+      "instructions": "Combine employee and office locations with UNION, sorted alphabetically, without changing letter case. Expected: column `location`, 6 rows.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2617,7 +2617,7 @@
     "s07-e08": {
       "category": "set-combination",
       "title": "Section 07 · Exercise 08 · Combine three sets of locations",
-      "instructions": "Return the distinct locations found in employee, office and project records, using two UNION operators and sorting the final result. Expected result: one column `location`; 7 rows sorted ascending by plain text: Antwerp, Bruges, Brussels, Ghent, Leuven, plus the two values Maastricht and maastricht (their relative order follows the database's text sort).",
+      "instructions": "Combine the distinct locations of employees, offices and projects with two UNIONs, sorted alphabetically. Expected: column `location`, 7 rows.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2639,7 +2639,7 @@
     "s07-e09": {
       "category": "set-combination",
       "title": "Section 07 · Exercise 09 · Control the order of set operations",
-      "instructions": "Return employee locations that are also an office location or a project location, excluding `Bruges`, using parentheses to make the grouping explicit: employee locations INTERSECT (office locations UNION project locations), then EXCEPT `Bruges`. Expected result: one column `location`; 3 rows in alphabetical order: Antwerp, Brussels, Ghent. (Bruges is not an employee location, so the exclusion removes nothing here.)",
+      "instructions": "Return employee locations that are also an office location or a project location, excluding `Bruges`; use parentheses for the grouping. Expected: column `location`, 3 rows in alphabetical order: Antwerp, Brussels, Ghent.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2661,7 +2661,7 @@
     "s07-e10": {
       "category": "set-integration",
       "title": "Section 07 · Exercise 10 · Return locations used by employees but not by offices or projects",
-      "instructions": "Find employee locations that occur in neither the office list nor the project list, using EXCEPT twice and sorting the result. Expected result: one column `location`; 2 rows sorted by plain text: the two values Maastricht and maastricht (their relative order follows the database's text sort).",
+      "instructions": "Return employee locations found in neither the office nor the project list, using EXCEPT twice, sorted. Expected: column `location`, 2 rows: Maastricht, maastricht.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 07",
@@ -2683,7 +2683,7 @@
     "s08-e01": {
       "category": "greatest",
       "title": "Section 08 · Exercise 01 · Return the greater of two values",
-      "instructions": "For each employee, show `employee_id` and the greater of `employee_id` and `manager_id` using GREATEST (PostgreSQL ignores NULL arguments). Expected result: columns `employee_id`, `greater_id`; 4 rows (any order): (1, 1), (2, 2), (3, 3), (4, 4).",
+      "instructions": "For each employee, show `employee_id` and `greater_id`: the greater of `employee_id` and `manager_id` (GREATEST ignores NULL). Expected: (1,1), (2,2), (3,3), (4,4).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2705,7 +2705,7 @@
     "s08-e02": {
       "category": "least",
       "title": "Section 08 · Exercise 02 · Return the smaller of two values",
-      "instructions": "For each employee, show `employee_id` and the smaller of `employee_id` and `manager_id` using LEAST (PostgreSQL ignores NULL arguments). Expected result: columns `employee_id`, `smaller_id`; 4 rows (any order): (1, 1), (2, 1), (3, 1), (4, 2).",
+      "instructions": "For each employee, show `employee_id` and `smaller_id`: the smaller of `employee_id` and `manager_id` (LEAST ignores NULL). Expected: (1,1), (2,1), (3,1), (4,2).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2727,7 +2727,7 @@
     "s08-e03": {
       "category": "greatest-least",
       "title": "Section 08 · Exercise 03 · Use GREATEST and LEAST together",
-      "instructions": "For every employee, return the employee identifier, the manager identifier, the greatest value and the least value of the two identifiers. Expected result: columns `employee_id`, `manager_id`, `greatest_id`, `least_id`; 4 rows (any order): (1, NULL, 1, 1), (2, 1, 2, 1), (3, 1, 3, 1), (4, 2, 4, 2).",
+      "instructions": "For each employee, show `employee_id`, `manager_id`, `greatest_id` and `least_id` (of the two ids). Expected: (1,NULL,1,1), (2,1,2,1), (3,1,3,1), (4,2,4,2).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2749,7 +2749,7 @@
     "s08-e04": {
       "category": "case-simple",
       "title": "Section 08 · Exercise 04 · Map province codes with a simple CASE",
-      "instructions": "Show each employee's first name and a province label: `AN` becomes `Antwerp`, `BR` becomes `Brussels`, `LI` becomes `Limburg`, and every other value (including NULL) keeps the original province value. Expected result: columns `first_name`, `province_name`; 4 rows (any order): (Amina, Antwerp), (Jonas, Brussels), (Mila, Limburg), (Noah, NULL).",
+      "instructions": "Show `first_name` and `province_name`: AN becomes Antwerp, BR Brussels, LI Limburg; any other value (including NULL) stays as it is. Expected: Amina Antwerp, Jonas Brussels, Mila Limburg, Noah NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2771,7 +2771,7 @@
     "s08-e05": {
       "category": "case-simple",
       "title": "Section 08 · Exercise 05 · Use ELSE to provide a fallback label",
-      "instructions": "Show each employee's identifier and a province description: `AN` becomes `Antwerp`, `BR` becomes `Brussels`, and every other value, including NULL, becomes `Other`. Expected result: columns `employee_id`, `province_description`; 4 rows (any order): (1, Antwerp), (2, Brussels), (3, Other), (4, Other).",
+      "instructions": "Show `employee_id` and `province_description`: AN becomes Antwerp, BR Brussels, everything else (including NULL) `Other`. Expected: 1 Antwerp, 2 Brussels, 3 Other, 4 Other.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2793,7 +2793,7 @@
     "s08-e06": {
       "category": "case-simple",
       "title": "Section 08 · Exercise 06 · Observe the result when CASE has no ELSE",
-      "instructions": "Return each employee's identifier and a translated province label: only `AN` becomes `Antwerp` and `BR` becomes `Brussels`, with no ELSE branch, so every other value gives NULL. Expected result: columns `employee_id`, `province_name`; 4 rows (any order): (1, Antwerp), (2, Brussels), (3, NULL), (4, NULL).",
+      "instructions": "Show `employee_id` and `province_name`: AN becomes Antwerp, BR Brussels. No ELSE, so everything else is NULL. Expected: 1 Antwerp, 2 Brussels, 3 NULL, 4 NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2815,7 +2815,7 @@
     "s08-e07": {
       "category": "case-searched",
       "title": "Section 08 · Exercise 07 · Use a searched CASE for a condition",
-      "instructions": "Show each employee's identifier and salary band: `High` when salary is at least 3800, otherwise `Standard`. Expected result: columns `employee_id`, `salary_band`; 4 rows (any order): (1, Standard), (2, High), (3, Standard), (4, Standard).",
+      "instructions": "Show `employee_id` and `salary_band`: `High` if salary is at least 3800, otherwise `Standard`. Expected: 1 Standard, 2 High, 3 Standard, 4 Standard.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2837,7 +2837,7 @@
     "s08-e08": {
       "category": "case-searched",
       "title": "Section 08 · Exercise 08 · Use multiple WHEN conditions in order",
-      "instructions": "Classify employees by salary: `Senior` for at least 4000, `Mid` for at least 3300 (and below 4000), `Entry` otherwise. Expected result: columns `employee_id`, `salary_level`; 4 rows (any order): (1, Entry), (2, Senior), (3, Entry), (4, Mid).",
+      "instructions": "Show `employee_id` and `salary_level`: `Senior` for salary at least 4000, `Mid` for at least 3300, otherwise `Entry`. Expected: 1 Entry, 2 Senior, 3 Entry, 4 Mid.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2859,7 +2859,7 @@
     "s08-e09": {
       "category": "case-searched",
       "title": "Section 08 · Exercise 09 · Combine conditions with AND",
-      "instructions": "Label employees `North female` only when province is `AN` and gender is `F`, and `Other` for all other rows (including rows with NULL values). Expected result: columns `employee_id`, `group_label`; 4 rows (any order): (1, North female), (2, Other), (3, Other), (4, Other).",
+      "instructions": "Show `employee_id` and `group_label`: `North female` when province is AN and gender is F, otherwise `Other`. Expected: employee 1 is `North female`, the others `Other`.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2881,7 +2881,7 @@
     "s08-e10": {
       "category": "coalesce",
       "title": "Section 08 · Exercise 10 · Return a fallback when a value is NULL",
-      "instructions": "Show each task's identifier and its hours, displaying 0 whenever `hours` is NULL. Expected result: columns `task_id`, `hours`; 4 rows (any order): (10, 4.5), (11, 0), (12, 7.0), (13, 0).",
+      "instructions": "Show `task_id` and `hours`, with 0 instead of NULL. Expected: (10, 4.5), (11, 0), (12, 7.0), (13, 0).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2903,7 +2903,7 @@
     "s08-e11": {
       "category": "coalesce",
       "title": "Section 08 · Exercise 11 · Choose the first available phone number",
-      "instructions": "For each contact, return the employee identifier and the first available phone number, checking business, then cell, then home. Expected result: columns `employee_id`, `contact_phone`; 4 rows (any order): (1, 03-1111111), (2, 0470-222222), (3, 03-3333333), (4, NULL).",
+      "instructions": "Show `employee_id` and `contact_phone`: the first available phone, checking business, then cell, then home. Expected: 1 03-1111111, 2 0470-222222, 3 03-3333333, 4 NULL.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2925,7 +2925,7 @@
     "s08-e12": {
       "category": "coalesce",
       "title": "Section 08 · Exercise 12 · Handle rows where every phone value is NULL",
-      "instructions": "Return the employee identifier and the first available phone number from `contact_info`, checking business, cell and home numbers, and keep the NULL result when none is available (do not invent a fallback value). Expected result: columns `employee_id`, `contact_phone`; 4 rows (any order): (1, 03-1111111), (2, 0470-222222), (3, 03-3333333), (4, NULL).",
+      "instructions": "Show `employee_id` and `contact_phone`: the first available of business, cell, home phone; keep NULL if there is none. Expected: 1 03-1111111, 2 0470-222222, 3 03-3333333, 4 NULL.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2947,7 +2947,7 @@
     "s08-e13": {
       "category": "nullif",
       "title": "Section 08 · Exercise 13 · Return NULL when two values are equal",
-      "instructions": "Use NULLIF to show `employee_id` and a manager comparison value that is NULL when `manager_id` equals `employee_id`, and `manager_id` otherwise. Expected result: columns `employee_id`, `manager_comparison`; 4 rows (any order): (1, NULL), (2, 1), (3, 1), (4, 2). No employee is their own manager, so the NULL in row 1 comes from the missing manager.",
+      "instructions": "Use NULLIF to show `employee_id` and `manager_comparison`: NULL when `manager_id` equals `employee_id`, otherwise `manager_id`. Expected: (1,NULL), (2,1), (3,1), (4,2).",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2969,7 +2969,7 @@
     "s08-e14": {
       "category": "nullif",
       "title": "Section 08 · Exercise 14 · Compare equal and unequal values",
-      "instructions": "Write a SELECT without a FROM clause that returns two expressions: `NULLIF(1234, 1234)` as `equal_values` and `NULLIF(1234, 123 + 4)` as `different_values`. Expected result: columns `equal_values`, `different_values`; 1 row: (NULL, 1234), because 123 + 4 is 127, not 1234.",
+      "instructions": "Without FROM, return `equal_values` = NULLIF(1234, 1234) and `different_values` = NULLIF(1234, 123 + 4). Expected: one row: NULL, 1234.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -2991,7 +2991,7 @@
     "s08-e15": {
       "category": "conditional-integration",
       "title": "Section 08 · Exercise 15 · Describe family relationships with CASE and concatenation",
-      "instructions": "Return one description per family member in the form `<name> is the <relationship> of <employee last name>`. When the relationship is PARTNER, use `husband` for gender M and `wife` for gender F; otherwise use the lower-case relationship value. Join `family_members` to `employees` and use the employee's last name. Expected result: one column `family_description`; 4 rows (any order): `Sam is the husband of Khan`, `Eva is the wife of Peeters`, `Luca is the child of Jacobs`, `Robin is the sibling of Willems`.",
+      "instructions": "Return `family_description` for each family member as `<name> is the <relationship> of <employee last name>`. For PARTNER use `husband` (gender M) or `wife` (gender F); otherwise the lower-case relationship. Expected: Sam is the husband of Khan; Eva is the wife of Peeters; Luca is the child of Jacobs; Robin is the sibling of Willems.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",
@@ -3013,7 +3013,7 @@
     "s08-e16": {
       "category": "conditional-integration",
       "title": "Section 08 · Exercise 16 · Combine COALESCE and CASE in a contact report",
-      "instructions": "For each employee, show the full name (first name, a space, last name), the first available phone (business, then cell, then home, using COALESCE) and a status from CASE: `No phone` when all three phone values are NULL, otherwise `Available`. Join `employees` to `contact_info`. Expected result: columns `employee_name`, `contact_phone`, `phone_status` (in this order); 4 rows (any order): (Amina Khan, 03-1111111, Available), (Jonas Peeters, 0470-222222, Available), (Mila Jacobs, 03-3333333, Available), (Noah Willems, NULL, No phone).",
+      "instructions": "For each employee return `employee_name` (first and last name), `contact_phone` (first of business, cell, home via COALESCE) and `phone_status` (`No phone` if all three are NULL, otherwise `Available`). Expected: Amina Khan, Jonas Peeters, Mila Jacobs are `Available`; Noah Willems has NULL and `No phone`.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 08",

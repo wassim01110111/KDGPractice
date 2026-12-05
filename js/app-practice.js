@@ -2456,6 +2456,9 @@ async function runExam(root, st) {
             ex,
             ok,
             a,
+            stateDiff: g.stateDiff,
+            expectedDiff: g.expectedDiff,
+            res: g.res,
             note:
               g.error ||
               (g.correct === true
@@ -2711,6 +2714,9 @@ async function runExam(root, st) {
                     },
                     r.note,
                   )
+                : "",
+              r.ok === false && r.stateDiff && r.expectedDiff
+                ? stateDiffChecklist(r.res, r.expectedDiff)
                 : "",
               r.ex.type === "terminal"
                 ? h(

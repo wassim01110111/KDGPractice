@@ -1408,18 +1408,28 @@ async function gradeSqlOnDatabase(
   setupMs = 0,
 ) {
   const t0 = startedAt;
-  if (!String(sql || "").trim())
-    return { correct: false, error: "No SQL answer was submitted." };
-  try {
-    checkKind(ex, sql);
-  } catch (error) {
-    return { correct: false, error: error.message };
+  let validationError = null;
+  if (!String(sql || "").trim()) {
+    validationError = new Error("No SQL answer was submitted.");
+  } else {
+    try {
+      checkKind(ex, sql);
+    } catch (error) {
+      validationError = error;
+    }
   }
 
   // SELECT-only exercises: run both queries inside one transaction using
   // SAVEPOINTs so transaction_timestamp() / TIMESTAMP 'now' / CURRENT_DATE
   // match identically between student and reference.
   if (isSelectOnlyExercise(ex)) {
+    if (validationError)
+      return {
+        correct: false,
+        error: validationError.message,
+        setupMs,
+        totalMs: Math.round(performance.now() - t0),
+      };
     let student;
     let reference;
     try {
@@ -1480,24 +1490,9 @@ async function gradeSqlOnDatabase(
   // DDL / DML exercises: compare full catalog + sequence + row-data diffs
   // against the initial dataset baseline, resetting cleanly between runs so
   // non-transactional sequence advancements stay completely isolated.
+  // Run the reference solution first so the review checklist can still be
+  // rendered when the submitted SQL is empty, disallowed, or fails to execute.
   const baseline = await snapshotDatabaseState(db, ex);
-
-  let studentDiff;
-  try {
-    await db.exec(sql);
-    const studentAfter = await snapshotDatabaseState(db, ex);
-    studentDiff = diffDatabaseStates(baseline, studentAfter);
-  } catch (reason) {
-    await resetDatabase(db, ds);
-    return {
-      correct: false,
-      error: describeSqlError(reason, sql),
-      setupMs,
-      totalMs: Math.round(performance.now() - t0),
-    };
-  }
-
-  await resetDatabase(db, ds);
 
   let referenceDiff;
   try {
@@ -1509,7 +1504,37 @@ async function gradeSqlOnDatabase(
     return {
       correct: false,
       error: describeSqlError(reason, ex.solution),
-      res: studentDiff,
+      stateDiff: true,
+      setupMs,
+      totalMs: Math.round(performance.now() - t0),
+    };
+  }
+
+  await resetDatabase(db, ds);
+
+  if (validationError) {
+    return {
+      correct: false,
+      error: validationError.message,
+      expectedDiff: referenceDiff,
+      stateDiff: true,
+      setupMs,
+      totalMs: Math.round(performance.now() - t0),
+    };
+  }
+
+  let studentDiff;
+  try {
+    await db.exec(sql);
+    const studentAfter = await snapshotDatabaseState(db, ex);
+    studentDiff = diffDatabaseStates(baseline, studentAfter);
+  } catch (reason) {
+    await resetDatabase(db, ds);
+    return {
+      correct: false,
+      error: describeSqlError(reason, sql),
+      expectedDiff: referenceDiff,
+      stateDiff: true,
       setupMs,
       totalMs: Math.round(performance.now() - t0),
     };
@@ -1526,6 +1551,7 @@ async function gradeSqlOnDatabase(
     correct: cmp.ok,
     cmp,
     res: studentDiff,
+    expectedDiff: referenceDiff,
     stateDiff: true,
     setupMs,
     totalMs: Math.round(performance.now() - t0),
@@ -1535,11 +1561,6 @@ async function gradeSqlOnDatabase(
 async function gradeSql(ex, sql) {
   const ds = S.datasets[ex.datasetId];
   if (!ds) return { correct: false, error: "The SQL dataset is unavailable." };
-  try {
-    checkKind(ex, sql);
-  } catch (error) {
-    return { correct: false, error: error.message };
-  }
   const startedAt = performance.now();
   return withFreshDb(ds, (db) =>
     gradeSqlOnDatabase(
@@ -1565,19 +1586,8 @@ async function gradeSqlBatch(items, onProgress = () => {}) {
     const { ex } = item;
     const key = keyOf(ex);
     const sql = typeof item.answer === "string" ? item.answer : "";
-    if (!sql.trim()) {
-      grades.set(key, {
-        correct: false,
-        error: "No SQL answer was submitted.",
-      });
-      continue;
-    }
-    try {
-      checkKind(ex, sql);
-    } catch (error) {
-      grades.set(key, { correct: false, error: error.message });
-      continue;
-    }
+    // Keep empty and disallowed submissions in the batch. The shared grader
+    // can still build their expected DDL/DML checklist from the reference SQL.
     const ds = S.datasets[ex.datasetId];
     if (!ds) {
       grades.set(key, {
@@ -1706,6 +1716,148 @@ function diffView(c) {
           h("pre", {}, c.extra.join("\n")),
         )
       : "",
+  );
+}
+
+function stateDiffChecklist(studentDiff, expectedDiff) {
+  const expectedRows = Array.isArray(expectedDiff?.rows)
+    ? expectedDiff.rows
+    : [];
+  const studentRows = Array.isArray(studentDiff?.rows) ? studentDiff.rows : [];
+  const describeObject = (row) => {
+    const [change, object] = row;
+    const action =
+      change === "ADDED"
+        ? "Create"
+        : change === "REMOVED"
+          ? "Remove"
+          : "Modify";
+    const separator = String(object).indexOf(":");
+    const kind = separator < 0 ? "" : object.slice(0, separator);
+    const name = separator < 0 ? object : object.slice(separator + 1);
+    const labels = {
+      table: "table",
+      view: "view",
+      column: "column",
+      constraint: "constraint",
+      sequence: "sequence",
+      viewdef: "view definition",
+    };
+    return `${action} ${labels[kind] || "database object"} “${name}”`;
+  };
+  const objectRows = (rows) =>
+    rows.filter((row) => !String(row[1] || "").startsWith("row:"));
+  const byObject = (rows) => new Map(rows.map((row) => [row[1], row]));
+  const expectedObjects = byObject(objectRows(expectedRows));
+  const studentObjects = byObject(objectRows(studentRows));
+  const items = [];
+  const objectNames = new Set([
+    ...expectedObjects.keys(),
+    ...studentObjects.keys(),
+  ]);
+  for (const object of [...objectNames].sort()) {
+    const expected = expectedObjects.get(object);
+    const actual = studentObjects.get(object);
+    if (expected) {
+      const matched =
+        Boolean(actual) &&
+        expected[0] === actual[0] &&
+        expected[2] === actual[2];
+      items.push({ correct: matched, label: describeObject(expected) });
+    } else if (actual) {
+      items.push({
+        correct: false,
+        label: `Unexpected change: ${describeObject(actual).toLowerCase()}`,
+      });
+    }
+  }
+
+  // Compare data internally but report one result per table. This avoids
+  // exposing or grading individual records as separate checklist items.
+  const groupDataRows = (rows) => {
+    const groups = new Map();
+    for (const row of rows) {
+      const object = String(row[1] || "");
+      if (!object.startsWith("row:")) continue;
+      const remainder = object.slice(4);
+      const rowKey = remainder.match(/^(.*)#\d+:/);
+      const tableName = rowKey ? rowKey[1] : remainder;
+      if (!groups.has(tableName)) groups.set(tableName, []);
+      groups.get(tableName).push(JSON.stringify([row[0], row[2]]));
+    }
+    for (const values of groups.values()) values.sort();
+    return groups;
+  };
+  const expectedData = groupDataRows(expectedRows);
+  const studentData = groupDataRows(studentRows);
+  const dataTables = new Set([...expectedData.keys(), ...studentData.keys()]);
+  for (const tableName of [...dataTables].sort()) {
+    const expected = expectedData.get(tableName) || [];
+    const actual = studentData.get(tableName) || [];
+    const matched = JSON.stringify(expected) === JSON.stringify(actual);
+    items.push({
+      correct: matched && expected.length > 0,
+      label: expected.length
+        ? `Data changes in table “${tableName}”`
+        : `Unexpected data changes in table “${tableName}”`,
+    });
+  }
+
+  if (!items.length)
+    items.push({
+      correct: false,
+      label: "No expected database changes were produced",
+    });
+
+  return h(
+    "section",
+    { class: "sql-state-review", "aria-label": "Database change review" },
+    h("strong", { class: "sql-state-review-heading" }, "Database-change checklist"),
+    h(
+      "small",
+      { class: "sql-state-review-note" },
+      "Data changes are grouped by table rather than checked row by row.",
+    ),
+    h(
+      "div",
+      { class: "table-scroll" },
+      h(
+        "table",
+        { class: "sql-state-review-table" },
+        h(
+          "thead",
+          {},
+          h(
+            "tr",
+            {},
+            h("th", { scope: "col" }, "Status"),
+            h("th", { scope: "col" }, "Expected change"),
+          ),
+        ),
+        h(
+          "tbody",
+          {},
+          ...items.map((item) =>
+            h(
+              "tr",
+              { class: item.correct ? "is-correct" : "is-incorrect" },
+              h(
+                "td",
+                {
+                  class: `sql-state-review-status ${item.correct ? "is-correct" : "is-incorrect"}`,
+                },
+                h(
+                  "span",
+                  { "aria-label": item.correct ? "Correct" : "Not correct" },
+                  item.correct ? "\u2714" : "\u2718",
+                ),
+              ),
+              h("td", {}, item.label),
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 

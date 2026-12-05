@@ -10417,3 +10417,51 @@ textarea:hover:not(:disabled) {
     animation: none;
   }
 }
+
+/* SQL DDL/DML feedback: checklist of expected changes, with data grouped by table. */
+.schema-solution-note {
+  display: block;
+  margin: 0.35rem 0 0.7rem;
+  color: var(--mut);
+  line-height: 1.4;
+}
+.sql-state-review {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.85rem;
+  padding: 0.9rem;
+  background: var(--soft);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.sql-state-review-heading {
+  color: var(--fg);
+}
+.sql-state-review-note {
+  margin-bottom: 0.2rem;
+  color: var(--mut);
+}
+.sql-state-review-table {
+  margin: 0.25rem 0 0;
+  background: var(--card);
+}
+.sql-state-review-table th:first-child,
+.sql-state-review-table td:first-child {
+  width: 5.5rem;
+  text-align: center;
+}
+.sql-state-review-status {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.sql-state-review-status.is-correct {
+  color: var(--ok);
+}
+.sql-state-review-status.is-incorrect {
+  color: var(--bad);
+}
+.sql-state-review-table tr.is-correct td:last-child,
+.sql-state-review-table tr.is-incorrect td:last-child {
+  color: var(--fg);
+}
+

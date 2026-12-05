@@ -330,7 +330,11 @@ function schemaView(ex, options = {}) {
     h(
       "summary",
       {},
-      ex.datasetTitle ? `${ex.datasetTitle} \u00B7 schema` : "Dataset schema",
+      ex.datasetTitle
+        ? `${ex.datasetTitle} \u00B7 ${options.applySolution ? "solution schema" : "schema"}`
+        : options.applySolution
+          ? "Solution schema"
+          : "Dataset schema",
     ),
     content,
   );
@@ -352,23 +356,76 @@ function schemaView(ex, options = {}) {
         dbIsWarm(ex) ? "" : "The first time takes a few seconds",
       ),
     );
-    let columns, keys;
+    let columns, keys, solutionChanges = new Map(), removedTables = [];
     try {
-      const withDatabase = options.preserveDatabase
-        ? withPersistentDb
-        : withFreshDb;
-      [columns, keys] = await withDatabase(
+      const withDatabase =
+        options.preserveDatabase && !options.applySolution
+          ? withPersistentDb
+          : withFreshDb;
+      const schemaData = await withDatabase(
         S.datasets[ex.datasetId],
         async (db) => {
-          const columns = await db.query(
-            "select table_name, column_name, data_type, is_nullable from information_schema.columns where table_schema='public' order by table_name, ordinal_position",
-          );
-          const keys = await db.query(
-            "select tc.table_name, kcu.column_name, tc.constraint_type, ccu.table_name as referenced_table, ccu.column_name as referenced_column from information_schema.table_constraints tc join information_schema.key_column_usage kcu on tc.constraint_name=kcu.constraint_name and tc.table_schema=kcu.table_schema join information_schema.constraint_column_usage ccu on ccu.constraint_name=kcu.constraint_name and ccu.table_schema=kcu.table_schema where tc.table_schema='public' and tc.constraint_type in ('PRIMARY KEY','FOREIGN KEY') order by tc.table_name, kcu.ordinal_position",
-          );
-          return [columns, keys];
+          const readSchema = async () => {
+            const columns = await db.query(
+              "select table_name, column_name, data_type, is_nullable, column_default, is_identity, character_maximum_length, numeric_precision, numeric_scale from information_schema.columns where table_schema='public' order by table_name, ordinal_position",
+            );
+            const keys = await db.query(
+              "select tc.table_name, kcu.column_name, tc.constraint_type, ccu.table_name as referenced_table, ccu.column_name as referenced_column from information_schema.table_constraints tc join information_schema.key_column_usage kcu on tc.constraint_name=kcu.constraint_name and tc.table_schema=kcu.table_schema join information_schema.constraint_column_usage ccu on ccu.constraint_name=kcu.constraint_name and ccu.table_schema=kcu.table_schema where tc.table_schema='public' and tc.constraint_type in ('PRIMARY KEY','FOREIGN KEY') order by tc.table_name, kcu.ordinal_position",
+            );
+            const constraints = await db.query(
+              "select c.relname as table_name, con.contype as constraint_type, pg_get_constraintdef(con.oid, true) as definition from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' order by c.relname, con.contype, pg_get_constraintdef(con.oid, true)",
+            );
+            return { columns, keys, constraints };
+          };
+          const before = options.applySolution ? await readSchema() : null;
+          if (options.applySolution && ex.solution) await db.exec(ex.solution);
+          const after = await readSchema();
+          return { ...after, before };
         },
       );
+      ({ columns, keys } = schemaData);
+      if (schemaData.before) {
+        const tableNames = (schema) =>
+          [...new Set(schema.columns.rows.map((row) => row.table_name))];
+        const fingerprint = (schema, tableName) =>
+          JSON.stringify({
+            columns: schema.columns.rows
+              .filter((row) => row.table_name === tableName)
+              .map((row) => [
+                row.column_name,
+                row.data_type,
+                row.is_nullable,
+                row.column_default,
+                row.is_identity,
+                row.character_maximum_length,
+                row.numeric_precision,
+                row.numeric_scale,
+              ]),
+            constraints: schema.constraints.rows
+              .filter((row) => row.table_name === tableName)
+              .map((row) => [row.constraint_type, row.definition]),
+            keys: schema.keys.rows
+              .filter((row) => row.table_name === tableName)
+              .map((row) => [
+                row.column_name,
+                row.constraint_type,
+                row.referenced_table,
+                row.referenced_column,
+              ]),
+          });
+        const beforeNames = tableNames(schemaData.before);
+        const afterNames = tableNames(schemaData);
+        const beforeSet = new Set(beforeNames);
+        const afterSet = new Set(afterNames);
+        for (const name of afterNames) {
+          if (!beforeSet.has(name)) solutionChanges.set(name, "Created");
+          else if (
+            fingerprint(schemaData.before, name) !== fingerprint(schemaData, name)
+          )
+            solutionChanges.set(name, "Modified");
+        }
+        removedTables = beforeNames.filter((name) => !afterSet.has(name));
+      }
     } catch (e) {
       box.dataset.loaded = "";
       content.replaceChildren(h("pre", { class: "err" }, e.message));
@@ -409,6 +466,19 @@ function schemaView(ex, options = {}) {
         .replace(/[{}\r\n]/g, " ");
     const uml = [
       "@startuml",
+      ...(options.applySolution
+        ? [
+            "title Schema after applying the reference solution",
+            "skinparam entity {",
+            "  BackgroundColor<<Created>> #EAF7EF",
+            "  BorderColor<<Created>> #16804A",
+            "  FontColor<<Created>> #14532D",
+            "  BackgroundColor<<Modified>> #FFF4D6",
+            "  BorderColor<<Modified>> #B7791F",
+            "  FontColor<<Modified>> #713F12",
+            "}",
+          ]
+        : []),
       "hide circle",
       "hide methods",
       "skinparam linetype ortho",
@@ -421,7 +491,10 @@ function schemaView(ex, options = {}) {
       "skinparam shadowing false",
     ];
     for (const [name, cols] of tables) {
-      uml.push(`entity "${umlText(name)}" as ${aliases.get(name)} {`);
+      const solutionTag = solutionChanges.get(name);
+      uml.push(
+        `entity "${umlText(name)}" as ${aliases.get(name)}${solutionTag ? ` <<${solutionTag}>>` : ""} {`,
+      );
       const primaryCols = cols.filter((col) => col.primary);
       const attributeCols = cols.filter((col) => !col.primary);
       for (const col of primaryCols)
@@ -439,6 +512,20 @@ function schemaView(ex, options = {}) {
       uml.push(
         `${aliases.get(rel.from)} }o--|| ${aliases.get(rel.to)} : ${umlText(rel.column)}\\n\u2192 ${umlText(rel.targetColumn)}`,
       );
+    if (options.applySolution && solutionChanges.size) {
+      uml.push(
+        "legend top right",
+        "  Created = Added by the reference solution",
+        "  Modified = Existing table changed by the reference solution",
+        "endlegend",
+      );
+    }
+    if (removedTables.length) {
+      uml.push("note as RemovedTables");
+      for (const name of removedTables)
+        uml.push(`  Removed by solution: ${umlText(name)}`);
+      uml.push("end note");
+    }
     uml.push("@enduml");
     const diagramViewer = h("div", {
       class: "plantuml-preview",
@@ -446,7 +533,9 @@ function schemaView(ex, options = {}) {
         "PlantUML diagram. On desktop, scroll to zoom and drag to pan.",
     });
     const diagramImage = h("img", {
-      alt: `PlantUML entity relationship diagram for ${ex.datasetTitle || ex.datasetId}`,
+      alt: options.applySolution
+        ? `PlantUML entity relationship diagram after applying the reference solution for ${ex.datasetTitle || ex.datasetId}`
+        : `PlantUML entity relationship diagram for ${ex.datasetTitle || ex.datasetId}`,
       draggable: "false",
     });
     // Hidden (but still loading) until the image arrives; a skeleton fills the
@@ -548,7 +637,18 @@ function schemaView(ex, options = {}) {
     const diagramView = h(
       "div",
       { class: "schema-visual diagram-view" },
-      h("strong", {}, "PlantUML ER diagram"),
+      h(
+        "strong",
+        {},
+        options.applySolution ? "PlantUML solution schema" : "PlantUML ER diagram",
+      ),
+      options.applySolution
+        ? h(
+            "small",
+            { class: "schema-solution-note" },
+            "Created tables are tagged Created, modified tables are tagged Modified, and removed tables are noted.",
+          )
+        : "",
       diagramViewer,
       h(
         "small",
@@ -993,7 +1093,9 @@ function qView(
         run.click();
       }
     };
-    schemaPanel = schemaView(ex);
+    schemaPanel = schemaView(ex, {
+      applySolution: !isSelectOnlyExercise(ex),
+    });
     q.append(ta);
     btns.append(run);
     readAns = () => ta.value;
@@ -1017,14 +1119,19 @@ function qView(
             );
             const g = await gradeSql(ex, ta.value);
             if (currentGrading !== gradingId || !q.isConnected) return;
-            // Show the result table of the submitted query, like Run does.
-            out.replaceChildren(
-              g.res
-                ? g.stateDiff && !g.res.rows.length
-                  ? h("small", {}, "Statement ran; no database changes.")
-                  : table(g.res)
-                : "",
-            );
+            // For an incorrect DDL/DML answer, keep the output area free of
+            // row-by-row diffs; the review below groups data changes by table.
+            if (g.stateDiff && !g.correct) {
+              out.replaceChildren();
+            } else {
+              out.replaceChildren(
+                g.res
+                  ? g.stateDiff && !g.res.rows.length
+                    ? h("small", {}, "Statement ran; no database changes.")
+                    : table(g.res)
+                  : "",
+              );
+            }
             if (currentGrading !== gradingId || !q.isConnected) return;
             fb.replaceChildren(
               g.error
@@ -1039,7 +1146,11 @@ function qView(
                       `  (setup ${g.setupMs} ms, total ${g.totalMs} ms)`,
                     ),
                   ),
-              g.cmp ? diffView(g.cmp) : "",
+              g.stateDiff && g.expectedDiff
+                ? stateDiffChecklist(g.res, g.expectedDiff)
+                : g.cmp
+                  ? diffView(g.cmp)
+                  : "",
               g.correct && ex.explanation
                 ? h("p", {}, h("b", {}, "Explanation: "), ex.explanation)
                 : "",
