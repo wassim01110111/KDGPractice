@@ -9,14 +9,27 @@ function serializeError(error) {
     name: error?.name || "Error",
     message: error?.message || String(error),
   };
-  for (const key of ["code", "detail", "hint", "position", "where", "constraint"]) {
+  for (const key of [
+    "code",
+    "detail",
+    "hint",
+    "position",
+    "where",
+    "constraint",
+  ]) {
     if (error?.[key] !== undefined) out[key] = error[key];
   }
   return out;
 }
 
 async function initialize() {
-  db = new PGlite();
+  db = new PGlite({
+    parsers: {
+      1082: (val) => val, // DATE
+      1114: (val) => val, // TIMESTAMP
+      1184: (val) => val, // TIMESTAMPTZ
+    },
+  });
   await db.waitReady;
   self.postMessage({ type: "ready" });
 }
@@ -36,7 +49,11 @@ self.addEventListener("message", (event) => {
       self.postMessage({ type: "result", id: message.id, value });
       if (method === "close") db = null;
     } catch (error) {
-      self.postMessage({ type: "result", id: message.id, error: serializeError(error) });
+      self.postMessage({
+        type: "result",
+        id: message.id,
+        error: serializeError(error),
+      });
     }
   };
 
