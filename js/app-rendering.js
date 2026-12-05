@@ -968,10 +968,9 @@ function qView(
   let q = h("div", { class: "q" });
   const out = h("div"),
     fb = h("div");
-  // Split exercises can have an independently scrolling workspace/instructions
-  // pane. Scroll the result inside its own pane and the learning navigator in its
-  // own scroll container in the same frame. On mobile, keep the navigator in view
-  // and deliberately do not jump down to the result.
+  // Run always scrolls to its result. Only a successful Learning/Canvas
+  // submission may redirect to the learning-path navigator.
+  // The split-layout helpers below keep scrolling correct for either layout.
   const findScrollContainer = (element) => {
     let scroller = element?.parentElement;
     while (
@@ -1047,43 +1046,41 @@ function qView(
       behavior,
     });
   };
-  const scrollToExerciseTarget = (target, block = "nearest") =>
+  const scrollToExerciseTarget = (
+    target,
+    block = "nearest",
+    preferLearningNavigator = false,
+  ) =>
     requestAnimationFrame(() => {
       if (!target?.isConnected) return;
       const navigator = findLearningPathNavigator();
       const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth";
-      const mobile = matchMedia("(max-width: 760px)").matches;
       const resultScroller = findScrollContainer(target);
       const navigatorScroller = navigator?.isConnected
         ? findScrollContainer(navigator)
         : null;
 
-      if (navigator?.isConnected && mobile) {
+      // The navigator is used only when a successful submission explicitly
+      // opts in. Run/output scrolling always targets the result itself.
+      if (preferLearningNavigator && navigator?.isConnected) {
         scrollWithinContainer(navigator, navigatorScroller, "start", behavior);
         return;
       }
 
       scrollWithinContainer(target, resultScroller, block, behavior);
-      // When the result and navigator share a scroll owner, only one can be
-      // aligned at a time. Split desktop exercises have separate owners, so
-      // both scroll operations are issued together without fighting each other.
-      if (navigator?.isConnected && navigatorScroller !== resultScroller)
-        scrollWithinContainer(navigator, navigatorScroller, "start", behavior);
     });
   const scrollToOutput = () => scrollToExerciseTarget(out, "nearest");
   const scrollToFeedback = (correct = false) => {
-    // Keep the old no-path behavior: incorrect answers reveal their feedback,
-    // while a correct answer does not force a result scroll. With a path active,
-    // desktop reveals both panes and mobile moves only to the path navigator.
-    const navigator = findLearningPathNavigator();
-    if (correct && !navigator) return;
+    // Only a correct Learning/Canvas submission redirects to the navigator.
+    // Incorrect submissions keep the answer and feedback in view.
     scrollToExerciseTarget(
       fb,
       fb.getBoundingClientRect().height > innerHeight * 0.7
         ? "start"
         : "center",
+      correct,
     );
   };
   let schemaPanel,

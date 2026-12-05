@@ -1295,11 +1295,12 @@ async function pagePractice(root, routePackageId = "", routeExerciseId = "") {
           scrollSelectedNavigationItem(keyOf(exercise));
         }
         if (scrollToExercise && view.isConnected) {
-          const mobile = matchMedia("(max-width: 760px)").matches;
-          const target =
-            mobile && pathNavigator?.isConnected
-              ? pathNavigator
-              : view.querySelector("h3") || view;
+          // Learning and Canvas exercises should open at their path navigator
+          // on desktop and mobile alike. Other Practice exercises still open at
+          // the question heading.
+          const target = pathNavigator?.isConnected
+            ? pathNavigator
+            : view.querySelector("h3") || view;
           const header = document.querySelector("header");
           const pinned =
             header &&

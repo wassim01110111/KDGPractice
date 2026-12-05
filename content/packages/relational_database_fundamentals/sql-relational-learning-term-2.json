@@ -1358,7 +1358,7 @@
     "s04-e04": {
       "category": "truncate",
       "title": "Section 04 · Exercise 04 · Truncate a referenced parent with CASCADE",
-      "instructions": "Empty `temp_departments` with TRUNCATE even though `temp_employees` references it (use the cascade option). Expected: both tables are emptied.",
+      "instructions": "Empty `temp_departments` with TRUNCATE. The foreign key `temp_employees_department_id_fkey` in `temp_employees` references it, so use the cascade option.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1438,7 +1438,7 @@
     "s04-e08": {
       "category": "drop-table",
       "title": "Section 04 · Exercise 08 · Drop a parent table with CASCADE",
-      "instructions": "Drop `projects` with CASCADE even though `tasks` references it. Expected: `projects` is gone; `tasks` keeps its 2 rows but loses the foreign key.",
+      "instructions": "Drop `projects` with CASCADE. The foreign key `tasks_project_id_fkey` in `tasks` references it.",
       "difficulty": "Hard",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 04",
@@ -1539,7 +1539,7 @@
     "s05-e05": {
       "category": "alter-table-drop",
       "title": "Section 05 · Exercise 05 · Drop a constraint if it exists",
-      "instructions": "Drop the constraint `ch_employee_salary_positive` from `employee_profiles`, with no error if it is missing. Expected: `ch_profile_status` stays.",
+      "instructions": "Drop the constraint `ch_employee_salary_positive` from `employee_profiles`, with no error if it is missing.",
       "difficulty": "Easy",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1600,7 +1600,7 @@
     "s05-e08": {
       "category": "alter-table-constraint",
       "title": "Section 05 · Exercise 08 · Replace a constraint in one statement",
-      "instructions": "In one ALTER TABLE, drop the constraint `ch_employee_last_name` if it exists and add a CHECK with the same name: `last_name = UPPER(last_name)`. (It does not exist yet here, so it is just created.)",
+      "instructions": "In one ALTER TABLE on `employee_profiles`, drop the constraint `ch_employee_last_name` if it exists and add a CHECK constraint with the same name: `last_name = UPPER(last_name)`.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
@@ -1984,7 +1984,7 @@
     "s05-e27": {
       "category": "not-valid-validate",
       "title": "Section 05 · Exercise 27 · Add a foreign key as NOT VALID",
-      "instructions": "Create `profile_departments` (`department_id` INTEGER primary key). Add a nullable `department_id` INTEGER column to `employee_profiles`, then add a foreign key from it to `profile_departments` as NOT VALID.",
+      "instructions": "Create `profile_departments` (`department_id` INTEGER primary key). Add a nullable `department_id` INTEGER column to `employee_profiles`, then add the foreign key `fk_profile_departments` from it to `profile_departments` as NOT VALID.",
       "difficulty": "Medium",
       "type": "sql-query",
       "provenance": "Learning curriculum · Relational Database Fundamentals · Term 2 · Section 05",
