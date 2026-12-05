@@ -2371,14 +2371,16 @@ async function runExam(root, st) {
       });
       const sqlGrades = await gradeSqlBatch(
         sqlItems.map(({ exercise, answer }) => ({ ex: exercise, answer })),
-        ({ phase, exercise, completed, total }) => {
+        ({ phase, dataset, exercise, completed, total }) => {
           const fraction = total
             ? Math.min(1, (completed + (phase === "check" ? 1 : 0)) / total)
             : 1;
           gradingProgress.update({
             detail:
               phase === "prepare"
-                ? `Preparing SQL dataset for ${total} submitted question${total === 1 ? "" : "s"}…`
+                ? dataset
+                  ? `Preparing SQL dataset for ${total} submitted question${total === 1 ? "" : "s"}…`
+                  : `Preparing an empty SQL schema for ${total} submitted question${total === 1 ? "" : "s"}…`
                 : `Checking ${exercise?.title || "SQL exercise"} (${Math.min(total, completed + 1)} of ${total})…`,
             value: 8 + fraction * 27,
           });

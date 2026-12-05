@@ -916,8 +916,14 @@
       if (typeof pkg.course !== "string" || !pkg.course.trim())
         E(id, "course", "Must be a non-empty course name");
       if (ex.type === "sql-query") {
-        if (!ex.datasetId) E(id, "datasetId", "Missing datasetId");
-        else if (!dsIds.has(ex.datasetId))
+        // datasetId is optional. When omitted, SQL runs against a clean empty
+        // public schema; when supplied, it must identify a declared dataset.
+        if (
+          ex.datasetId !== undefined &&
+          ex.datasetId !== null &&
+          ex.datasetId !== "" &&
+          !dsIds.has(ex.datasetId)
+        )
           E(id, "datasetId", `Unknown dataset "${ex.datasetId}"`);
         if (!ex.referenceSolution)
           E(id, "referenceSolution", "Missing reference solution");

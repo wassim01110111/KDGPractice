@@ -350,135 +350,176 @@ function schemaView(ex, options = {}) {
   box.addEventListener("toggle", async () => {
     if (!box.open || box.dataset.loaded) return;
     box.dataset.loaded = "true";
+    const datasetId =
+      typeof ex?.datasetId === "string" && ex.datasetId.trim()
+        ? ex.datasetId
+        : null;
+    const dataset = datasetId ? S.datasets[datasetId] : null;
     content.replaceChildren(
       loadingSkeleton(
-        "Creating the sample database\u2026",
+        dataset ? "Creating the sample database\u2026" : "Preparing an empty database\u2026",
         dbIsWarm(ex) ? "" : "The first time takes a few seconds",
       ),
     );
-    let columns, keys, solutionChanges = new Map(), removedTables = [];
+    let columns, foreignKeyRows, constraints;
     try {
+      if (datasetId && !dataset)
+        throw new Error(`The SQL dataset "${datasetId}" is unavailable.`);
+      // A solution diagram must be built from a clean copy of the exercise's
+      // starter dataset, followed by the reference SQL. This makes DROP,
+      // RENAME, ALTER, CREATE and DML exercises show their true resulting
+      // database state without carrying changes over from another exercise.
       const withDatabase =
         options.preserveDatabase && !options.applySolution
           ? withPersistentDb
           : withFreshDb;
       const schemaData = await withDatabase(
-        S.datasets[ex.datasetId],
+        dataset,
         async (db) => {
-          const readSchema = async () => {
-            const columns = await db.query(
-              "select table_name, column_name, data_type, is_nullable, column_default, is_identity, character_maximum_length, numeric_precision, numeric_scale from information_schema.columns where table_schema='public' order by table_name, ordinal_position",
-            );
-            const keys = await db.query(
-              "select tc.table_name, kcu.column_name, tc.constraint_type, ccu.table_name as referenced_table, ccu.column_name as referenced_column from information_schema.table_constraints tc join information_schema.key_column_usage kcu on tc.constraint_name=kcu.constraint_name and tc.table_schema=kcu.table_schema join information_schema.constraint_column_usage ccu on ccu.constraint_name=kcu.constraint_name and ccu.table_schema=kcu.table_schema where tc.table_schema='public' and tc.constraint_type in ('PRIMARY KEY','FOREIGN KEY') order by tc.table_name, kcu.ordinal_position",
-            );
-            const constraints = await db.query(
-              "select c.relname as table_name, con.contype as constraint_type, pg_get_constraintdef(con.oid, true) as definition from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' order by c.relname, con.contype, pg_get_constraintdef(con.oid, true)",
-            );
-            return { columns, keys, constraints };
-          };
-          const before = options.applySolution ? await readSchema() : null;
           if (options.applySolution && ex.solution) await db.exec(ex.solution);
-          const after = await readSchema();
-          return { ...after, before };
+          const columns = await db.query(
+            "select table_name, column_name, data_type, is_nullable, column_default, is_identity, identity_generation, character_maximum_length, numeric_precision, numeric_scale, datetime_precision, udt_name, is_generated, generation_expression from information_schema.columns where table_schema='public' order by table_name, ordinal_position",
+          );
+          // Use pg_catalog for foreign-key column pairing. This keeps
+          // composite foreign keys paired by ordinal position rather than
+          // accidentally producing every source/target column combination.
+          const foreignKeys = await db.query(
+            "select source.relname as table_name, source_col.attname as column_name, target.relname as referenced_table, target_col.attname as referenced_column, constraint_row.conname as constraint_name, constraint_row.confdeltype as delete_code, constraint_row.confupdtype as update_code from pg_constraint constraint_row join pg_class source on source.oid = constraint_row.conrelid join pg_namespace source_ns on source_ns.oid = source.relnamespace join pg_class target on target.oid = constraint_row.confrelid join lateral unnest(constraint_row.conkey) with ordinality as source_key(attnum, position) on true join pg_attribute source_col on source_col.attrelid = source.oid and source_col.attnum = source_key.attnum join lateral unnest(constraint_row.confkey) with ordinality as target_key(attnum, position) on target_key.position = source_key.position join pg_attribute target_col on target_col.attrelid = target.oid and target_col.attnum = target_key.attnum where source_ns.nspname = 'public' and constraint_row.contype = 'f' order by source.relname, constraint_row.conname, source_key.position",
+          );
+          const constraints = await db.query(
+            "select table_row.relname as table_name, constraint_row.conname as constraint_name, constraint_row.contype as constraint_type, pg_get_constraintdef(constraint_row.oid, true) as definition, constraint_row.convalidated as is_validated from pg_constraint constraint_row join pg_class table_row on table_row.oid = constraint_row.conrelid join pg_namespace schema_row on schema_row.oid = table_row.relnamespace where schema_row.nspname = 'public' and table_row.relkind in ('r', 'p') order by table_row.relname, constraint_row.contype, constraint_row.conname",
+          );
+          return { columns, foreignKeys, constraints };
         },
       );
-      ({ columns, keys } = schemaData);
-      if (schemaData.before) {
-        const tableNames = (schema) =>
-          [...new Set(schema.columns.rows.map((row) => row.table_name))];
-        const fingerprint = (schema, tableName) =>
-          JSON.stringify({
-            columns: schema.columns.rows
-              .filter((row) => row.table_name === tableName)
-              .map((row) => [
-                row.column_name,
-                row.data_type,
-                row.is_nullable,
-                row.column_default,
-                row.is_identity,
-                row.character_maximum_length,
-                row.numeric_precision,
-                row.numeric_scale,
-              ]),
-            constraints: schema.constraints.rows
-              .filter((row) => row.table_name === tableName)
-              .map((row) => [row.constraint_type, row.definition]),
-            keys: schema.keys.rows
-              .filter((row) => row.table_name === tableName)
-              .map((row) => [
-                row.column_name,
-                row.constraint_type,
-                row.referenced_table,
-                row.referenced_column,
-              ]),
-          });
-        const beforeNames = tableNames(schemaData.before);
-        const afterNames = tableNames(schemaData);
-        const beforeSet = new Set(beforeNames);
-        const afterSet = new Set(afterNames);
-        for (const name of afterNames) {
-          if (!beforeSet.has(name)) solutionChanges.set(name, "Created");
-          else if (
-            fingerprint(schemaData.before, name) !== fingerprint(schemaData, name)
-          )
-            solutionChanges.set(name, "Modified");
-        }
-        removedTables = beforeNames.filter((name) => !afterSet.has(name));
-      }
+      ({ columns, foreignKeys: foreignKeyRows, constraints } = schemaData);
     } catch (e) {
       box.dataset.loaded = "";
       content.replaceChildren(h("pre", { class: "err" }, e.message));
       return;
     }
+
+    const formatColumnType = (row) => {
+      const type = String(row.data_type || row.udt_name || "unknown");
+      const length = row.character_maximum_length;
+      const precision = row.numeric_precision;
+      const scale = row.numeric_scale;
+      const datetimePrecision = row.datetime_precision;
+      if (
+        ["character varying", "character", "bit varying", "bit"].includes(
+          type,
+        ) &&
+        length != null
+      )
+        return `${type}(${length})`;
+      if (["numeric", "decimal"].includes(type) && precision != null)
+        return scale && Number(scale) > 0
+          ? `${type}(${precision}, ${scale})`
+          : `${type}(${precision})`;
+      if (
+        /^(time|timestamp)( with time zone| without time zone)?$/.test(type) &&
+        datetimePrecision != null
+      ) {
+        const typeParts = type.match(/^(time|timestamp)(.*)$/);
+        return `${typeParts[1]}(${datetimePrecision})${typeParts[2]}`;
+      }
+      if (type === "ARRAY")
+        return `${String(row.udt_name || "array").replace(/^_/, "")}[]`;
+      if (type === "USER-DEFINED") return row.udt_name || type;
+      return type;
+    };
+
     const tables = new Map();
     for (const row of columns.rows) {
       if (!tables.has(row.table_name)) tables.set(row.table_name, []);
+      const identity = row.is_identity === "YES";
+      const generated = row.is_generated && row.is_generated !== "NEVER";
       tables.get(row.table_name).push({
         name: row.column_name,
-        type: row.data_type,
+        type: formatColumnType(row),
         nullable: row.is_nullable === "YES",
+        default: identity ? "" : row.column_default || "",
+        identity: identity ? row.identity_generation || "ALWAYS" : "",
+        generated: generated ? row.generation_expression || "" : "",
         primary: false,
         foreign: false,
       });
     }
-    const relations = [];
-    for (const key of keys.rows) {
-      const col = tables
-        .get(key.table_name)
-        ?.find((c) => c.name === key.column_name);
-      if (key.constraint_type === "PRIMARY KEY" && col) col.primary = true;
-      if (key.constraint_type === "FOREIGN KEY" && col) {
-        col.foreign = true;
-        relations.push({
-          from: key.table_name,
-          column: key.column_name,
-          to: key.referenced_table,
-          targetColumn: key.referenced_column,
-        });
+
+    const constraintsByTable = new Map();
+    const primaryColumns = new Map();
+    const uniqueColumns = new Map();
+    const constraintColumnNames = (definition) => {
+      const match = String(definition || "").match(/\(([^()]*)\)/);
+      if (!match) return [];
+      return match[1]
+        .split(",")
+        .map((name) => name.trim().replace(/^"|"$/g, ""))
+        .filter(Boolean);
+    };
+    for (const row of constraints.rows) {
+      if (!constraintsByTable.has(row.table_name))
+        constraintsByTable.set(row.table_name, []);
+      constraintsByTable.get(row.table_name).push(row);
+      if (row.constraint_type === "p") {
+        const columnNames = constraintColumnNames(row.definition);
+        primaryColumns.set(row.table_name, columnNames);
+      } else if (row.constraint_type === "u") {
+        const columnNames = constraintColumnNames(row.definition);
+        if (!uniqueColumns.has(row.table_name))
+          uniqueColumns.set(row.table_name, new Set());
+        for (const columnName of columnNames)
+          uniqueColumns.get(row.table_name).add(columnName);
       }
     }
-    const names = [...tables.keys()],
-      aliases = new Map(names.map((name, i) => [name, "T" + (i + 1)]));
+    for (const [tableName, cols] of tables) {
+      const primary = new Set(primaryColumns.get(tableName) || []);
+      const unique = uniqueColumns.get(tableName) || new Set();
+      for (const col of cols) {
+        col.primary = primary.has(col.name);
+        col.unique = unique.has(col.name);
+      }
+    }
+
+    // Group composite foreign keys into one relationship with paired columns.
+    const relationGroups = new Map();
+    const deleteActions = {
+      a: "NO ACTION",
+      r: "RESTRICT",
+      c: "CASCADE",
+      n: "SET NULL",
+      d: "SET DEFAULT",
+    };
+    for (const row of foreignKeyRows.rows) {
+      const col = tables
+        .get(row.table_name)
+        ?.find((candidate) => candidate.name === row.column_name);
+      if (col) col.foreign = true;
+      const relationKey = `${row.table_name}::${row.constraint_name}`;
+      if (!relationGroups.has(relationKey))
+        relationGroups.set(relationKey, {
+          from: row.table_name,
+          to: row.referenced_table,
+          fromColumns: [],
+          toColumns: [],
+          deleteCode: row.delete_code,
+          updateCode: row.update_code,
+        });
+      const relation = relationGroups.get(relationKey);
+      relation.fromColumns.push(row.column_name);
+      relation.toColumns.push(row.referenced_column);
+    }
+    const relations = [...relationGroups.values()];
+
+    const names = [...tables.keys()];
+    const aliases = new Map(names.map((name, i) => [name, "T" + (i + 1)]));
     const umlText = (value) =>
       String(value)
         .replace(/[\\"]/g, "\\$&")
         .replace(/[{}\r\n]/g, " ");
     const uml = [
       "@startuml",
-      ...(options.applySolution
-        ? [
-            "title Schema after applying the reference solution",
-            "skinparam entity {",
-            "  BackgroundColor<<Created>> #EAF7EF",
-            "  BorderColor<<Created>> #16804A",
-            "  FontColor<<Created>> #14532D",
-            "  BackgroundColor<<Modified>> #FFF4D6",
-            "  BorderColor<<Modified>> #B7791F",
-            "  FontColor<<Modified>> #713F12",
-            "}",
-          ]
-        : []),
+      ...(options.applySolution ? ["title Final database schema"] : []),
       "hide circle",
       "hide methods",
       "skinparam linetype ortho",
@@ -490,41 +531,96 @@ function schemaView(ex, options = {}) {
       "skinparam dpi 160",
       "skinparam shadowing false",
     ];
+    const referentialActionDescription = (code) =>
+      // Keep referential actions compact in the table note. The SQL action
+      // itself is clearer here than a repeated prose explanation.
+      deleteActions[code] || code || "NO ACTION";
+
     for (const [name, cols] of tables) {
-      const solutionTag = solutionChanges.get(name);
-      uml.push(
-        `entity "${umlText(name)}" as ${aliases.get(name)}${solutionTag ? ` <<${solutionTag}>>` : ""} {`,
-      );
+      const alias = aliases.get(name);
+      uml.push(`entity "${umlText(name)}" as ${alias} {`);
+
+      // PlantUML's standard primary-key notation is an asterisk before each
+      // key column. For a composite primary key, every participating column
+      // gets the same marker; the grouping is therefore visible in the entity
+      // itself and is deliberately not repeated in a note.
       const primaryCols = cols.filter((col) => col.primary);
       const attributeCols = cols.filter((col) => !col.primary);
-      for (const col of primaryCols)
-        uml.push(
-          `  ${col.primary ? "*" : " "} ${umlText(col.name)} : ${umlText(col.type)}${col.foreign ? " <<FK>>" : ""}`,
-        );
+      const columnLine = (col) => {
+        const markers = [];
+        if (col.primary) markers.push("PK");
+        if (!col.nullable) markers.push("NN");
+        if (col.unique) markers.push("UQ");
+        if (col.foreign) markers.push("FK");
+        const markerText = markers.length ? ` [${markers.join(", ")}]` : "";
+        // Keep PlantUML's conventional * primary-key prefix as well as an
+        // explicit PK label so the key is obvious in the rendered table.
+        return `  ${col.primary ? "*" : " "} ${umlText(col.name)} : ${umlText(col.type)}${markerText}`;
+      };
+      for (const col of primaryCols) uml.push(columnLine(col));
       if (primaryCols.length && attributeCols.length) uml.push("  --");
-      for (const col of attributeCols)
-        uml.push(
-          `    ${umlText(col.name)} : ${umlText(col.type)}${col.foreign ? " <<FK>>" : ""}`,
-        );
+      for (const col of attributeCols) uml.push(columnLine(col));
       uml.push("}");
+
+      // Keep only non-key rules in notes. PKs (including composite PKs),
+      // UNIQUE constraints (including multi-column ones), and FKs are shown
+      // on their participating columns; FK connections are drawn as edges.
+      const noteLines = [];
+      for (const col of cols) {
+        if (col.identity)
+          noteLines.push(`${col.name}: GENERATED ${col.identity} AS IDENTITY`);
+        else if (col.generated)
+          noteLines.push(`${col.name}: GENERATED ALWAYS AS (${col.generated})`);
+        if (col.default)
+          noteLines.push(`${col.name}: DEFAULT ${col.default}`);
+      }
+
+      const tableConstraints = constraintsByTable.get(name) || [];
+      for (const constraint of tableConstraints) {
+        if (["p", "u", "f"].includes(constraint.constraint_type)) continue;
+        const validation =
+          !constraint.is_validated &&
+          !/\bNOT VALID\b/i.test(String(constraint.definition || ""))
+            ? " [NOT VALID]"
+            : "";
+        noteLines.push(
+          `${constraint.constraint_name}: ${constraint.definition}${validation}`,
+        );
+      }
+
+      // Keep non-default referential actions concise in the child-table note.
+      // Default NO ACTION is omitted to avoid adding noise.
+      for (const relation of relations.filter((item) => item.from === name)) {
+        if (relation.deleteCode && relation.deleteCode !== "a")
+          noteLines.push(
+            `ON DELETE ${referentialActionDescription(relation.deleteCode)}`,
+          );
+        if (relation.updateCode && relation.updateCode !== "a")
+          noteLines.push(
+            `ON UPDATE ${referentialActionDescription(relation.updateCode)}`,
+          );
+      }
+
+      if (noteLines.length) {
+        uml.push(`note right of ${alias}`);
+        uml.push("  Other constraints and column rules");
+        for (const line of noteLines) uml.push(`  ${umlText(line)}`);
+        uml.push("end note");
+      }
     }
-    for (const rel of relations)
+    // Preserve the original ERD relationship direction and cardinality:
+    // the referencing (many-side) table is on the left and the referenced
+    // (one-side) table is on the right. Label each edge with the actual
+    // source and target columns; composite FKs keep their paired order.
+    for (const relation of relations) {
+      const childAlias = aliases.get(relation.from);
+      const parentAlias = aliases.get(relation.to);
+      if (!childAlias || !parentAlias) continue;
+      const sourceColumns = relation.fromColumns.join(", ");
+      const targetColumns = relation.toColumns.join(", ");
       uml.push(
-        `${aliases.get(rel.from)} }o--|| ${aliases.get(rel.to)} : ${umlText(rel.column)}\\n\u2192 ${umlText(rel.targetColumn)}`,
+        `${childAlias} }o--|| ${parentAlias} : ${umlText(sourceColumns)}\\n\u2192 ${umlText(targetColumns)}`,
       );
-    if (options.applySolution && solutionChanges.size) {
-      uml.push(
-        "legend top right",
-        "  Created = Added by the reference solution",
-        "  Modified = Existing table changed by the reference solution",
-        "endlegend",
-      );
-    }
-    if (removedTables.length) {
-      uml.push("note as RemovedTables");
-      for (const name of removedTables)
-        uml.push(`  Removed by solution: ${umlText(name)}`);
-      uml.push("end note");
     }
     uml.push("@enduml");
     const diagramViewer = h("div", {
@@ -534,8 +630,8 @@ function schemaView(ex, options = {}) {
     });
     const diagramImage = h("img", {
       alt: options.applySolution
-        ? `PlantUML entity relationship diagram after applying the reference solution for ${ex.datasetTitle || ex.datasetId}`
-        : `PlantUML entity relationship diagram for ${ex.datasetTitle || ex.datasetId}`,
+        ? `Final PlantUML entity relationship diagram${ex.datasetTitle || ex.datasetId ? ` for ${ex.datasetTitle || ex.datasetId}` : ""}`
+        : `PlantUML entity relationship diagram${ex.datasetTitle || ex.datasetId ? ` for ${ex.datasetTitle || ex.datasetId}` : ""}`,
       draggable: "false",
     });
     // Hidden (but still loading) until the image arrives; a skeleton fills the
@@ -634,19 +730,26 @@ function schemaView(ex, options = {}) {
       h("summary", {}, "PlantUML source"),
       h("pre", {}, uml.join("\n")),
     );
+    const dataOnlySolution =
+      options.applySolution &&
+      Array.isArray(ex.allowedStatementKinds) &&
+      ex.allowedStatementKinds.length > 0 &&
+      ex.allowedStatementKinds.every(
+        (kind) => String(kind).toUpperCase() === "DML",
+      );
     const diagramView = h(
       "div",
       { class: "schema-visual diagram-view" },
       h(
         "strong",
         {},
-        options.applySolution ? "PlantUML solution schema" : "PlantUML ER diagram",
+        options.applySolution ? "Final PlantUML schema" : "PlantUML ER diagram",
       ),
-      options.applySolution
+      dataOnlySolution
         ? h(
             "small",
-            { class: "schema-solution-note" },
-            "Created tables are tagged Created, modified tables are tagged Modified, and removed tables are noted.",
+            { class: "plantuml-controls-hint" },
+            "This reference solution changes table data only. The final schema therefore has the same structure as the starting database.",
           )
         : "",
       diagramViewer,
@@ -660,6 +763,7 @@ function schemaView(ex, options = {}) {
     const tableCards = [...tables].map(([name, cols]) => {
       const primaryCols = cols.filter((col) => col.primary),
         attributeCols = cols.filter((col) => !col.primary),
+        tableConstraints = constraintsByTable.get(name) || [],
         columnItem = (col) =>
           h(
             "li",
@@ -675,7 +779,39 @@ function schemaView(ex, options = {}) {
             col.nullable
               ? ""
               : h("span", { class: "schema-not-null" }, "NOT NULL"),
+            col.identity
+              ? h(
+                  "span",
+                  { class: "schema-not-null" },
+                  `IDENTITY ${col.identity}`,
+                )
+              : col.default
+                ? h(
+                    "span",
+                    { class: "schema-not-null" },
+                    `DEFAULT ${col.default}`,
+                  )
+                : "",
           );
+      const constraintItems = tableConstraints
+        .filter((constraint) => ["p", "u", "c", "f", "x"].includes(constraint.constraint_type))
+        .map((constraint) => {
+          const validation =
+            !constraint.is_validated &&
+            !/\bNOT VALID\b/i.test(String(constraint.definition || ""))
+              ? " · NOT VALID"
+              : "";
+          return h(
+            "li",
+            {},
+            h("code", {}, constraint.constraint_name),
+            h(
+              "span",
+              { class: "schema-column-type" },
+              `${constraint.definition}${validation}`,
+            ),
+          );
+        });
       return h(
         "section",
         { class: "schema-table", "aria-label": `${name} table` },
@@ -688,6 +824,9 @@ function schemaView(ex, options = {}) {
             ? h("li", { class: "schema-key-divider" }, "Attributes")
             : "",
           ...attributeCols.map(columnItem),
+          ...(constraintItems.length
+            ? [h("li", { class: "schema-key-divider" }, "Constraints"), ...constraintItems]
+            : []),
         ),
       );
     });
@@ -707,7 +846,7 @@ function schemaView(ex, options = {}) {
                 h(
                   "li",
                   {},
-                  h("code", {}, `${rel.from}.${rel.column}`),
+                  h("code", {}, `${rel.from}.${rel.fromColumns.join(", ")}`),
                   h(
                     "span",
                     {
@@ -716,7 +855,7 @@ function schemaView(ex, options = {}) {
                     },
                     " \u2192 ",
                   ),
-                  h("code", {}, `${rel.to}.${rel.targetColumn}`),
+                  h("code", {}, `${rel.to}.${rel.toColumns.join(", ")}`),
                 ),
               ),
             )

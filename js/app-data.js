@@ -1004,7 +1004,9 @@ function packageLoadErrorPanel() {
 let databaseQueue = Promise.resolve();
 const preparedDatasets = new Set();
 let activeDatabaseToken = null;
-const databaseToken = (dataset) => `${dataset.id}@${dataset.version}`;
+const EMPTY_DATABASE_TOKEN = "__empty_public_schema__";
+const databaseToken = (dataset) =>
+  dataset ? `${dataset.id}@${dataset.version}` : EMPTY_DATABASE_TOKEN;
 async function engine() {
   await (window.pgliteReady ||
     Promise.reject(new Error("PGlite worker loader missing")));
@@ -1012,11 +1014,13 @@ async function engine() {
   return window.PGlite;
 }
 async function resetDatabase(db, ds) {
-  // Recreate the public schema for each operation so student SQL and reference
-  // SQL always run against a clean copy of the selected exercise dataset.
+  // Recreate public for each operation. Without datasetId, leave it empty;
+  // never infer or load a dataset that the exercise did not request.
   await db.exec("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;");
-  await db.exec(ds.sql);
-  preparedDatasets.add(ds.id + "@" + ds.version);
+  if (ds && typeof ds.sql === "string" && ds.sql.trim()) {
+    await db.exec(ds.sql);
+    preparedDatasets.add(ds.id + "@" + ds.version);
+  }
   activeDatabaseToken = databaseToken(ds);
 }
 function withFreshDb(ds, task) {
@@ -1043,8 +1047,10 @@ function withPersistentDb(ds, task, forceReset = false) {
   return operation;
 }
 const dbIsWarm = (ex) => {
-  const ds = S.datasets[ex.datasetId];
-  return !!(ds && preparedDatasets.has(ds.id + "@" + ds.version));
+  const ds = ex?.datasetId ? S.datasets[ex.datasetId] : null;
+  return ds
+    ? preparedDatasets.has(ds.id + "@" + ds.version)
+    : activeDatabaseToken === EMPTY_DATABASE_TOKEN;
 };
 function describeSqlError(e, sql) {
   let msg = e.message;
@@ -1358,7 +1364,9 @@ function diffDatabaseStates(before, after) {
 async function runStudent(ex, sql) {
   checkKind(ex, sql);
   const t0 = performance.now();
-  const ds = S.datasets[ex.datasetId];
+  const ds = ex?.datasetId ? S.datasets[ex.datasetId] : null;
+  if (ex?.datasetId && !ds)
+    throw new Error("The selected SQL dataset is unavailable.");
   if (isSelectOnlyExercise(ex)) {
     const res = await withFreshDb(ds, (db) => runSql(db, sql));
     return { res, ms: Math.round(performance.now() - t0), stateDiff: false };
@@ -1559,8 +1567,9 @@ async function gradeSqlOnDatabase(
 }
 
 async function gradeSql(ex, sql) {
-  const ds = S.datasets[ex.datasetId];
-  if (!ds) return { correct: false, error: "The SQL dataset is unavailable." };
+  const ds = ex?.datasetId ? S.datasets[ex.datasetId] : null;
+  if (ex?.datasetId && !ds)
+    return { correct: false, error: "The selected SQL dataset is unavailable." };
   const startedAt = performance.now();
   return withFreshDb(ds, (db) =>
     gradeSqlOnDatabase(
@@ -1588,11 +1597,11 @@ async function gradeSqlBatch(items, onProgress = () => {}) {
     const sql = typeof item.answer === "string" ? item.answer : "";
     // Keep empty and disallowed submissions in the batch. The shared grader
     // can still build their expected DDL/DML checklist from the reference SQL.
-    const ds = S.datasets[ex.datasetId];
-    if (!ds) {
+    const ds = ex?.datasetId ? S.datasets[ex.datasetId] : null;
+    if (ex?.datasetId && !ds) {
       grades.set(key, {
         correct: false,
-        error: "The SQL dataset is unavailable.",
+        error: "The selected SQL dataset is unavailable.",
       });
       continue;
     }
