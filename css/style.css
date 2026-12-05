@@ -10465,3 +10465,438 @@ textarea:hover:not(:disabled) {
   color: var(--fg);
 }
 
+/* Database-change review: describe one table at a time, with its columns and rules together. */
+.sql-change-summary {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 0.9rem;
+  margin: 0.35rem 0;
+}
+.sql-change-overview {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--ac) 9%, var(--card)), var(--card) 76%);
+  border: 1px solid color-mix(in srgb, var(--ac) 24%, var(--bd));
+  border-radius: 12px;
+}
+.sql-change-overview-icon {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 12%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ac) 23%, var(--bd));
+  border-radius: 10px;
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+.sql-change-overview-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+.sql-change-overview-copy strong {
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.sql-change-overview-copy small {
+  color: var(--mut);
+  font-size: 0.77rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sql-change-table-list,
+.sql-change-other-list {
+  display: grid;
+  min-width: 0;
+  gap: 0.7rem;
+}
+.sql-change-main-heading {
+  margin: 0;
+  color: var(--fg);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.sql-change-table-card,
+.sql-change-other-card {
+  --sql-change-accent: var(--ac);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-left: 3px solid var(--sql-change-accent);
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgb(25 45 85 / 4%);
+}
+.sql-change-table-card.is-added,
+.sql-change-other-card.is-added {
+  --sql-change-accent: var(--ok);
+}
+.sql-change-table-card.is-removed,
+.sql-change-other-card.is-removed {
+  --sql-change-accent: var(--bad);
+}
+.sql-change-table-card.is-changed,
+.sql-change-other-card.is-changed,
+.sql-change-table-card.is-data {
+  --sql-change-accent: var(--ac);
+}
+.sql-change-table-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  background: color-mix(in srgb, var(--soft) 55%, var(--card));
+  border-bottom: 1px solid var(--bd);
+}
+.sql-change-table-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+.sql-change-table-title h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--fg);
+  font-size: 0.93rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.sql-change-table-icon {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--sql-change-accent);
+  background: color-mix(in srgb, var(--sql-change-accent) 11%, var(--card));
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+.sql-change-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.48rem;
+  color: var(--sql-change-accent, var(--ac));
+  background: color-mix(in srgb, var(--sql-change-accent, var(--ac)) 9%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--sql-change-accent, var(--ac)) 24%, var(--bd));
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sql-change-action.is-added { --sql-change-accent: var(--ok); }
+.sql-change-action.is-changed { --sql-change-accent: var(--ac); }
+.sql-change-action.is-removed { --sql-change-accent: var(--bad); }
+.sql-change-action.is-data { --sql-change-accent: var(--ac); }
+.sql-change-table-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+.sql-change-table-section {
+  display: grid;
+  min-width: 0;
+  gap: 0.42rem;
+}
+.sql-change-table-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.sql-change-section-count {
+  display: inline-grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  padding: 0 0.3rem;
+  color: var(--mut);
+  background: var(--soft);
+  border-radius: 999px;
+  font-size: 0.65rem;
+  letter-spacing: 0;
+}
+.sql-change-columns,
+.sql-change-constraints {
+  display: grid;
+  min-width: 0;
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sql-change-column,
+.sql-change-constraint {
+  display: grid;
+  min-width: 0;
+  gap: 0.28rem;
+  padding: 0.55rem 0.65rem;
+  background: color-mix(in srgb, var(--soft) 42%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--bd) 82%, transparent);
+  border-radius: 8px;
+}
+.sql-change-column-heading,
+.sql-change-constraint-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+.sql-change-column-heading > code,
+.sql-change-constraint-title > code {
+  color: var(--fg);
+  font-size: 0.82rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.sql-change-column-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.sql-change-data-type {
+  padding: 0.16rem 0.38rem;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--ac) 7%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ac) 17%, var(--bd));
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.sql-change-property-group {
+  display: inline-grid;
+  max-width: 100%;
+  justify-items: start;
+  gap: 0.08rem;
+}
+.sql-change-property {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.14rem 0.36rem;
+  color: var(--mut);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 5px;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sql-change-property-help {
+  padding-inline: 0.15rem;
+  color: var(--mut);
+  font-size: 0.62rem;
+  line-height: 1.25;
+}
+.sql-change-before {
+  display: block;
+  color: var(--mut);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sql-change-constraint-title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sql-change-constraint-kind {
+  color: var(--ac);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.sql-change-constraint-definition {
+  display: block;
+  max-width: 100%;
+  padding: 0.38rem 0.5rem;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sql-change-explanation {
+  color: var(--mut);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+.sql-change-not-valid {
+  justify-self: start;
+  padding: 0.15rem 0.42rem;
+  color: var(--hint-fg);
+  background: var(--hint-bg);
+  border: 1px solid color-mix(in srgb, var(--hint-border) 45%, var(--bd));
+  border-radius: 5px;
+  font-size: 0.67rem;
+  font-weight: 800;
+}
+.sql-change-data-summary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.65rem;
+  background: color-mix(in srgb, var(--ac) 6%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ac) 18%, var(--bd));
+  border-radius: 8px;
+}
+.sql-change-data-icon {
+  display: grid;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 11%, var(--card));
+  border-radius: 6px;
+}
+.sql-change-data-summary > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.05rem;
+}
+.sql-change-data-summary strong {
+  color: var(--fg);
+  font-size: 0.77rem;
+}
+.sql-change-data-summary small,
+.sql-change-table-empty-detail {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+.sql-change-other-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+}
+.sql-change-other-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sql-change-other-heading strong {
+  min-width: 0;
+  margin-right: auto;
+  color: var(--fg);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.sql-change-other-kind {
+  color: var(--mut);
+  font-size: 0.67rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.sql-change-other-definition {
+  max-height: 9rem;
+  margin: 0;
+  overflow: auto;
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sql-change-empty {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: color-mix(in srgb, var(--ok) 6%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ok) 28%, var(--bd));
+  border-radius: 11px;
+}
+.sql-change-empty-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, var(--card));
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-weight: 850;
+}
+.sql-change-empty-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.05rem;
+}
+.sql-change-empty-copy strong {
+  color: var(--fg);
+  font-size: 0.86rem;
+}
+.sql-change-empty-copy small {
+  color: var(--mut);
+  font-size: 0.74rem;
+}
+
+/* Give the expected-change panel a calmer card surface around the shared UI. */
+.sql-result-panel {
+  gap: 0.6rem;
+  padding: clamp(0.85rem, 2vw, 1.1rem);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-top: 3px solid var(--ac);
+  border-left-width: 1px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.sql-result-panel > strong {
+  color: var(--fg);
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+.sql-result-panel > small {
+  color: var(--mut);
+  line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+  .sql-change-overview {
+    align-items: flex-start;
+    padding: 0.7rem;
+  }
+  .sql-change-table-header {
+    align-items: flex-start;
+  }
+  .sql-change-constraint-heading,
+  .sql-change-other-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}

@@ -1287,8 +1287,10 @@ async function snapshotDatabaseState(db, options = {}) {
      ORDER BY c.relname, con.contype, pg_get_constraintdef(con.oid, true), con.conname`,
   );
   for (const row of consRes.rows) {
-    const valTag = row.validated ? "VALID" : "NOT VALID";
-    const normDef = `${row.def} [${valTag}]`;
+    // Validated is the normal PostgreSQL state. Keep the output concise and
+    // only call out the exceptional state that still needs validation.
+    const validationTag = row.validated ? "" : " [NOT VALID]";
+    const normDef = `${row.def}${validationTag}`;
     const key = includeConstraintNames
       ? `constraint:${row.table_name}.${row.name}`
       : `constraint:${row.table_name}:${row.type}:${normDef}`;
@@ -1350,7 +1352,10 @@ function diffDatabaseStates(before, after) {
       rows.push(["REMOVED", key, val]);
     }
   }
-  rows.sort((a, b) => a.join("\u0001").localeCompare(b.join("\u0001")));
+  // Preserve catalog order for table columns (attnum order). The change
+  // summary groups by table and keeps this insertion order so columns read
+  // in the same sequence as the CREATE TABLE definition. Grading compares
+  // these diff rows without depending on their order.
   return {
     fields: [
       { name: "change", dataTypeID: 25 },
@@ -1723,6 +1728,485 @@ function diffView(c) {
             `In your result but not expected (${c.extra.length}${c.extra.length >= 20 ? "+" : ""})`,
           ),
           h("pre", {}, c.extra.join("\n")),
+        )
+      : "",
+  );
+}
+
+function databaseChangeSummary(diff) {
+  const rows = Array.isArray(diff?.rows) ? diff.rows : [];
+  const tables = new Map();
+  const otherObjects = new Map();
+  const actionLabels = {
+    ADDED: "Added",
+    CHANGED: "Updated",
+    REMOVED: "Removed",
+    DATA: "Data change",
+  };
+  const actionRank = { ADDED: 0, CHANGED: 1, REMOVED: 2 };
+
+  const ensureTable = (name) => {
+    const tableName = String(name || "(unknown table)");
+    if (!tables.has(tableName)) {
+      tables.set(tableName, {
+        name: tableName,
+        tableChange: null,
+        columns: [],
+        constraints: [],
+        dataCount: 0,
+      });
+    }
+    return tables.get(tableName);
+  };
+
+  const splitTransition = (value) => {
+    const text = String(value || "");
+    const marker = " -> ";
+    const index = text.indexOf(marker);
+    return index < 0
+      ? { before: "", after: text }
+      : {
+          before: text.slice(0, index).trim(),
+          after: text.slice(index + marker.length).trim(),
+        };
+  };
+
+  const parseColumnState = (value) => {
+    const parts = String(value || "")
+      .split(" | ")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    return {
+      type: parts.shift() || "(type unavailable)",
+      properties: parts.filter((part) => part.toUpperCase() !== "NULL"),
+    };
+  };
+
+  const parseConstraintKey = (object, details) => {
+    const payload = String(object).slice("constraint:".length);
+    const keyParts = payload.split(":");
+    const knownConstraintTypes = new Set(["p", "f", "u", "c", "x", "t"]);
+    let tableName = "(unknown table)";
+    let constraintName = "";
+
+    if (keyParts.length >= 3 && knownConstraintTypes.has(keyParts[1])) {
+      tableName = keyParts[0] || tableName;
+    } else {
+      const separator = payload.lastIndexOf(".");
+      if (separator > 0) {
+        tableName = payload.slice(0, separator);
+        constraintName = payload.slice(separator + 1);
+      } else {
+        tableName = payload || tableName;
+      }
+    }
+
+    let detailText = String(details || "").trim();
+    if (constraintName) {
+      const prefix = `${constraintName}:`;
+      if (detailText.startsWith(prefix))
+        detailText = detailText.slice(prefix.length).trim();
+    } else {
+      const namedDefinition = detailText.match(/^([^:]+):\s*(.+)$/);
+      if (namedDefinition && /^(PRIMARY KEY|FOREIGN KEY|UNIQUE|CHECK|EXCLUDE)\b/i.test(namedDefinition[2])) {
+        constraintName = namedDefinition[1].trim();
+        detailText = namedDefinition[2].trim();
+      }
+    }
+
+    return { tableName, constraintName, detailText };
+  };
+
+  const parseConstraintDefinition = (value) => {
+    let definition = String(value || "").trim();
+    const notValid = /\[NOT VALID\]|\bNOT VALID\s*$/i.test(definition);
+    definition = definition
+      .replace(/\s*\[NOT VALID\]\s*$/i, "")
+      .replace(/\s+NOT VALID\s*$/i, "")
+      .trim();
+    return { definition, notValid };
+  };
+
+  const constraintKind = (definition) => {
+    const text = String(definition || "").trim().toUpperCase();
+    if (text.startsWith("PRIMARY KEY")) return "Primary key";
+    if (text.startsWith("FOREIGN KEY")) return "Foreign key";
+    if (text.startsWith("UNIQUE")) return "Unique";
+    if (text.startsWith("CHECK")) return "Check";
+    if (text.startsWith("EXCLUDE")) return "Exclusion";
+    return "Constraint";
+  };
+
+  const explainConstraint = (definition) => {
+    const text = String(definition || "").trim();
+    if (/^PRIMARY KEY\b/i.test(text))
+      return "Identifies each row; key values must be unique and non-null.";
+    if (/^FOREIGN KEY\b/i.test(text)) {
+      const reference = text.match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
+      const source = text.match(/^FOREIGN KEY\s*\(([^)]+)\)/i);
+      if (reference) {
+        const sourceColumns = source ? source[1].trim() : "This column";
+        return `Requires ${sourceColumns} to match a row in ${reference[1]} (${reference[2].trim()}).`;
+      }
+      return "Links values in this table to matching rows in another table.";
+    }
+    if (/^UNIQUE\b/i.test(text)) {
+      const columns = text.match(/^UNIQUE\s*\(([^)]+)\)/i);
+      return columns
+        ? `Prevents duplicate combinations of ${columns[1].trim()}.`
+        : "Prevents duplicate values.";
+    }
+    if (/^CHECK\b/i.test(text)) {
+      const condition = text.match(/^CHECK\s*\((.*)\)$/i);
+      return condition
+        ? `Each row must satisfy: ${condition[1].trim()}.`
+        : "Restricts rows to values that satisfy this condition.";
+    }
+    if (/^EXCLUDE\b/i.test(text))
+      return "Prevents rows that conflict under this exclusion rule.";
+    return "A database rule that limits which values or rows are allowed.";
+  };
+
+  const addOtherObject = (kind, name, change, details) => {
+    const mergeKey = kind === "viewdef" ? `view:${name}` : `${kind}:${name}`;
+    if (!otherObjects.has(mergeKey)) {
+      otherObjects.set(mergeKey, {
+        kind: kind === "viewdef" ? "view" : kind,
+        name,
+        change,
+        details: "",
+        definition: "",
+      });
+    }
+    const item = otherObjects.get(mergeKey);
+    if (kind === "viewdef") item.definition = details;
+    else if (details) item.details = details;
+    // A view and its definition are both ADDED/REMOVED in a new/dropped view.
+    // Keep one card and let the view's table-level action take precedence.
+    if (actionRank[change] < actionRank[item.change]) item.change = change;
+  };
+
+  for (const row of rows) {
+    const [change, rawObject, rawDetails] = row || [];
+    const object = String(rawObject || "");
+    const details = String(rawDetails || "");
+
+    if (object.startsWith("row:")) {
+      const remainder = object.slice(4);
+      const rowKey = remainder.match(/^(.*)#\d+:/);
+      const tableName = rowKey ? rowKey[1] : remainder;
+      ensureTable(tableName).dataCount++;
+      continue;
+    }
+
+    const separator = object.indexOf(":");
+    const kind = separator < 0 ? "" : object.slice(0, separator);
+    const name = separator < 0 ? object : object.slice(separator + 1);
+
+    if (kind === "table") {
+      const table = ensureTable(name);
+      table.tableChange = change;
+    } else if (kind === "column") {
+      const dot = name.indexOf(".");
+      const tableName = dot < 0 ? "(unknown table)" : name.slice(0, dot);
+      const columnName = dot < 0 ? name : name.slice(dot + 1);
+      const transition = splitTransition(details);
+      const currentValue = change === "REMOVED" ? transition.before || details : transition.after;
+      const beforeValue = change === "CHANGED" ? transition.before : "";
+      ensureTable(tableName).columns.push({
+        change,
+        name: columnName,
+        current: parseColumnState(currentValue),
+        before: beforeValue ? parseColumnState(beforeValue) : null,
+      });
+    } else if (kind === "constraint") {
+      const parsedKey = parseConstraintKey(object, details);
+      const transition = splitTransition(parsedKey.detailText);
+      const stripNamePrefix = (value) => {
+        const text = String(value || "").trim();
+        if (!parsedKey.constraintName) return text;
+        const prefix = `${parsedKey.constraintName}:`;
+        return text.startsWith(prefix) ? text.slice(prefix.length).trim() : text;
+      };
+      const currentRaw = change === "REMOVED"
+        ? stripNamePrefix(transition.before || parsedKey.detailText)
+        : stripNamePrefix(transition.after);
+      const current = parseConstraintDefinition(currentRaw);
+      const before = change === "CHANGED" && transition.before
+        ? parseConstraintDefinition(stripNamePrefix(transition.before))
+        : null;
+      ensureTable(parsedKey.tableName).constraints.push({
+        change,
+        name: parsedKey.constraintName,
+        kind: constraintKind(current.definition),
+        definition: current.definition,
+        explanation: explainConstraint(current.definition),
+        notValid: current.notValid,
+        before,
+      });
+    } else if (["view", "viewdef", "sequence"].includes(kind)) {
+      addOtherObject(kind, name, change, details);
+    }
+  }
+
+  const sortedTables = [...tables.values()].sort((a, b) => {
+    const aChange = a.tableChange || (a.columns.length || a.constraints.length ? "CHANGED" : "DATA");
+    const bChange = b.tableChange || (b.columns.length || b.constraints.length ? "CHANGED" : "DATA");
+    return (actionRank[aChange] ?? 3) - (actionRank[bChange] ?? 3) || a.name.localeCompare(b.name);
+  });
+
+  const changedColumnCount = sortedTables.reduce((count, table) => count + table.columns.length, 0);
+  const changedConstraintCount = sortedTables.reduce((count, table) => count + table.constraints.length, 0);
+  const dataDifferenceCount = sortedTables.reduce((count, table) => count + (table.tableChange === "REMOVED" ? 0 : table.dataCount), 0);
+  const changedTableCount = sortedTables.filter((table) => table.tableChange || table.columns.length || table.constraints.length || table.dataCount).length;
+  const otherList = [...otherObjects.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const totalChanges = changedTableCount + otherList.length;
+
+  const actionBadge = (change) =>
+    h("span", { class: `sql-change-action is-${String(change || "CHANGED").toLowerCase()}` }, actionLabels[change] || "Updated");
+
+  const explainColumnProperty = (property) => {
+    const text = String(property || "").trim();
+    if (/^NOT NULL$/i.test(text)) return "A value is required.";
+    if (/^DEFAULT\b/i.test(text)) return "Used when an INSERT omits this column.";
+    if (/^GENERATED .* AS IDENTITY$/i.test(text)) return "The database generates this value.";
+    if (/^GENERATED ALWAYS AS \(/i.test(text)) return "Calculated from the specified expression.";
+    return "";
+  };
+
+  const renderColumn = (column) => {
+    const properties = column.current.properties || [];
+    return h(
+      "li",
+      { class: `sql-change-column is-${String(column.change).toLowerCase()}` },
+      h(
+        "div",
+        { class: "sql-change-column-heading" },
+        h("code", {}, column.name),
+        actionBadge(column.change),
+      ),
+      h(
+        "div",
+        { class: "sql-change-column-meta" },
+        h("code", { class: "sql-change-data-type" }, column.current.type),
+        ...properties.map((property) =>
+          h(
+            "span",
+            { class: "sql-change-property-group" },
+            h("span", { class: "sql-change-property" }, property),
+            explainColumnProperty(property)
+              ? h("small", { class: "sql-change-property-help" }, explainColumnProperty(property))
+              : "",
+          ),
+        ),
+      ),
+      column.before
+        ? h(
+            "small",
+            { class: "sql-change-before" },
+            `Before: ${column.before.type}${column.before.properties.length ? ` · ${column.before.properties.join(" · ")}` : ""}`,
+          )
+        : "",
+    );
+  };
+
+  const renderConstraint = (constraint) =>
+    h(
+      "li",
+      { class: `sql-change-constraint is-${String(constraint.change).toLowerCase()}` },
+      h(
+        "div",
+        { class: "sql-change-constraint-heading" },
+        h(
+          "span",
+          { class: "sql-change-constraint-title" },
+          h("span", { class: "sql-change-constraint-kind" }, constraint.kind),
+          constraint.name ? h("code", {}, constraint.name) : "",
+        ),
+        actionBadge(constraint.change),
+      ),
+      h("code", { class: "sql-change-constraint-definition" }, constraint.definition || "Constraint definition unavailable"),
+      h("small", { class: "sql-change-explanation" }, constraint.explanation),
+      constraint.before
+        ? h(
+            "small",
+            { class: "sql-change-before" },
+            `Before: ${constraint.before.definition}`,
+          )
+        : "",
+      constraint.notValid
+        ? h(
+            "span",
+            { class: "sql-change-not-valid" },
+            "NOT VALID · Existing rows have not been checked",
+          )
+        : "",
+    );
+
+  const tableCards = sortedTables.map((table) => {
+    const action = table.tableChange || (table.columns.length || table.constraints.length ? "CHANGED" : "DATA");
+    const isRemovedTable = table.tableChange === "REMOVED";
+    const sections = [];
+
+    if (table.columns.length) {
+      sections.push(
+        h(
+          "section",
+          { class: "sql-change-table-section" },
+          h(
+            "h4",
+            {},
+            "Columns",
+            h("span", { class: "sql-change-section-count" }, String(table.columns.length)),
+          ),
+          h("ul", { class: "sql-change-columns" }, ...table.columns.map(renderColumn)),
+        ),
+      );
+    }
+
+    if (table.constraints.length) {
+      sections.push(
+        h(
+          "section",
+          { class: "sql-change-table-section" },
+          h(
+            "h4",
+            {},
+            "Constraints",
+            h("span", { class: "sql-change-section-count" }, String(table.constraints.length)),
+          ),
+          h("ul", { class: "sql-change-constraints" }, ...table.constraints.map(renderConstraint)),
+        ),
+      );
+    }
+
+    if (table.dataCount && !isRemovedTable) {
+      sections.push(
+        h(
+          "div",
+          { class: "sql-change-data-summary" },
+          h("span", { class: "sql-change-data-icon", "aria-hidden": "true" }, "▤"),
+          h(
+            "span",
+            {},
+            h("strong", {}, "Table data changed"),
+            h("small", {}, `${table.dataCount} row-level difference${table.dataCount === 1 ? "" : "s"}; individual records are not shown.`),
+          ),
+        ),
+      );
+    }
+
+    if (!sections.length && table.tableChange) {
+      sections.push(
+        h("p", { class: "sql-change-table-empty-detail" },
+          table.tableChange === "ADDED"
+            ? "The table was created; no separate column or constraint details were recorded."
+            : table.tableChange === "REMOVED"
+              ? "The table and its contents were removed."
+              : "The table definition changed; no column-level details were recorded.",
+        ),
+      );
+    }
+
+    return h(
+      "article",
+      { class: `sql-change-table-card is-${String(action).toLowerCase()}` },
+      h(
+        "header",
+        { class: "sql-change-table-header" },
+        h(
+          "div",
+          { class: "sql-change-table-title" },
+          h("span", { class: "sql-change-table-icon", "aria-hidden": "true" }, isRemovedTable ? "−" : table.tableChange === "ADDED" ? "+" : "▦"),
+          h("h3", {}, table.name),
+        ),
+        actionBadge(action),
+      ),
+      sections.length
+        ? h("div", { class: "sql-change-table-body" }, ...sections)
+        : "",
+    );
+  });
+
+  const otherCards = otherList.map((item) => {
+    const label = item.kind === "view" ? "View" : item.kind === "sequence" ? "Sequence" : "Database object";
+    const transition = splitTransition(item.definition || item.details);
+    const newDefinition = item.change === "REMOVED" ? transition.before : transition.after;
+    return h(
+      "article",
+      { class: `sql-change-other-card is-${String(item.change).toLowerCase()}` },
+      h(
+        "div",
+        { class: "sql-change-other-heading" },
+        h("span", { class: "sql-change-other-kind" }, label),
+        h("strong", {}, item.name),
+        actionBadge(item.change),
+      ),
+      newDefinition
+        ? h("pre", { class: "sql-change-other-definition" }, newDefinition)
+        : item.details
+          ? h("small", {}, item.details)
+          : "",
+      item.change === "CHANGED" && transition.before
+        ? h("small", { class: "sql-change-before" }, `Before: ${transition.before}`)
+        : "",
+    );
+  });
+
+  if (!rows.length) {
+    return h(
+      "div",
+      { class: "sql-change-summary", "aria-label": "Database changes" },
+      h(
+        "div",
+        { class: "sql-change-empty" },
+        h("span", { class: "sql-change-empty-icon", "aria-hidden": "true" }, "✓"),
+        h(
+          "span",
+          { class: "sql-change-empty-copy" },
+          h("strong", {}, "No database changes detected"),
+          h("small", {}, "The database state is unchanged."),
+        ),
+      ),
+    );
+  }
+
+  const stats = [
+    changedTableCount ? `${changedTableCount} table${changedTableCount === 1 ? "" : "s"}` : "",
+    changedColumnCount ? `${changedColumnCount} column${changedColumnCount === 1 ? "" : "s"}` : "",
+    changedConstraintCount ? `${changedConstraintCount} constraint${changedConstraintCount === 1 ? "" : "s"}` : "",
+    dataDifferenceCount ? `${dataDifferenceCount} data difference${dataDifferenceCount === 1 ? "" : "s"}` : "",
+    otherList.length ? `${otherList.length} other object${otherList.length === 1 ? "" : "s"}` : "",
+  ].filter(Boolean);
+
+  return h(
+    "div",
+    { class: "sql-change-summary", "aria-label": "Database changes" },
+    h(
+      "div",
+      { class: "sql-change-overview" },
+      h("span", { class: "sql-change-overview-icon", "aria-hidden": "true" }, "✓"),
+      h(
+        "div",
+        { class: "sql-change-overview-copy" },
+        h("strong", {}, "Database changes"),
+        h("small", {}, stats.join(" · ") || "Schema changes detected"),
+      ),
+    ),
+    tableCards.length
+      ? h(
+          "section",
+          { class: "sql-change-table-list" },
+          h("h3", { class: "sql-change-main-heading" }, "Tables"),
+          ...tableCards,
+        )
+      : "",
+    otherCards.length
+      ? h(
+          "section",
+          { class: "sql-change-other-list" },
+          h("h3", { class: "sql-change-main-heading" }, "Other database objects"),
+          ...otherCards,
         )
       : "",
   );

@@ -1201,9 +1201,7 @@ function qView(
             const r = await runStudent(ex, sql);
             if (currentRun !== runId || !q.isConnected) return;
             out.replaceChildren(
-              r.stateDiff && !r.res.rows.length
-                ? h("small", {}, "Statement ran; no database changes.")
-                : table(r.res),
+              r.stateDiff ? databaseChangeSummary(r.res) : table(r.res),
               h(
                 "small",
                 {},
@@ -1806,10 +1804,12 @@ function qView(
             "small",
             {},
             stateDiff
-              ? "Schema and data changes produced by the reference solution."
+              ? "Changes produced by the reference solution. Data changes are grouped by table."
               : "A preview of rows returned by the reference query.",
           ),
-          table(res, ex?.maxRow ?? (stateDiff ? 15 : 5)),
+          stateDiff
+            ? databaseChangeSummary(res)
+            : table(res, ex?.maxRow ?? 5),
         );
         snippet.dataset.loaded = "true";
       } catch (e) {
