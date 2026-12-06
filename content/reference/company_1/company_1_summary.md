@@ -1,4 +1,20 @@
-# Financial Literacy – Exam Summary
+# Company 1
+
+## Table of contents
+
+- [Company 1](#company-1)
+  - [Table of contents](#table-of-contents)
+  - [1. Core concepts](#1-core-concepts)
+    - [Debit / credit](#debit--credit)
+    - [Principles](#principles)
+    - [Types of purchases](#types-of-purchases)
+  - [2. Balance sheet](#2-balance-sheet)
+  - [3. Income statement](#3-income-statement)
+    - [Personnel (Belgium)](#personnel-belgium)
+  - [4. How the two statements connect](#4-how-the-two-statements-connect)
+  - [5. ALL FORMULAS](#5-all-formulas)
+  - [6. Interpreting ratios](#6-interpreting-ratios)
+  - [7. Traps](#7-traps)
 
 ## 1. Core concepts
 

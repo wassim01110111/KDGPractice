@@ -1,8 +1,8 @@
-# Operating System Fundamentals Summary: Term 2
+# Operating System Fundamentals Summary
 
 ## Table of contents
 
-- [Operating System Fundamentals Summary: Term 2](#operating-system-fundamentals-summary-term-2)
+- [Operating System Fundamentals Summary](#operating-system-fundamentals-summary)
   - [Table of contents](#table-of-contents)
   - [Commands](#commands)
     - [Pattern matching and stream editing](#pattern-matching-and-stream-editing)

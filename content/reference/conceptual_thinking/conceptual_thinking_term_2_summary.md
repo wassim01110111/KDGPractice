@@ -1,8 +1,8 @@
-# Conceptual Thinking: Term 2 Summary
+# Conceptual Thinking Summary
 
 ## Table of contents
 
-- [Conceptual Thinking: Term 2 Summary](#conceptual-thinking-term-2-summary)
+- [Conceptual Thinking Summary](#conceptual-thinking-summary)
   - [Table of contents](#table-of-contents)
   - [Week 7](#week-7)
     - [1. From Analysis to Design](#1-from-analysis-to-design)

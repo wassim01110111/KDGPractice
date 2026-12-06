@@ -1,8 +1,8 @@
-# Programming Fundamentals Java: Follow-up Exam Summary
+# Programming Fundamentals Java
 
 ## Table of contents
 
-- [Programming Fundamentals Java: Follow-up Exam Summary](#programming-fundamentals-java-follow-up-exam-summary)
+- [Programming Fundamentals Java](#programming-fundamentals-java)
   - [Table of contents](#table-of-contents)
   - [1. Week 7: Arrays](#1-week-7-arrays)
     - [1.1 What an array is](#11-what-an-array-is)
