@@ -139,70 +139,70 @@ const SHELL_BUILTINS = new Set([
 
 const MANUALS = {
   help: "Supported commands: alias apropos bash cat cd chage chgrp chpasswd chmod chown clear cp cut date df diff echo env exit export file find false groups groupadd groupdel groupmod head help history hostname id info last less ln ls man mandb mkdir more mv newgrp nl passwd pinfo printf ps pwd rm rmdir scp set sort source su sudo stat tail tar tee touch tr true type umask unalias uname uniq unset uptime useradd userdel usermod vim visudo who whoami wc.\nThis is a browser simulation, not a real Linux system. Run man COMMAND for concise help.",
-  pwd: "pwd — print the current virtual working directory. Usage: pwd",
+  pwd: "pwd: print the current virtual working directory. Usage: pwd",
   uname:
-    "uname — print simulated system identification. Usage: uname [-a]. The kernel/system string is illustrative, not a real host kernel.",
-  cd: "cd — change the virtual working directory. Usage: cd [DIRECTORY]. With no argument, changes to HOME.",
-  ls: "ls — list virtual directory entries. Usage: ls [-laR] [PATH ...]. Supported options: -a, -l, -R, -d, -h.",
-  mkdir: "mkdir — create directories. Usage: mkdir [-p] DIRECTORY ...",
+    "uname: print simulated system identification. Usage: uname [-a]. The kernel/system string is illustrative, not a real host kernel.",
+  cd: "cd: change the virtual working directory. Usage: cd [DIRECTORY]. With no argument, changes to HOME.",
+  ls: "ls: list virtual directory entries. Usage: ls [-laR] [PATH ...]. Supported options: -a, -l, -R, -d, -h.",
+  mkdir: "mkdir: create directories. Usage: mkdir [-p] DIRECTORY ...",
   touch:
-    "touch — create an empty file or update its modification time. Usage: touch FILE ...",
-  cat: "cat — print file contents. Usage: cat [FILE ...]. A lone '-' reads standard input.",
-  echo: "echo — write arguments followed by a newline. Supports -n (omit final newline), -e (interpret common backslash escapes such as \n and \t), and -E (disable escape interpretation). Example: echo -e 'one\ntwo'.",
+    "touch: create an empty file or update its modification time. Usage: touch FILE ...",
+  cat: "cat: print file contents. Usage: cat [FILE ...]. A lone '-' reads standard input.",
+  echo: "echo: write arguments followed by a newline. Supports -n (omit final newline), -e (interpret common backslash escapes such as \n and \t), and -E (disable escape interpretation). Example: echo -e 'one\ntwo'.",
   printf:
-    "printf — format and write text without adding a newline automatically. Backslash escapes in the format (\n, \t, etc.) become real characters. Supports %s, %b, %c, %d, %i, %u, %o, %x, %X, and %%. Examples: printf 'Hello World\n' > hello.txt; printf '%s\n%s\n' first second > lines.txt.",
-  cp: "cp — copy files and directories. Usage: cp [-r] SOURCE DEST; multiple sources require DEST to be a directory.",
-  mv: "mv — move or rename paths. Usage: mv SOURCE DEST.",
-  rm: "rm — remove files. Usage: rm [-rf] FILE ...; directories require -r.",
-  rmdir: "rmdir — remove empty directories. Usage: rmdir DIRECTORY ...",
+    "printf: format and write text without adding a newline automatically. Backslash escapes in the format (\n, \t, etc.) become real characters. Supports %s, %b, %c, %d, %i, %u, %o, %x, %X, and %%. Examples: printf 'Hello World\n' > hello.txt; printf '%s\n%s\n' first second > lines.txt.",
+  cp: "cp: copy files and directories. Usage: cp [-r] SOURCE DEST; multiple sources require DEST to be a directory.",
+  mv: "mv: move or rename paths. Usage: mv SOURCE DEST.",
+  rm: "rm: remove files. Usage: rm [-rf] FILE ...; directories require -r.",
+  rmdir: "rmdir: remove empty directories. Usage: rmdir DIRECTORY ...",
   chmod:
-    "chmod — change virtual permission bits. Usage: chmod MODE FILE ...; numeric modes (755, 644) and symbolic modes (u+x, go-w, a=r) are supported.",
+    "chmod: change virtual permission bits. Usage: chmod MODE FILE ...; numeric modes (755, 644) and symbolic modes (u+x, go-w, a=r) are supported.",
   chown:
-    "chown — change virtual ownership (root only). Usage: chown [USER][:GROUP] PATH ...",
-  chgrp: "chgrp — change virtual group ownership. Usage: chgrp GROUP PATH ...",
-  ln: "ln — create links. Usage: ln [-s] [-t DIR] TARGET LINK_NAME. Hard links share a simulated inode and symbolic links store a path.",
-  find: "find — walk the virtual filesystem. Supported predicates: -name PATTERN, -type f|d|l, -maxdepth N.",
-  stat: "stat — display virtual file metadata. Usage: stat PATH ...",
-  wc: "wc — count lines, words and bytes. Options: -l, -w, -c.",
-  head: "head — print the first lines. Usage: head [-n N] [FILE ...]",
-  tail: "tail — print the last lines. Usage: tail [-n N] [FILE ...]",
+    "chown: change virtual ownership (root only). Usage: chown [USER][:GROUP] PATH ...",
+  chgrp: "chgrp: change virtual group ownership. Usage: chgrp GROUP PATH ...",
+  ln: "ln: create links. Usage: ln [-s] [-t DIR] TARGET LINK_NAME. Hard links share a simulated inode and symbolic links store a path.",
+  find: "find: walk the virtual filesystem. Supported predicates: -name PATTERN, -type f|d|l, -maxdepth N.",
+  stat: "stat: display virtual file metadata. Usage: stat PATH ...",
+  wc: "wc: count lines, words and bytes. Options: -l, -w, -c.",
+  head: "head: print the first lines. Usage: head [-n N] [FILE ...]",
+  tail: "tail: print the last lines. Usage: tail [-n N] [FILE ...]",
   source:
-    "source — execute simple supported shell commands from a virtual file in the current shell context. Usage: source FILE",
-  bash: "bash — invoke the supported Bash-like interpreter. Usage: bash [-c COMMAND] [FILE]. Advanced Bash syntax is not implemented.",
-  alias: "alias — define or display aliases. Usage: alias [NAME='VALUE' ...]",
+    "source: execute simple supported shell commands from a virtual file in the current shell context. Usage: source FILE",
+  bash: "bash: invoke the supported Bash-like interpreter. Usage: bash [-c COMMAND] [FILE]. Advanced Bash syntax is not implemented.",
+  alias: "alias: define or display aliases. Usage: alias [NAME='VALUE' ...]",
   export:
-    "export — mark shell variables for command environments. Usage: export NAME=VALUE or export NAME",
-  unset: "unset — remove shell variables or aliases. Usage: unset NAME ...",
-  set: "set — display variables or set supported options/positional parameters. Supports set -- ARG..., set -e/+e, set -u/+u, and set -o/+o errexit|nounset.",
-  sudo: "sudo — run a supported command as simulated root. Members of the simulated sudo group must enter their local simulation password. This is not device authentication.",
-  su: "su — switch to a simulated user. Usage: su [USER] or su -c 'COMMAND' [USER]. A local simulation password is requested.",
+    "export: mark shell variables for command environments. Usage: export NAME=VALUE or export NAME",
+  unset: "unset: remove shell variables or aliases. Usage: unset NAME ...",
+  set: "set: display variables or set supported options/positional parameters. Supports set -- ARG..., set -e/+e, set -u/+u, and set -o/+o errexit|nounset.",
+  sudo: "sudo: run a supported command as simulated root. Members of the simulated sudo group must enter their local simulation password. This is not device authentication.",
+  su: "su: switch to a simulated user. Usage: su [USER] or su -c 'COMMAND' [USER]. A local simulation password is requested.",
   useradd:
-    "useradd — create a simulated account (root only). Supports -m, -u UID, -g GROUP, -G GROUPS, -s SHELL.",
+    "useradd: create a simulated account (root only). Supports -m, -u UID, -g GROUP, -G GROUPS, -s SHELL.",
   groupadd:
-    "groupadd — create a simulated group (root only). Usage: groupadd [-f] [-r] [-g GID] GROUP. -f succeeds if the group already exists and selects an available GID if the requested GID is occupied.",
+    "groupadd: create a simulated group (root only). Usage: groupadd [-f] [-r] [-g GID] GROUP. -f succeeds if the group already exists and selects an available GID if the requested GID is occupied.",
   passwd:
-    "passwd — change a simulated account password. Passwords exist only in this exercise's local virtual database and provide no real security.",
-  tar: "tar — create/list/extract a constrained virtual archive. This simulation stores a JSON archive in a virtual file; it is not a GNU tar binary format. Usage: tar -cf ARCHIVE PATH... | tar -tf ARCHIVE | tar -xf ARCHIVE [-C DIR].",
-  scp: "scp — constrained local copy only. Remote user@host:path transfers are unsupported because no SSH service exists. Usage: scp SOURCE DEST.",
-  vim: "vim — open the built-in basic text editor for a virtual file. Edit the text and choose Save or Cancel. This is not full Vim modal editing.",
-  less: "less — display virtual file contents in the terminal scrollback (no interactive pager keys).",
-  more: "more — display virtual file contents in the terminal scrollback (no interactive pager keys).",
-  ls: "ls — list directory entries. Supports -l, -a/--all, -d, -R/--recursive, -h/--human-readable, -s/--size, -i/--inode, -1, and -F.",
-  free: "free — display simulated memory totals. Supports -h/--human and -k/--kibi.",
-  cal: "cal — display a calendar. Usage: cal [YEAR] or cal MONTH YEAR.",
-  gzip: "gzip — constrained browser simulation using a private JSON-backed format (not interoperable with GNU gzip). Supports -k/--keep, -d/--decompress, -c/--stdout, -f/--force, -l/--list, and -v/--verbose.",
+    "passwd: change a simulated account password. Passwords exist only in this exercise's local virtual database and provide no real security.",
+  tar: "tar: create/list/extract a constrained virtual archive. This simulation stores a JSON archive in a virtual file; it is not a GNU tar binary format. Usage: tar -cf ARCHIVE PATH... | tar -tf ARCHIVE | tar -xf ARCHIVE [-C DIR].",
+  scp: "scp: constrained local copy only. Remote user@host:path transfers are unsupported because no SSH service exists. Usage: scp SOURCE DEST.",
+  vim: "vim: open the built-in basic text editor for a virtual file. Edit the text and choose Save or Cancel. This is not full Vim modal editing.",
+  less: "less: display virtual file contents in the terminal scrollback (no interactive pager keys).",
+  more: "more: display virtual file contents in the terminal scrollback (no interactive pager keys).",
+  ls: "ls: list directory entries. Supports -l, -a/--all, -d, -R/--recursive, -h/--human-readable, -s/--size, -i/--inode, -1, and -F.",
+  free: "free: display simulated memory totals. Supports -h/--human and -k/--kibi.",
+  cal: "cal: display a calendar. Usage: cal [YEAR] or cal MONTH YEAR.",
+  gzip: "gzip: constrained browser simulation using a private JSON-backed format (not interoperable with GNU gzip). Supports -k/--keep, -d/--decompress, -c/--stdout, -f/--force, -l/--list, and -v/--verbose.",
   gunzip:
-    "gunzip — decompress files created by the ACS virtual gzip simulation. These are not standard gzip streams.",
-  find: "find — search virtual paths. Supports -name/-iname, -type, -user/-group, -nouser/-nogroup, -size, -mtime/-mmin/-atime/-amin/-ctime/-cmin, -perm, -inum, -maxdepth, -print, -delete, -exec COMMAND {} \\;, and -o.",
-  tar: "tar — virtual JSON-backed archive. Supports -c/-x/-t, -f, -v, -C, -P, -z/-j/-J as simulated format labels. It is not a GNU tar archive and compression flags do not create interoperable compressed files.",
-  vim: "vim — lightweight Vim-style editor with Normal/Insert/Visual modes; supports :w, :wq, :q, :q!, :x, gg, G, h/j/k/l, i/a/I/A/o/O, x, dd, yy, p/P, u, v/V, /search, n, and :%s/old/new/g.",
+    "gunzip: decompress files created by the ACS virtual gzip simulation. These are not standard gzip streams.",
+  find: "find: search virtual paths. Supports -name/-iname, -type, -user/-group, -nouser/-nogroup, -size, -mtime/-mmin/-atime/-amin/-ctime/-cmin, -perm, -inum, -maxdepth, -print, -delete, -exec COMMAND {} \\;, and -o.",
+  tar: "tar: virtual JSON-backed archive. Supports -c/-x/-t, -f, -v, -C, -P, -z/-j/-J as simulated format labels. It is not a GNU tar archive and compression flags do not create interoperable compressed files.",
+  vim: "vim: lightweight Vim-style editor with Normal/Insert/Visual modes; supports :w, :wq, :q, :q!, :x, gg, G, h/j/k/l, i/a/I/A/o/O, x, dd, yy, p/P, u, v/V, /search, n, and :%s/old/new/g.",
   command:
-    "command — resolve or run a supported command. Usage: command -v NAME, command -V NAME, or command NAME [ARGS...].",
-  logout: "logout — exit the current simulated shell (same as exit).",
+    "command: resolve or run a supported command. Usage: command -v NAME, command -V NAME, or command NAME [ARGS...].",
+  logout: "logout: exit the current simulated shell (same as exit).",
   crontab:
-    "crontab — edit or list a simulated per-user crontab. Supports -l, -r, -e, and -u USER.",
-  kill: "kill — send a simulated signal to a small set of virtual processes. Usage: kill [-s SIGNAL] PID; kill -l lists signal names.",
-  vimtutor: "vimtutor — show a short interactive-editor tutorial.",
+    "crontab: edit or list a simulated per-user crontab. Supports -l, -r, -e, and -u USER.",
+  kill: "kill: send a simulated signal to a small set of virtual processes. Usage: kill [-s SIGNAL] PID; kill -l lists signal names.",
+  vimtutor: "vimtutor: show a short interactive-editor tutorial.",
 };
 
 function safeText(value) {
@@ -2901,7 +2901,7 @@ class Shell {
             const text = `${entry.name} ${entry.body}`.toLowerCase();
             return fullText
               ? text.includes(query)
-              : `${entry.name} ${entry.body.split(" — ")[1] || ""}`
+              : `${entry.name} ${entry.body.split(": ")[1] || ""}`
                   .toLowerCase()
                   .includes(query);
           });
@@ -2909,7 +2909,7 @@ class Shell {
             found
               .map(
                 (e) =>
-                  `${e.name} (${e.section}) - ${e.body.split(" — ")[1]?.split(".")[0] || e.body.split("\n")[0]}`,
+                  `${e.name} (${e.section}) - ${e.body.split(": ")[1]?.split(".")[0] || e.body.split("\n")[0]}`,
               )
               .join("\n") + (found.length ? "\n" : ""),
             "",
@@ -7511,7 +7511,7 @@ export async function mountTerminalExercise({
       const heading = createElement(
         "strong",
         "ot-editor-title",
-        `Vim — ${currentPath}`,
+        `Vim: ${currentPath}`,
       );
       const modeLabel = createElement("span", "ot-editor-mode", "NORMAL");
       const statusLine = createElement(
@@ -7568,7 +7568,7 @@ export async function mountTerminalExercise({
       };
       const updateDirty = () => {
         dirty = textarea.value !== savedValue;
-        heading.textContent = `Vim — ${currentPath}${dirty ? " [+]" : ""}`;
+        heading.textContent = `Vim: ${currentPath}${dirty ? " [+]" : ""}`;
       };
       const setMode = (next, message = "") => {
         mode = next;
@@ -7631,7 +7631,7 @@ export async function mountTerminalExercise({
         currentPath = target;
         savedValue = textarea.value;
         updateDirty();
-        heading.textContent = `Vim — ${currentPath}`;
+        heading.textContent = `Vim: ${currentPath}`;
         statusLine.textContent = `"${currentPath}" ${byteLength(textarea.value)} bytes written`;
         return true;
       };
@@ -8112,7 +8112,7 @@ export async function mountTerminalExercise({
     const heading = createElement(
       "h4",
       "",
-      `Score: ${result.score} / ${result.maxScore}${result.passed ? " — all checks passed" : " — some checks need work"}`,
+      `Score: ${result.score} / ${result.maxScore}${result.passed ? ": all checks passed" : ": some checks need work"}`,
     );
     gradeArea.append(heading);
     const list = createElement("ul", "ot-checks");
@@ -8661,8 +8661,7 @@ export async function mountTerminalExercise({
           : null;
         const storedHasCommands =
           storedSetup &&
-          storedSetup.length ===
-            (config.preSetupCommands || []).length &&
+          storedSetup.length === (config.preSetupCommands || []).length &&
           storedSetup.every((item) => typeof item.command === "string");
         if (config.showSetup !== true) {
           setupOutput = [];
@@ -8680,8 +8679,8 @@ export async function mountTerminalExercise({
           // shell are left untouched.
           try {
             setupOutput =
-              (await createExerciseWorkspace(config, createIO()))
-                .setupOutput || [];
+              (await createExerciseWorkspace(config, createIO())).setupOutput ||
+              [];
           } catch {
             setupOutput = [];
           }
@@ -8744,8 +8743,7 @@ export async function mountTerminalExercise({
       commandHistory = shell.history.slice();
       historyIndex = commandHistory.length;
     }
-    if (!savedRecord || !notice.hidden || needsSetupOutputSave)
-      await saveNow();
+    if (!savedRecord || !notice.hidden || needsSetupOutputSave) await saveNow();
     status.textContent = "Ready";
     input.disabled = false;
     focusInput();

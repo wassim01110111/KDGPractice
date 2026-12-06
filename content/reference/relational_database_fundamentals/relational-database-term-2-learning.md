@@ -20,7 +20,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 ---
 
-## Section 01 — From logical to physical data model
+## Section 01: From logical to physical data model
 
 **Purpose:** Translate a logical design into a PostgreSQL physical structure. Understand conceptual, logical and physical design; map strong and weak entities to tables; place a 1:N foreign key on the many side; recognize that 1:1 is not applied in this first-year material; and choose the restricted, cascading or nullifying delete rule.
 
@@ -30,7 +30,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Design an order and order-line physical model. Use the owner key plus the line's partial key in a composite primary key, and place the foreign key on the line table.
 
-## Section 02 — DDL introduction and CREATE TABLE
+## Section 02: DDL introduction and CREATE TABLE
 
 **Purpose:** Recognize DDL (`CREATE`, `DROP`, `ALTER`, `TRUNCATE`) and distinguish it from DML (`INSERT`, `UPDATE`, `DELETE`), DQL (`SELECT`), transaction control (`COMMIT`, `ROLLBACK`) and DCL (`GRANT`, `REVOKE`). Then create PostgreSQL tables from physical designs, using the taught data types, defaults, keys and constraints. Understand how the DBMS enforces key integrity, entity integrity and referential integrity.
 
@@ -40,7 +40,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Design a constrained 1:N employee model and a weak order-line model with a composite primary key, foreign key and positive-quantity rule.
 
-## Section 03 — DML: INSERT, UPDATE, DELETE
+## Section 03: DML: INSERT, UPDATE, DELETE
 
 **Purpose:** Add, change and remove rows while preserving constraints. Use explicit column lists, multiple-row INSERT, defaults and `TO_DATE`; update constants, calculations and SELECT-derived values; use PostgreSQL UPDATE ... FROM and DELETE ... USING; and understand how constraints affect parent and child DML.
 
@@ -50,7 +50,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Insert a valid task, update a group of employees based on department/region data, and delete selected notes through their employee relationship.
 
-## Section 04 — TRUNCATE and DROP TABLE
+## Section 04: TRUNCATE and DROP TABLE
 
 **Purpose:** Distinguish emptying a table from deleting selected rows or removing the table object. Practise TRUNCATE, multiple targets, CASCADE, RESTART/CONTINUE IDENTITY, and DROP TABLE with IF EXISTS, RESTRICT and CASCADE.
 
@@ -60,7 +60,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Empty an identity table with its sequence restarted, truncate a referenced parent using CASCADE, and drop a referenced table while preserving the referencing table itself.
 
-## Section 05 — ALTER TABLE
+## Section 05: ALTER TABLE
 
 **Purpose:** Modify an existing table without recreating it. Add and drop columns and constraints; alter data types, defaults and nullability; use NOT VALID and VALIDATE; rename tables, columns and constraints; and create or modify identity columns.
 
@@ -70,7 +70,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Apply several schema changes in one ALTER TABLE statement, then independently convert an existing integer column to an identity column and change its generation behaviour.
 
-## Section 06 — Set operators
+## Section 06: Set operators
 
 **Purpose:** Combine the result tables of compatible SELECT statements with UNION, UNION ALL, INTERSECT and EXCEPT. Understand duplicate handling, compatible column counts and types, first-query output names, case-sensitive text differences, ordering and parentheses.
 
@@ -80,7 +80,7 @@ Correctly solving an exercise records exercise progress. Each learning section a
 
 **Checkpoint:** Find employee locations that do not occur in either office or project locations, using compatible result sets and correctly ordered set operations.
 
-## Section 07 — Conditional functions
+## Section 07: Conditional functions
 
 **Purpose:** Use GREATEST and LEAST to compare values, CASE to select a result based on values or conditions, COALESCE to return the first non-NULL value, and NULLIF to return NULL when two expressions are equal.
 

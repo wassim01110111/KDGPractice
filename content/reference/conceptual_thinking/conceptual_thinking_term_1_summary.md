@@ -2,7 +2,6 @@
 
 ## Table of contents
 
-
 - [Conceptual Thinking: Term 1 Summary](#conceptual-thinking-term-1-summary)
   - [Table of contents](#table-of-contents)
 - [Week 1](#week-1)
@@ -20,11 +19,11 @@
     - [FURPS](#furps)
   - [4. User Stories, Epics and Sprints](#4-user-stories-epics-and-sprints)
     - [User Story](#user-story)
-    - [INVEST — good user stories](#invest--good-user-stories)
+    - [INVEST: good user stories](#invest--good-user-stories)
   - [5. Use Case Diagram (UCD)](#5-use-case-diagram-ucd)
     - [Parts and colors](#parts-and-colors)
     - [Include vs. extend](#include-vs-extend)
-    - [PlantUML example — Student Portal](#plantuml-example--student-portal)
+    - [PlantUML example: Student Portal](#plantuml-example--student-portal)
   - [6. Use Case Description](#6-use-case-description)
     - [Points to remember](#points-to-remember)
 - [Week 3](#week-3)
@@ -48,7 +47,7 @@
     - [When it is not generalisation: enumeration or association](#when-it-is-not-generalisation-enumeration-or-association)
   - [13. Modeling History](#13-modeling-history)
   - [14. Solving Many-to-Many Associations](#14-solving-many-to-many-associations)
-    - [Intermediate class — `OrderItem`](#intermediate-class--orderitem)
+    - [Intermediate class: `OrderItem`](#intermediate-class--orderitem)
     - [Association class](#association-class)
     - [Description pattern](#description-pattern)
   - [15. Notes and Constraints](#15-notes-and-constraints)
@@ -156,13 +155,13 @@ There are two main types:
 
 FURPS is used to describe software quality requirements.
 
-| Category               | What it covers                                               | Example                                                       |
-| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------- |
-| **F — Functionality**  | Features and capabilities, compatibility and security.       | The ticket machine sells single and return tickets.           |
-| **U — Usability**      | Ease of use, consistency, user experience and documentation. | A purchase takes no more than five screen touches.            |
-| **R — Reliability**    | Availability, stability, accuracy and recovery from errors.  | The system is available 99.9% of the time.                    |
-| **P — Performance**    | Speed, efficiency, resource use, capacity and scalability.   | A ticket is available within three seconds.                   |
-| **S — Supportability** | Testing, maintenance, updates, configuration and repair.     | The system can be updated without interrupting active orders. |
+| Category              | What it covers                                               | Example                                                       |
+| --------------------- | ------------------------------------------------------------ | ------------------------------------------------------------- |
+| **F: Functionality**  | Features and capabilities, compatibility and security.       | The ticket machine sells single and return tickets.           |
+| **U: Usability**      | Ease of use, consistency, user experience and documentation. | A purchase takes no more than five screen touches.            |
+| **R: Reliability**    | Availability, stability, accuracy and recovery from errors.  | The system is available 99.9% of the time.                    |
+| **P: Performance**    | Speed, efficiency, resource use, capacity and scalability.   | A ticket is available within three seconds.                   |
+| **S: Supportability** | Testing, maintenance, updates, configuration and repair.     | The system can be updated without interrupting active orders. |
 
 ## 4. User Stories, Epics and Sprints
 
@@ -191,16 +190,16 @@ The `so that` part is optional.
 
 An epic is too large to implement as one small story, so it is split into smaller user stories.
 
-### INVEST — good user stories
+### INVEST: good user stories
 
-| Letter              | Meaning                                                                   |
-| ------------------- | ------------------------------------------------------------------------- |
-| **I — Independent** | Can be developed without depending heavily on another story.              |
-| **N — Negotiable**  | Leaves room for discussion; it is not a complete technical specification. |
-| **V — Valuable**    | Gives value to the user or stakeholder.                                   |
-| **E — Estimable**   | Clear enough for the team to estimate the work.                           |
-| **S — Small**       | Small enough to complete in a reasonable period.                          |
-| **T — Testable**    | It is possible to check whether it is completed correctly.                |
+| Letter             | Meaning                                                                   |
+| ------------------ | ------------------------------------------------------------------------- |
+| **I: Independent** | Can be developed without depending heavily on another story.              |
+| **N: Negotiable**  | Leaves room for discussion; it is not a complete technical specification. |
+| **V: Valuable**    | Gives value to the user or stakeholder.                                   |
+| **E: Estimable**   | Clear enough for the team to estimate the work.                           |
+| **S: Small**       | Small enough to complete in a reasonable period.                          |
+| **T: Testable**    | It is possible to check whether it is completed correctly.                |
 
 A user story can also have:
 
@@ -244,7 +243,7 @@ The **System under Development (SuD)** is the system being modelled. It is shown
 
 Only include and extend a use case when the business case supports that relationship. Do not invent functionality.
 
-### PlantUML example — Student Portal
+### PlantUML example: Student Portal
 
 ```plantuml
 @startuml
@@ -323,7 +322,7 @@ A **Use Case Description** explains one use case in more detail. It describes th
 - Keep the description complete and unambiguous. Include relevant exceptions; do not assume everything always goes smoothly.
 - A use case usually represents one business process: **one actor, one place and one moment**.
 
-Example of a Happy Flow — ATM:
+Example of a Happy Flow: ATM:
 
 1. ATM requests PIN.
 2. Customer enters PIN.
@@ -694,7 +693,7 @@ In QuickBite, one `Order` can contain many `MenuItem`s, and one `MenuItem` can a
 
 The problem is that the link itself has information: **how many** were ordered and **what price** was paid. That information belongs to the purchase line, not to the menu item itself.
 
-### Intermediate class — `OrderItem`
+### Intermediate class: `OrderItem`
 
 Create a normal class between the two original classes. It has its own identity and attributes, such as `quantity` and `unitPriceAtPurchase`.
 

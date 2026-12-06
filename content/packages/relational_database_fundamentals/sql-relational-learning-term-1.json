@@ -883,7 +883,7 @@
         "Build the output text by joining the selected text values and any literal separator. Use single quotes for literal text."
       ],
       "explanation": "SELECT names the expressions returned to the learner, while FROM identifies the source table. A primary key identifies a row; a foreign key points to a related key; NULL represents a missing or unknown value.",
-      "solution": "SELECT album_title, ' — ' || genre AS genre_label FROM albums;"
+      "solution": "SELECT album_title, ': ' || genre AS genre_label FROM albums;"
     },
     "s03-e13": {
       "category": "select",

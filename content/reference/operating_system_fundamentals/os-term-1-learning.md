@@ -1,6 +1,6 @@
 # Operating Systems · Term 1 Learning Path
 
-This is a guided, progressive exercise path through the complete **Operating System Fundamentals Summary**. Work from Section 01 onward. Each section introduces a small set of ideas, gives you a prepared terminal environment, and ends with a checkpoint that reuses earlier skills. The package groups its exercises with the matching `Section NN — ...` category label.
+This is a guided, progressive exercise path through the complete **Operating System Fundamentals Summary**. Work from Section 01 onward. Each section introduces a small set of ideas, gives you a prepared terminal environment, and ends with a checkpoint that reuses earlier skills. The package groups its exercises with the matching `Section NN: ...` category label.
 
 > **How progress works:** complete the exercises in order. The terminal environment is reset and prepared for each exercise through `preSetupCommands`; you should not need to create the starting files yourself unless an instruction explicitly asks you to. The grader checks the resulting filesystem state, not the exact command sequence.
 
@@ -8,30 +8,30 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 ## Learning path at a glance
 
-| Section | Topic | Progression goal |
-| --- | --- | --- |
-| 01 | Linux, terminal and first commands | Understand Linux, the shell, command anatomy and safe first commands |
-| 02 | Navigation and system information | Move through paths and inspect the machine |
-| 03 | Shell syntax and expansion | Understand quoting, variables, globs, brace expansion and symbols |
-| 04 | Viewing and inspecting files | Read file contents, type, metadata and counts |
-| 05 | File and directory operations | Create, copy, move, rename and remove safely |
-| 06 | Text processing | Extract, sort, count, transform and compare lines |
-| 07 | Redirection and pipelines | Connect standard streams, files and commands |
-| 08 | Links and inodes | Understand hard links, symbolic links and inode identity |
-| 09 | Searching with find | Search by name, type, size, owner, time and permissions |
-| 10 | Users and groups | Create and manage accounts and group membership |
-| 11 | Passwords and sudo | Manage lab credentials, password aging and elevated commands |
-| 12 | Permissions and ownership | Apply rwx, octal modes, special bits, ownership and umask |
-| 13 | Archives and secure copy | Bundle, inspect, extract and copy files |
-| 14 | Filesystem map | Recognise important system directories and special files |
-| 15 | Bash environment | Manage variables, PATH, aliases, startup files and subshells |
-| 16 | Vim | Navigate, edit, search, save and quit a terminal editor |
-| 17 | Help and documentation | Find authoritative command help and read a synopsis |
-| 18 | Integrated capstone | Combine the full course into a small operations workflow |
+| Section | Topic                              | Progression goal                                                     |
+| ------- | ---------------------------------- | -------------------------------------------------------------------- |
+| 01      | Linux, terminal and first commands | Understand Linux, the shell, command anatomy and safe first commands |
+| 02      | Navigation and system information  | Move through paths and inspect the machine                           |
+| 03      | Shell syntax and expansion         | Understand quoting, variables, globs, brace expansion and symbols    |
+| 04      | Viewing and inspecting files       | Read file contents, type, metadata and counts                        |
+| 05      | File and directory operations      | Create, copy, move, rename and remove safely                         |
+| 06      | Text processing                    | Extract, sort, count, transform and compare lines                    |
+| 07      | Redirection and pipelines          | Connect standard streams, files and commands                         |
+| 08      | Links and inodes                   | Understand hard links, symbolic links and inode identity             |
+| 09      | Searching with find                | Search by name, type, size, owner, time and permissions              |
+| 10      | Users and groups                   | Create and manage accounts and group membership                      |
+| 11      | Passwords and sudo                 | Manage lab credentials, password aging and elevated commands         |
+| 12      | Permissions and ownership          | Apply rwx, octal modes, special bits, ownership and umask            |
+| 13      | Archives and secure copy           | Bundle, inspect, extract and copy files                              |
+| 14      | Filesystem map                     | Recognise important system directories and special files             |
+| 15      | Bash environment                   | Manage variables, PATH, aliases, startup files and subshells         |
+| 16      | Vim                                | Navigate, edit, search, save and quit a terminal editor              |
+| 17      | Help and documentation             | Find authoritative command help and read a synopsis                  |
+| 18      | Integrated capstone                | Combine the full course into a small operations workflow             |
 
 ---
 
-## Section 01 — Linux, the terminal and your first commands
+## Section 01: Linux, the terminal and your first commands
 
 **Purpose:** learn the vocabulary before operating the system. UNIX is a multi-user operating-system family; Linux is UNIX-like, not derived from UNIX source. FOSS means Free and Open-Source Software; GNU is the recursive project name “GNU's Not Unix” and supplies many core tools; the GPL is a copyleft licence for sharing modified software. Linux is the kernel; a distribution combines it with tools and a package manager (for example Debian/Ubuntu with `apt` and `.deb`, or the Red Hat family with `dnf` and `.rpm`). Bash is a shell that reads and expands commands; the terminal is the window/interface in which the shell runs. A headless server has no graphical interface. Root is the superuser (UID 0). A path is absolute when it begins at `/` and relative when it begins from the current directory. An inode stores metadata and data location, not a filename. Linux is case-sensitive. A command follows `command [options] [arguments]`.
 
@@ -41,7 +41,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** produce a short orientation report containing your working directory, username, hostname and date. Explain the difference between the terminal, shell and kernel.
 
-## Section 02 — Navigation and system information
+## Section 02: Navigation and system information
 
 **Purpose:** master absolute and relative paths. `/` is the filesystem root; `.` is the current directory; `..` is its parent; `~` is your home directory. `pwd` prints the current location. `cd` changes it; `cd -` returns to the previous location. A relative path depends on where you currently are.
 
@@ -51,7 +51,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** make a machine snapshot with the current date, hostname, username, kernel release, uptime and disk usage. Explain when `cd -` is more useful than `cd ..`.
 
-## Section 03 — Shell syntax, wildcards, quotes and expansion
+## Section 03: Shell syntax, wildcards, quotes and expansion
 
 **Purpose:** understand that Bash processes a command line before launching the program. It expands globs, braces, `~`, variables and command substitutions. Globbing matches existing names; brace expansion generates strings whether or not files already exist.
 
@@ -61,7 +61,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create a numbered report set using brace expansion, select only matching files with a glob, and use a variable plus command substitution to name a dated directory.
 
-## Section 04 — Viewing and inspecting files
+## Section 04: Viewing and inspecting files
 
 **Purpose:** choose the correct tool for reading contents versus inspecting metadata. `cat` displays or joins files; `head` shows the beginning; `tail` shows the end or follows a growing log; `less` and `more` page through long output. `file` identifies a type based on content. `stat` reports metadata, including inode, size, permissions, owner, link count and timestamps. `wc` counts lines, words, bytes, characters or the longest line.
 
@@ -69,7 +69,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create an inspection report for each supplied file using its name, file type, byte size and line count.
 
-## Section 05 — Creating, copying, moving and deleting
+## Section 05: Creating, copying, moving and deleting
 
 **Purpose:** build a safe file-management routine. `mkdir` creates directories; `mkdir -p` creates missing parents. `touch` creates empty files or updates timestamps. `cp` copies; `cp -r` copies directories; `cp -p` preserves mode, ownership and timestamps. `mv` moves or renames. `rm` removes files; `rm -r` removes directory trees; `rm -i` asks first; `rm -f` forces removal. `rmdir` only removes empty directories.
 
@@ -77,13 +77,13 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** organise a small project tree, retain a backup copy, rename one file, and remove only the intended temporary file.
 
-## Section 06 — Text processing foundations
+## Section 06: Text processing foundations
 
 **Purpose:** process line-oriented text and structured fields. `echo` prints text; `printf` provides predictable formatting. `cut -d` chooses a delimiter and `-f` selects fields. `sort` sorts lines; `sort -n` sorts numerically; `sort -r` reverses; `sort -u` removes duplicates. `uniq` collapses adjacent duplicate lines, so sort first. `uniq -c` counts them and `uniq -d` shows duplicated lines. `tr` reads standard input and translates, deletes or squeezes characters. `nl` numbers lines. `diff` compares two files; no output means identical. `tee` duplicates input to the terminal and a file.
 
 **Checkpoint:** extract a CSV column, sort it, count repeated values and save the report while still displaying it.
 
-## Section 07 — Standard streams, redirection and pipelines
+## Section 07: Standard streams, redirection and pipelines
 
 **Purpose:** every process has stdin (file descriptor 0), stdout (1) and stderr (2). Redirection connects streams to files; a pipe connects one command's stdout to the next command's stdin.
 
@@ -93,7 +93,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create a multi-stage pipeline that sorts, deduplicates, numbers and saves a report; separately capture normal output and errors.
 
-## Section 08 — Inodes and hard/soft links
+## Section 08: Inodes and hard/soft links
 
 **Purpose:** a filename is a directory entry that points to an inode. An inode stores metadata and data location, not the filename. A hard link is another name for the same inode. A symbolic link is a separate file containing a path.
 
@@ -103,7 +103,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create both link types, compare inode numbers, remove the original filename, and explain which link still resolves.
 
-## Section 09 — Searching with find
+## Section 09: Searching with find
 
 **Purpose:** `find` walks a directory tree and tests file attributes. Its general form is `find [start-dir...] [tests] [actions]`. Tests are ANDed by default; `-o` means OR. Quote wildcard patterns so Bash does not expand them before `find` sees them.
 
@@ -113,7 +113,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** find regular text files by name and size, copy the matches to a collection directory with `-exec`, and avoid deleting unrelated files.
 
-## Section 10 — Users and groups
+## Section 10: Users and groups
 
 **Purpose:** understand UIDs and GIDs. Root is UID 0; system/service accounts commonly use UIDs 1–999; regular users commonly begin at 1000, according to the configured `UID_MIN` and `GID_MIN`. A user has one primary group and may have supplementary groups. Account records live in `/etc/passwd`, `/etc/group` and `/etc/shadow`.
 
@@ -123,7 +123,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create a team group, create a regular user with a home and Bash shell, add a supplementary group without removing existing memberships, and inspect the resulting IDs.
 
-## Section 11 — Passwords, user switching and sudo
+## Section 11: Passwords, user switching and sudo
 
 **Purpose:** understand password status and aging, and distinguish changing identity from running one elevated command. A new account may be locked until a password is set.
 
@@ -137,7 +137,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** set a lab-only password, apply aging rules, run one harmless command as another user, and validate sudoers safely.
 
-## Section 12 — Linux permissions and ownership
+## Section 12: Linux permissions and ownership
 
 **Purpose:** read and set permissions for owner, group and others. On files, `r` reads, `w` modifies, `x` executes. On directories, `r` lists names, `w` creates/removes/renames entries (with `x`), and `x` traverses/enters. The most specific class that applies is used.
 
@@ -149,7 +149,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create a workspace with a private area (`700`/`600`), an SGID team directory (`2775`) and a sticky shared dropbox (`1777`).
 
-## Section 13 — Archives and secure copy
+## Section 13: Archives and secure copy
 
 **Purpose:** use `tar` to bundle a directory tree while preserving metadata. Select exactly one operation: `-c` create, `-x` extract or `-t` list. `-f` names the archive and should be last in the option cluster, immediately before its filename. `-v` is verbose; `-C` changes the base/destination directory. Compression options are `-z` gzip, `-j` bzip2 and `-J` xz. GNU tar detects compression when listing or extracting. By default it strips leading `/` from stored member names; `-P` preserves absolute names and is dangerous during extraction.
 
@@ -157,7 +157,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** create a compressed tarball, list it before extraction, extract it into a controlled directory with `-C`, and make a local `scp` practice copy.
 
-## Section 14 — Linux filesystem map and special files
+## Section 14: Linux filesystem map and special files
 
 **Purpose:** recognise important locations. `/etc` stores system configuration; `/home` and `/root` are user home directories; `/usr/bin` and `/usr/sbin` hold commands; `/var` stores changing data and logs; `/tmp` is temporary storage and commonly has mode `1777`; `/run` contains runtime state; `/dev` contains device and special files; `/boot` contains kernel and boot-loader files; `/usr/share/man` contains manual pages; `/usr/share/doc` contains package documentation.
 
@@ -165,7 +165,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** produce a path reference sheet and safely inspect account-file formats without copying password hashes.
 
-## Section 15 — Bash environment and shell customisation
+## Section 15: Bash environment and shell customisation
 
 **Purpose:** distinguish a local shell variable from an exported environment variable. `NAME=value` assigns locally; `export NAME=value` passes it to child processes. `env` shows exported environment variables; `set` shows shell variables and functions too; `unset` removes a variable or function. `PATH` is the colon-separated search path; `$HOME`, `$USER` and `$PS1` are common environment variables.
 
@@ -173,7 +173,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** write a shell setup file, source it, export variables to a child shell, create/remove an alias, and verify PATH ordering.
 
-## Section 16 — Editing configuration files with Vim
+## Section 16: Editing configuration files with Vim
 
 **Purpose:** become comfortable with Vim's modal workflow. Vim opens in Normal/Command mode. `i` enters Insert mode; `v`, `V` and Ctrl+v select characters, lines or a block; Esc returns to Normal mode. `:` enters extended commands.
 
@@ -183,7 +183,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** edit a small configuration note, perform a search and substitution, save it, reopen it, and confirm the final contents.
 
-## Section 17 — Getting help and documentation
+## Section 17: Getting help and documentation
 
 **Purpose:** learn to look up command behaviour instead of guessing. Quick help is available through `command --help` and Bash's `help builtin`. `type` distinguishes aliases, built-ins and programs. `man` opens manual pages; `man -k` and `apropos` search titles/descriptions; `man -K` searches full text. `mandb` rebuilds the keyword index. `info` and `pinfo` browse GNU Info documentation. Package documentation is commonly under `/usr/share/doc`.
 
@@ -193,7 +193,7 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 **Checkpoint:** research the `ls` hidden-file option, the permission and ownership commands, the printf manual section, and the tar gzip option. Record the evidence you found.
 
-## Section 18 — Integrated operating-system capstone
+## Section 18: Integrated operating-system capstone
 
 **Purpose:** bring the full toolkit together. You will inspect a delivery, move and copy files, extract CSV fields, sort and count values, create hard and symbolic links, search with `find`, set permissions and group ownership, build a tar archive, use `scp`, inspect user identity and the shell environment, and edit an operator note with Vim.
 
@@ -207,27 +207,27 @@ This is a guided, progressive exercise path through the complete **Operating Sys
 
 The required commands are all practised in the exercises. A few commands are interactive or produce machine-specific output; their exercises ask you to inspect the output and save a short report rather than compare unstable values.
 
-| Command | Main section(s) | Use in this learning path |
-| --- | --- | --- |
-| `alias`, `unalias`, `type` | 01, 15, 17 | Create/remove shortcuts; identify command resolution |
-| `apropos`, `man`, `mandb`, `help`, `info`, `pinfo` | 17 | Search and browse command documentation |
-| `bash`, `source`, `exit` | 01, 15 | Start shells, load settings, return to parent shell |
-| `cat`, `file`, `head`, `less`, `more`, `stat`, `tail`, `wc` | 04 | View contents, identify type, inspect metadata and count |
-| `cd`, `pwd`, `ls`, `clear`, `history` | 01–03 | Navigate and manage the terminal session |
-| `date`, `df`, `hostname`, `id`, `last`, `ps`, `uname`, `uptime`, `who`, `whoami` | 02 | Inspect time, host, users, processes, kernel and disk |
-| `cp`, `mkdir`, `mv`, `rm`, `rmdir`, `touch` | 05 | Create and manage files/directories |
-| `echo`, `cut`, `diff`, `nl`, `sort`, `tee`, `tr`, `uniq` | 06–07 | Transform, compare, count and save text |
-| `ln` | 08 | Create hard and symbolic links |
-| `find` | 08–09, 18 | Locate files by name, type, size, owner, age, mode and inode |
-| `chage`, `chpasswd`, `passwd`, `su`, `sudo`, `visudo` | 11 | Manage lab passwords, aging, identity switching and sudo rules |
-| `chgrp`, `chmod`, `chown`, `umask` | 12 | Manage ownership, modes, special bits and defaults |
-| `groups`, `groupadd`, `groupdel`, `groupmod`, `newgrp` | 10 | Manage and inspect groups |
-| `useradd`, `userdel`, `usermod` | 10–11 | Create, modify and remove disposable accounts |
-| `env`, `export`, `set`, `unset` | 15 | Inspect and control shell/environment variables |
-| `false`, `true` | 01 | Supplementary practice with success/failure exit status |
-| `scp`, `tar` | 13, 18 | Local/remote copy syntax and archive workflows |
-| `vim` | 16, 18 | Edit, search, substitute, save and quit |
-| `printf` | Throughout | Create predictable files and formatted reports |
+| Command                                                                          | Main section(s) | Use in this learning path                                      |
+| -------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------- |
+| `alias`, `unalias`, `type`                                                       | 01, 15, 17      | Create/remove shortcuts; identify command resolution           |
+| `apropos`, `man`, `mandb`, `help`, `info`, `pinfo`                               | 17              | Search and browse command documentation                        |
+| `bash`, `source`, `exit`                                                         | 01, 15          | Start shells, load settings, return to parent shell            |
+| `cat`, `file`, `head`, `less`, `more`, `stat`, `tail`, `wc`                      | 04              | View contents, identify type, inspect metadata and count       |
+| `cd`, `pwd`, `ls`, `clear`, `history`                                            | 01–03           | Navigate and manage the terminal session                       |
+| `date`, `df`, `hostname`, `id`, `last`, `ps`, `uname`, `uptime`, `who`, `whoami` | 02              | Inspect time, host, users, processes, kernel and disk          |
+| `cp`, `mkdir`, `mv`, `rm`, `rmdir`, `touch`                                      | 05              | Create and manage files/directories                            |
+| `echo`, `cut`, `diff`, `nl`, `sort`, `tee`, `tr`, `uniq`                         | 06–07           | Transform, compare, count and save text                        |
+| `ln`                                                                             | 08              | Create hard and symbolic links                                 |
+| `find`                                                                           | 08–09, 18       | Locate files by name, type, size, owner, age, mode and inode   |
+| `chage`, `chpasswd`, `passwd`, `su`, `sudo`, `visudo`                            | 11              | Manage lab passwords, aging, identity switching and sudo rules |
+| `chgrp`, `chmod`, `chown`, `umask`                                               | 12              | Manage ownership, modes, special bits and defaults             |
+| `groups`, `groupadd`, `groupdel`, `groupmod`, `newgrp`                           | 10              | Manage and inspect groups                                      |
+| `useradd`, `userdel`, `usermod`                                                  | 10–11           | Create, modify and remove disposable accounts                  |
+| `env`, `export`, `set`, `unset`                                                  | 15              | Inspect and control shell/environment variables                |
+| `false`, `true`                                                                  | 01              | Supplementary practice with success/failure exit status        |
+| `scp`, `tar`                                                                     | 13, 18          | Local/remote copy syntax and archive workflows                 |
+| `vim`                                                                            | 16, 18          | Edit, search, substitute, save and quit                        |
+| `printf`                                                                         | Throughout      | Create predictable files and formatted reports                 |
 
 **Source boundary:** `scp`, `true` and `false` are included because they were explicitly requested, but their detailed behaviour is not explained in the supplied Linux summary. This guide labels them as supplemental material rather than attributing those details to the summary. `free` and `cal` are also included as extra system-information commands because they appear in the summary.
 

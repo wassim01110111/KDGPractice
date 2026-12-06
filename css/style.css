@@ -5179,7 +5179,7 @@ html.route-sliding {
   overflow-x: clip;
 }
 /* =========================================
-   PRACTICE MORE — DYNAMIC COMPONENT
+   PRACTICE MORE: DYNAMIC COMPONENT
 ========================================= */
 
 .practice-more {
@@ -5929,7 +5929,7 @@ header {
   transform: translateY(-1px);
 }
 
-/* Focus control — deliberately no display declaration here.
+/* Focus control: deliberately no display declaration here.
    Its visibility is left to the HTML/inline style. */
 .header-tools > #focus-toggle {
   flex: 0 0 auto;
@@ -6978,7 +6978,7 @@ pre,
 }
 
 /* =========================================================
-   SAVE FOR LATER — PER-EXERCISE ACTION
+   SAVE FOR LATER: PER-EXERCISE ACTION
    ========================================================= */
 
 .practice-exercise-actions {
@@ -7153,7 +7153,7 @@ pre,
 }
 
 /* ============================================================
-   SANDBOX PAGE — reuse the app's card, filter, SQL split and schema styles
+   SANDBOX PAGE: reuse the app's card, filter, SQL split and schema styles
    ============================================================ */
 .sandbox-page {
   display: grid;
@@ -7569,7 +7569,7 @@ pre,
   background: var(--mut);
 }
 
-/* Each option occupies its own full-width row — no grid layout. */
+/* Each option occupies its own full-width row: no grid layout. */
 .practice-type-option {
   display: flex;
   flex: 0 0 auto;
@@ -10916,5 +10916,136 @@ textarea:hover:not(:disabled) {
   .sql-change-other-heading {
     align-items: flex-start;
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   MOBILE OVERFLOW FIX: schema / PlantUML workspace
+   Keep desktop pan-and-zoom behavior; on touch-sized screens,
+   constrain the schema to its parent and neutralize JS transforms.
+   ============================================================ */
+.schema-workspace,
+.schema,
+.schema-content,
+.schema-visual,
+.schema-view-controls,
+.plantuml-preview,
+.schema-table-grid,
+.schema-table,
+.schema-relations,
+.plantuml-source {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.schema-workspace {
+  width: 100%;
+}
+
+.schema-content > *,
+.schema-visual > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.plantuml-preview {
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+
+.plantuml-preview img {
+  max-width: 100%;
+}
+
+.plantuml-source pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.schema-table-grid {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.schema-table li {
+  min-width: 0;
+}
+
+.schema-table-column,
+.schema-column-type,
+.schema-table code,
+.schema-relations code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .schema-workspace {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .schema,
+  .schema-content,
+  .schema-visual {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .schema-content {
+    padding-inline: 0.6rem;
+  }
+
+  .schema-view-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .plantuml-preview {
+    min-height: 0;
+    max-height: 65vh;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  /* The desktop pan/zoom script writes translate/scale inline.
+     On phones, fit the complete diagram to the available width. */
+  .plantuml-preview img {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 auto;
+    object-fit: contain;
+    transform: none !important;
+  }
+
+  .plantuml-controls-hint {
+    overflow-wrap: anywhere;
+  }
+
+  .plantuml-source pre {
+    max-height: 18rem;
+    white-space: pre;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .schema-table-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schema-table li {
+    flex-wrap: wrap;
+  }
+
+  .schema-table li code,
+  .schema-table li .schema-column-type,
+  .schema-table li .schema-not-null {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

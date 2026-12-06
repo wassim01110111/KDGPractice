@@ -801,9 +801,9 @@ async function pagePractice(root, routePackageId = "", routeExerciseId = "") {
         if (typeof entry === "string") {
           try {
             const [course, category] = JSON.parse(entry);
-            return `${categoryLabel(category)} (${courseLabel(course)}) — no matches`;
+            return `${categoryLabel(category)} (${courseLabel(course)}): no matches`;
           } catch {
-            return `${entry} — no matches`;
+            return `${entry}: no matches`;
           }
         }
         return `${categoryLabel(entry.category)}${courseCounts.get(entry.category) > 1 ? ` (${courseLabel(entry.course)})` : ""}`;

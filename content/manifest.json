@@ -33,6 +33,9 @@
     }
   },
   "referenceFiles": {
+    "company_1": {
+      "terms": [{ "file": "company_1_summary.md", "name": "Term 1&2" }]
+    },
     "conceptual_thinking": {
       "terms": [
         { "file": "conceptual_thinking_term_1_summary.md", "name": "Term 1" },
@@ -68,6 +71,10 @@
         {
           "file": "prog-summary.md",
           "name": "Term 1"
+        },
+        {
+          "file": "programming_fundamentals_term_2_summary.md",
+          "name": "Term 2"
         }
       ]
     }

@@ -27,19 +27,19 @@ The browser environment accepts exactly one Java source file for each exercise: 
 
 ### Difficulty progression
 
-| Stage | Sections | What changes |
-|---|---:|---|
-| 1 — Absolute fundamentals | 01–04 | Tiny isolated tasks; one or two new ideas at a time. |
-| 2 — Basic application | 05–08 | Apply decisions, loops and methods to small requirements. |
-| 3 — Combining concepts | 09–14 | Build objects, use references, Strings and formatting with earlier control flow. |
-| 4 — Independent problem-solving | 15–19 | Design classes and APIs, validate state, construct objects and calculate results. |
-| 5 — Advanced integration | 20 | Solve broader requirements by choosing and organizing the appropriate constructs. |
+| Stage                          | Sections | What changes                                                                      |
+| ------------------------------ | -------: | --------------------------------------------------------------------------------- |
+| 1: Absolute fundamentals       |    01–04 | Tiny isolated tasks; one or two new ideas at a time.                              |
+| 2: Basic application           |    05–08 | Apply decisions, loops and methods to small requirements.                         |
+| 3: Combining concepts          |    09–14 | Build objects, use references, Strings and formatting with earlier control flow.  |
+| 4: Independent problem-solving |    15–19 | Design classes and APIs, validate state, construct objects and calculate results. |
+| 5: Advanced integration        |       20 | Solve broader requirements by choosing and organizing the appropriate constructs. |
 
 ---
 
-## Section 01 — Programming foundations and the Java platform
+## Section 01: Programming foundations and the Java platform
 
-*Stage 1 — Absolute fundamentals*
+_Stage 1: Absolute fundamentals_
 
 **Purpose:**
 
@@ -59,7 +59,7 @@ Java combines these ideas:
 
 ```text
 Main.java (source text)
-       │  javac — Java compiler in the JDK
+       │  javac: Java compiler in the JDK
        ▼
 Main.class (JVM bytecode)
        │  JVM on the target platform
@@ -69,17 +69,17 @@ program execution
 
 The `.java` file contains source code. The compiler produces bytecode in a `.class` file. Bytecode is intended for the **Java Virtual Machine (JVM)**, described in the slides as a software processor. A compatible Java platform on another processor can execute the same bytecode. The **Java API** and JVM hide platform differences. The course characterizes Java as object-oriented, interpreted, distributed, robust, multithreaded, secure and fast. It describes Java's speed as medium in its comparison, and identifies a virtual machine and an additional runtime compilation/optimization step as costs.
 
-**Java accuracy note:** the summary calls the extra step “JIT”. More precisely, a *just-in-time (JIT) compiler* can compile frequently executed bytecode to native machine code while the JVM is running; it is not normally a separate `javac` step that the programmer performs immediately before every run. The core course distinction remains source → bytecode → JVM execution.
+**Java accuracy note:** the summary calls the extra step “JIT”. More precisely, a _just-in-time (JIT) compiler_ can compile frequently executed bytecode to native machine code while the JVM is running; it is not normally a separate `javac` step that the programmer performs immediately before every run. The core course distinction remains source → bytecode → JVM execution.
 
 The summary notes that Java appeared in the 1990s through Sun Microsystems and is now owned by Oracle. It describes Java syntax as based on C++ and both Java and C++ as object-oriented, while highlighting Java's platform independence in that comparison. Java applications include **desktop** programs (the slides give LibreOffice and Minecraft), **server** applications, and **mobile** applications (Android is given). The initial course focus is desktop programming.
 
 ### JRE, JDK and IDE
 
-| Term | Meaning in the course | What it is for |
-|---|---|---|
-| **JRE — Java Runtime Environment** | JVM + Java API | Runs Java bytecode programs. |
-| **JDK — Java Development Kit** | JRE + development tools and extras | Provides tools such as the compiler and debugger; API reference documentation is listed as an optional extra. |
-| **IDE — Integrated Development Environment** | Developer workbench application | Helps write, build and run programs; an IDE can support several languages. |
+| Term                                        | Meaning in the course              | What it is for                                                                                                |
+| ------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **JRE: Java Runtime Environment**           | JVM + Java API                     | Runs Java bytecode programs.                                                                                  |
+| **JDK: Java Development Kit**               | JRE + development tools and extras | Provides tools such as the compiler and debugger; API reference documentation is listed as an optional extra. |
+| **IDE: Integrated Development Environment** | Developer workbench application    | Helps write, build and run programs; an IDE can support several languages.                                    |
 
 Remember: **JDK = JRE + development extras**. An IDE is not the JDK or JRE. A text editor is enough to write source; an IDE such as IntelliJ adds build/run support, feedback and suggestions.
 
@@ -107,11 +107,11 @@ An **algorithm** is a sufficiently detailed sequence of steps for completing a t
 
 The course's common algorithm actions are:
 
-1. **Ask for input** — obtain data from a user or another source.
-2. **Produce output** — display a result or message.
-3. **Test** — choose actions based on a condition.
-4. **Repeat** — execute steps several times.
-5. **Compute** — calculate a value.
+1. **Ask for input**: obtain data from a user or another source.
+2. **Produce output**: display a result or message.
+3. **Test**: choose actions based on a condition.
+4. **Repeat**: execute steps several times.
+5. **Compute**: calculate a value.
 
 A two-number sum combines input, variables, computation and output. Java can display a prompt with `System.out.print`, read keyboard input with `Scanner`, store the returned value in a correctly typed variable, compute, and display the result. `Scanner` is in `java.util`, so the example imports `java.util.Scanner` and constructs `new Scanner(System.in)`. It reads an integer with `nextInt()`. The lecture example closes the keyboard scanner at the end to release resources; in a short browser exercise, do not close `System.in` before the required input has been read.
 
@@ -121,17 +121,17 @@ The number-guess example combines input with `<`, `>` and `==` comparisons and c
 
 Complete exercises **01.01–01.03**. Work through them in order:
 
-- **01.01 — Print the first Java message** (`java-t1-01-01`)
-- **01.02 — Use comments and distinguish print from println** (`java-t1-01-02`)
-- **01.03 — Turn a sum algorithm into Java** (`java-t1-01-03`)
+- **01.01: Print the first Java message** (`java-t1-01-01`)
+- **01.02: Use comments and distinguish print from println** (`java-t1-01-02`)
+- **01.03: Turn a sum algorithm into Java** (`java-t1-01-03`)
 
 **Checkpoint:** Without looking at the guide, sketch the Java execution pipeline from a `.java` file to a running application. Then explain in your own words how the JDK differs from the JRE and an IDE. Finally, describe a five-step algorithm for a robot to add two numbers and display the result; every input, computation and output step must be explicit.
 
 ---
 
-## Section 02 — Variables, primitive types, identifiers and literals
+## Section 02: Variables, primitive types, identifiers and literals
 
-*Stage 1 — Absolute fundamentals*
+_Stage 1: Absolute fundamentals_
 
 **Purpose:**
 
@@ -150,16 +150,16 @@ The declaration gives the variable a type and identifier. Initialization supplie
 
 The following are the eight primitive types covered in the summary:
 
-| Type | Meaning | Representation in the slides | Range / values |
-|---|---|---|---|
-| `byte` | Byte integer | 8-bit two's complement | −128 to 127 |
-| `short` | Short integer | 16-bit two's complement | −32,768 to 32,767 |
-| `int` | Integer | 32-bit two's complement | −2³¹ to 2³¹ − 1 |
-| `long` | Long integer | 64-bit two's complement | −2⁶³ to 2⁶³ − 1 |
-| `float` | Single-precision floating point | 32-bit IEEE 754 | Approximately −3.4E+38 to 3.4E+38 |
-| `double` | Double-precision floating point | 64-bit IEEE 754 | Approximately −1.7E+308 to 1.7E+308 |
-| `boolean` | Logical value | Table lists 1 bit | `false` or `true` |
-| `char` | Character | 16-bit Unicode | `\u0000` to `\uFFFF` |
+| Type      | Meaning                         | Representation in the slides | Range / values                      |
+| --------- | ------------------------------- | ---------------------------- | ----------------------------------- |
+| `byte`    | Byte integer                    | 8-bit two's complement       | −128 to 127                         |
+| `short`   | Short integer                   | 16-bit two's complement      | −32,768 to 32,767                   |
+| `int`     | Integer                         | 32-bit two's complement      | −2³¹ to 2³¹ − 1                     |
+| `long`    | Long integer                    | 64-bit two's complement      | −2⁶³ to 2⁶³ − 1                     |
+| `float`   | Single-precision floating point | 32-bit IEEE 754              | Approximately −3.4E+38 to 3.4E+38   |
+| `double`  | Double-precision floating point | 64-bit IEEE 754              | Approximately −1.7E+308 to 1.7E+308 |
+| `boolean` | Logical value                   | Table lists 1 bit            | `false` or `true`                   |
+| `char`    | Character                       | 16-bit Unicode               | `\u0000` to `\uFFFF`                |
 
 **Java accuracy note:** the course table lists `boolean` as 1 bit, but the Java language does not specify a one-bit storage size for a boolean variable. For this term, the important rule is that a boolean value is either `true` or `false`. `String` is not a primitive type; it is a class, covered in Section 12.
 
@@ -175,15 +175,15 @@ Use meaningful names. The recommended variable style is **camelCase**: begin wit
 
 A **literal** is a fixed value written directly in source code. The course formats are:
 
-| Type | Literal form | Example |
-|---|---|---|
-| `boolean` | `true` or `false` | `boolean firstTime = true;` |
-| `char` | Single quotes, or the corresponding character code | `char letter = 'A';` or `char letter = 65;` |
-| `int` | Integer digits; `_` may group digits | `int million = 1_000_000;` |
-| `long` | Integer literal ending in `L` or `l` | `long value = 1247418127475L;` |
-| `double` | Decimal point or scientific notation | `double average = 13.25;` or `1.0E-8` |
-| `float` | Decimal literal ending in `F` or `f` | `float distance = 3.25F;` |
-| `String` | Text in double quotes | `String name = "Pete";` |
+| Type      | Literal form                                       | Example                                     |
+| --------- | -------------------------------------------------- | ------------------------------------------- |
+| `boolean` | `true` or `false`                                  | `boolean firstTime = true;`                 |
+| `char`    | Single quotes, or the corresponding character code | `char letter = 'A';` or `char letter = 65;` |
+| `int`     | Integer digits; `_` may group digits               | `int million = 1_000_000;`                  |
+| `long`    | Integer literal ending in `L` or `l`               | `long value = 1247418127475L;`              |
+| `double`  | Decimal point or scientific notation               | `double average = 13.25;` or `1.0E-8`       |
+| `float`   | Decimal literal ending in `F` or `f`               | `float distance = 3.25F;`                   |
+| `String`  | Text in double quotes                              | `String name = "Pete";`                     |
 
 The slides note that numeric literals can be represented in bases other than decimal, but do not develop the syntax in this term.
 
@@ -191,16 +191,16 @@ The slides note that numeric literals can be represented in bases other than dec
 
 A backslash introduces a special character in a character or String literal. Know all of the sequences listed in the course:
 
-| Escape | Meaning |
-|---|---|
-| `\n` | Newline |
-| `\r` | Return / carriage return |
-| `\t` | Tabulator |
-| `\b` | Backspace |
-| `\f` | Form feed / new page |
-| `\'` | Single quote |
-| `\"` | Double quote |
-| `\\` | Backslash |
+| Escape | Meaning                  |
+| ------ | ------------------------ |
+| `\n`   | Newline                  |
+| `\r`   | Return / carriage return |
+| `\t`   | Tabulator                |
+| `\b`   | Backspace                |
+| `\f`   | Form feed / new page     |
+| `\'`   | Single quote             |
+| `\"`   | Double quote             |
+| `\\`   | Backslash                |
 
 For example, a double quote inside a String must be escaped so that Java does not treat it as the end of the literal:
 
@@ -224,18 +224,18 @@ Prefer a named constant to an unexplained literal (“magic number”) when the 
 
 Complete exercises **02.01–02.04**. Work through them in order:
 
-- **02.01 — Declare and initialize primitive variables** (`java-t1-02-01`)
-- **02.02 — Use valid identifiers and camelCase** (`java-t1-02-02`)
-- **02.03 — Print literals and escaped characters** (`java-t1-02-03`)
-- **02.04 — Replace a magic number with a final constant** (`java-t1-02-04`)
+- **02.01: Declare and initialize primitive variables** (`java-t1-02-01`)
+- **02.02: Use valid identifiers and camelCase** (`java-t1-02-02`)
+- **02.03: Print literals and escaped characters** (`java-t1-02-03`)
+- **02.04: Replace a magic number with a final constant** (`java-t1-02-04`)
 
 **Checkpoint:** For each of these values, choose a suitable type and explain why: an age, a very large whole number, a temperature with decimals, a yes/no status, a letter grade and a full name. Then identify which of these declarations is invalid and explain why: `int 2ndPlace = 3;`, `float rate = 2.5;`, `long total = 9000000000L;`, `char initial = 'A';`. Finally write a constant for a maximum number of attempts.
 
 ---
 
-## Section 03 — Type conversion and Java operators
+## Section 03: Type conversion and Java operators
 
-*Stage 1 — Absolute fundamentals*
+_Stage 1: Absolute fundamentals_
 
 **Purpose:**
 
@@ -258,13 +258,13 @@ A **cast** puts the target type in parentheses before the value. Casting a float
 
 ### Mathematical operators
 
-| Operator | Meaning |
-|---|---|
-| `+` | Sum |
-| `-` | Difference |
-| `*` | Product |
-| `/` | Division |
-| `%` | Remainder after division |
+| Operator | Meaning                  |
+| -------- | ------------------------ |
+| `+`      | Sum                      |
+| `-`      | Difference               |
+| `*`      | Product                  |
+| `/`      | Division                 |
+| `%`      | Remainder after division |
 
 The examples `13 % 5 = 3`, `15 % 5 = 0`, and `21 % 5 = 1` show how the remainder changes. Use `%` to test divisibility: a number is divisible by 3 when `number % 3 == 0`.
 
@@ -283,14 +283,14 @@ If `i` begins at 10, `number = ++i` gives `number = 11` and `i = 11`; `number = 
 
 Relational operators compare two operands and return a boolean:
 
-| Operator | Meaning |
-|---|---|
-| `>` | Greater than |
-| `>=` | Greater than or equal |
-| `<` | Less than |
-| `<=` | Less than or equal |
-| `==` | Equal |
-| `!=` | Not equal |
+| Operator | Meaning               |
+| -------- | --------------------- |
+| `>`      | Greater than          |
+| `>=`     | Greater than or equal |
+| `<`      | Less than             |
+| `<=`     | Less than or equal    |
+| `==`     | Equal                 |
+| `!=`     | Not equal             |
 
 Logical operators combine boolean expressions:
 
@@ -298,12 +298,12 @@ Logical operators combine boolean expressions:
 - `||` (**OR**) is true when at least one operand is true.
 - `!` (**NOT**) reverses a boolean value.
 
-| A | B | `A && B` | `A || B` |
-|---|---|---|---|
-| true | true | true | true |
-| true | false | false | true |
-| false | true | false | true |
-| false | false | false | false |
+| A     | B     | `A && B` | `A    |     | B`  |
+| ----- | ----- | -------- | ----- | --- | --- |
+| true  | true  | true     | true  |
+| true  | false | false    | true  |
+| false | true  | false    | true  |
+| false | false | false    | false |
 
 For example, an age inside an inclusive interval is `age >= 18 && age <= 67`. An age outside that interval is `age < 18 || age > 67`.
 
@@ -311,8 +311,8 @@ For example, an age inside an inclusive interval is `age >= 18 && age <= 67`. An
 
 `=` assigns the right-hand value to the variable on the left. Compound assignment performs a calculation and stores the result back:
 
-| Form | Equivalent |
-|---|---|
+| Form     | Equivalent  |
+| -------- | ----------- |
 | `a += b` | `a = a + b` |
 | `a -= b` | `a = a - b` |
 | `a *= b` | `a = a * b` |
@@ -325,13 +325,13 @@ The calculation happens before the new value is assigned.
 
 These forms are included in the lecture list, even though several are only introduced as later topics:
 
-| Form | Meaning in the supplied summary |
-|---|---|
-| `.` | Qualified member name, such as `object.property` |
-| `[]` | Create arrays and access their elements, such as `array[x]` |
-| `(params)` | Comma-separated parameter list |
-| `(type)` | Explicit cast |
-| `new` | Create an object or array |
+| Form         | Meaning in the supplied summary                               |
+| ------------ | ------------------------------------------------------------- |
+| `.`          | Qualified member name, such as `object.property`              |
+| `[]`         | Create arrays and access their elements, such as `array[x]`   |
+| `(params)`   | Comma-separated parameter list                                |
+| `(type)`     | Explicit cast                                                 |
+| `new`        | Create an object or array                                     |
 | `instanceof` | Test whether an object is of a class or one of its subclasses |
 
 ### Operator precedence
@@ -360,20 +360,20 @@ Do not make code hard to read by depending on memory of this list. Use parenthes
 
 Complete exercises **03.01–03.06**. Work through them in order:
 
-- **03.01 — Calculate quotient and remainder** (`java-t1-03-01`)
-- **03.02 — Trace pre- and post-increment** (`java-t1-03-02`)
-- **03.03 — Use decrement and unary operators** (`java-t1-03-03`)
-- **03.04 — Convert numeric types explicitly** (`java-t1-03-04`)
-- **03.05 — Update values with compound assignment** (`java-t1-03-05`)
-- **03.06 — Make operator precedence explicit** (`java-t1-03-06`)
+- **03.01: Calculate quotient and remainder** (`java-t1-03-01`)
+- **03.02: Trace pre- and post-increment** (`java-t1-03-02`)
+- **03.03: Use decrement and unary operators** (`java-t1-03-03`)
+- **03.04: Convert numeric types explicitly** (`java-t1-03-04`)
+- **03.05: Update values with compound assignment** (`java-t1-03-05`)
+- **03.06: Make operator precedence explicit** (`java-t1-03-06`)
 
 **Checkpoint:** Without running Java, predict the value of `result` and the final value of `i` for `int i = 10; int result = i++ + ++i;`. Then calculate `10 / 3`, `(double) 10 / 3`, and `(int) (10.0 / 3)`. Explain why the results differ. Finally write both an inside-range condition using `&&` and an outside-range condition using `||`; explain how `!` reverses a boolean result.
 
 ---
 
-## Section 04 — Expressions, statements, blocks and scope
+## Section 04: Expressions, statements, blocks and scope
 
-*Stage 1 — Absolute fundamentals*
+_Stage 1: Absolute fundamentals_
 
 **Purpose:**
 
@@ -404,17 +404,17 @@ An outer variable can be used from an inner block. A local variable created in a
 
 Complete exercises **04.01–04.03**. Work through them in order:
 
-- **04.01 — Build expressions and statements** (`java-t1-04-01`)
-- **04.02 — Observe nested block scope** (`java-t1-04-02`)
-- **04.03 — Use independent blocks and readable indentation** (`java-t1-04-03`)
+- **04.01: Build expressions and statements** (`java-t1-04-01`)
+- **04.02: Observe nested block scope** (`java-t1-04-02`)
+- **04.03: Use independent blocks and readable indentation** (`java-t1-04-03`)
 
 **Checkpoint:** Label each of these as an expression, statement or block: `a + b`, `int total = 0;`, `System.out.println(total);`, and `{ int local = 4; }`. Then write a short program with an outer variable and a separate inner-block variable. Predict which names can be used after each closing brace, and explain why.
 
 ---
 
-## Section 05 — Conditional execution: if, else, logical tests and ?:
+## Section 05: Conditional execution: if, else, logical tests and ?:
 
-*Stage 2 — Basic application*
+_Stage 2: Basic application_
 
 **Purpose:**
 
@@ -478,20 +478,20 @@ Relational operators (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logical operators (`
 
 Complete exercises **05.01–05.06**. Work through them in order:
 
-- **05.01 — Use an if statement for a single decision** (`java-t1-05-01`)
-- **05.02 — Choose between two alternatives with if else** (`java-t1-05-02`)
-- **05.03 — Classify a score with an else-if chain** (`java-t1-05-03`)
-- **05.04 — Combine relational and logical operators** (`java-t1-05-04`)
-- **05.05 — Give number-guessing feedback with relational operators** (`java-t1-05-05`)
-- **05.06 — Combine OR and NOT to test an outside range** (`java-t1-05-06`)
+- **05.01: Use an if statement for a single decision** (`java-t1-05-01`)
+- **05.02: Choose between two alternatives with if else** (`java-t1-05-02`)
+- **05.03: Classify a score with an else-if chain** (`java-t1-05-03`)
+- **05.04: Combine relational and logical operators** (`java-t1-05-04`)
+- **05.05: Give number-guessing feedback with relational operators** (`java-t1-05-05`)
+- **05.06: Combine OR and NOT to test an outside range** (`java-t1-05-06`)
 
 **Checkpoint:** Write a grade classifier for 90+, 80–89, 70–79, 60–69 and below 60. Explain why the conditions must be ordered from highest to lowest. Then write a ternary expression that assigns `"adult"` or `"minor"` from a boolean age test. Explain one difference between that expression and an if/else statement.
 
 ---
 
-## Section 06 — Traditional switch, arrow switch and switch expressions
+## Section 06: Traditional switch, arrow switch and switch expressions
 
-*Stage 2 — Basic application*
+_Stage 2: Basic application_
 
 **Purpose:**
 
@@ -559,18 +559,18 @@ The `yield` statement returns that value from the switch-expression block. Do no
 
 Complete exercises **06.01–06.04**. Work through them in order:
 
-- **06.01 — Use a traditional switch with break** (`java-t1-06-01`)
-- **06.02 — Recognize and control traditional switch fall-through** (`java-t1-06-02`)
-- **06.03 — Use arrow switch and a switch expression** (`java-t1-06-03`)
-- **06.04 — Return a value from an arrow switch block with yield** (`java-t1-06-04`)
+- **06.01: Use a traditional switch with break** (`java-t1-06-01`)
+- **06.02: Recognize and control traditional switch fall-through** (`java-t1-06-02`)
+- **06.03: Use arrow switch and a switch expression** (`java-t1-06-03`)
+- **06.04: Return a value from an arrow switch block with yield** (`java-t1-06-04`)
 
 **Checkpoint:** Given a traditional switch where case 2 has no break and case 3 prints a second message, predict the output when the selector is 2. Explain fall-through. Then rewrite the idea as an arrow-style switch and as a switch expression. State why the expression needs a default result when the cases are not exhaustive.
 
 ---
 
-## Section 07 — Loops and repeated execution
+## Section 07: Loops and repeated execution
 
-*Stage 2 — Basic application*
+_Stage 2: Basic application_
 
 **Purpose:**
 
@@ -620,20 +620,20 @@ The initialization, condition and modification parts are optional, but the two s
 
 Complete exercises **07.01–07.06**. Work through them in order:
 
-- **07.01 — Repeat while a condition is true** (`java-t1-07-01`)
-- **07.02 — Understand a while loop that may run zero times** (`java-t1-07-02`)
-- **07.03 — Exit a loop with break** (`java-t1-07-03`)
-- **07.04 — Skip an iteration with continue** (`java-t1-07-04`)
-- **07.05 — Guarantee one execution with do while** (`java-t1-07-05`)
-- **07.06 — Calculate a running total with for** (`java-t1-07-06`)
+- **07.01: Repeat while a condition is true** (`java-t1-07-01`)
+- **07.02: Understand a while loop that may run zero times** (`java-t1-07-02`)
+- **07.03: Exit a loop with break** (`java-t1-07-03`)
+- **07.04: Skip an iteration with continue** (`java-t1-07-04`)
+- **07.05: Guarantee one execution with do while** (`java-t1-07-05`)
+- **07.06: Calculate a running total with for** (`java-t1-07-06`)
 
 **Checkpoint:** For each loop type, explain when its condition is tested and whether its body can run zero times. Then write a for-loop that totals 1 through 10 and a while-loop that prints only numbers not divisible by 3 from 1 through 8. Identify exactly where each loop changes its counter and why neither loop is infinite.
 
 ---
 
-## Section 08 — Functions and methods: parameters, arguments and return values
+## Section 08: Functions and methods: parameters, arguments and return values
 
-*Stage 2 — Basic application*
+_Stage 2: Basic application_
 
 **Purpose:**
 
@@ -684,18 +684,18 @@ A non-void method call is an expression; its result can be assigned, passed to a
 
 Complete exercises **08.01–08.04**. Work through them in order:
 
-- **08.01 — Move repeated output into a void method** (`java-t1-08-01`)
-- **08.02 — Return a value from a method** (`java-t1-08-02`)
-- **08.03 — Pass multiple arguments to a method** (`java-t1-08-03`)
-- **08.04 — Combine input, calculation, and output methods** (`java-t1-08-04`)
+- **08.01: Move repeated output into a void method** (`java-t1-08-01`)
+- **08.02: Return a value from a method** (`java-t1-08-02`)
+- **08.03: Pass multiple arguments to a method** (`java-t1-08-03`)
+- **08.04: Combine input, calculation, and output methods** (`java-t1-08-04`)
 
 **Checkpoint:** Write a method signature for a method that receives two doubles and returns a double. Identify its access modifier, return type, name, parameter types and signature. Then explain why `void printResult(...)` cannot be assigned to a variable, while `double average(...)` can. Sketch a main method that calls both.
 
 ---
 
-## Section 09 — Object-oriented programming, classes and objects
+## Section 09: Object-oriented programming, classes and objects
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -727,12 +727,12 @@ A constructor has the same name as its class. From using code, only public prope
 
 `Random` produces pseudo-random values using a mathematical sequence. `Random()` creates a generator with a changing seed source; `Random(long seed)` creates a repeatable sequence for that seed. Two generators constructed with the same seed produce the same sequence when the same calls are made in the same order.
 
-| Method | Result range |
-|---|---|
-| `nextInt(int bound)` | Integer from 0 inclusive to `bound` exclusive: `0 <= result < bound`. |
-| `nextInt(int origin, int bound)` | Integer from `origin` inclusive to `bound` exclusive. |
-| `nextDouble()` | Double from 0 inclusive to 1 exclusive. |
-| `nextBoolean()` | `true` or `false`. |
+| Method                           | Result range                                                          |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `nextInt(int bound)`             | Integer from 0 inclusive to `bound` exclusive: `0 <= result < bound`. |
+| `nextInt(int origin, int bound)` | Integer from `origin` inclusive to `bound` exclusive.                 |
+| `nextDouble()`                   | Double from 0 inclusive to 1 exclusive.                               |
+| `nextBoolean()`                  | `true` or `false`.                                                    |
 
 Examples from the slides: a six-sided die can use `nextInt(6) + 1` or `nextInt(1, 7)`; a coin toss can use `nextBoolean()` or `nextInt(2)`; `nextInt(50) + 50` gives 50–99; and `nextInt(900) + 100` gives a three-digit number from 100–999. The upper bound is always excluded in the bounded methods.
 
@@ -740,18 +740,18 @@ Examples from the slides: a six-sided die can use `nextInt(6) + 1` or `nextInt(1
 
 Complete exercises **09.01–09.04**. Work through them in order:
 
-- **09.01 — Model an object with attributes and behaviour** (`java-t1-09-01`)
-- **09.02 — Create two independent objects from one class** (`java-t1-09-02`)
-- **09.03 — Send a message and use a returned object value** (`java-t1-09-03`)
-- **09.04 — Use new and distinguish class names from variables** (`java-t1-09-04`)
+- **09.01: Model an object with attributes and behaviour** (`java-t1-09-01`)
+- **09.02: Create two independent objects from one class** (`java-t1-09-02`)
+- **09.03: Send a message and use a returned object value** (`java-t1-09-03`)
+- **09.04: Use new and distinguish class names from variables** (`java-t1-09-04`)
 
 **Checkpoint:** Describe the difference between a class and an object using a Car example. Identify the attributes (state) and methods (behaviour) you would give a Car. Explain each part of `Car vehicle = new Car("Nova");`, and describe what `new`, the constructor call, the reference variable and the dot in `vehicle.start()` each contribute.
 
 ---
 
-## Section 10 — Random values and deterministic seeds
+## Section 10: Random values and deterministic seeds
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -759,12 +759,12 @@ This section focuses on selecting correct ranges with `Random` and understanding
 
 `Random()` creates a generator using a default seed source, so separate instances normally produce different sequences. `Random(long seed)` creates a repeatable sequence for that seed; two instances using the same seed produce the same sequence when they receive the same calls in the same order.
 
-| Method | Result range |
-|---|---|
-| `nextInt(int bound)` | Integer from 0 inclusive to `bound` exclusive: `0 <= result < bound`. |
-| `nextInt(int origin, int bound)` | Integer from `origin` inclusive to `bound` exclusive. |
-| `nextDouble()` | Double from 0 inclusive to 1 exclusive. |
-| `nextBoolean()` | `true` or `false`. |
+| Method                           | Result range                                                          |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `nextInt(int bound)`             | Integer from 0 inclusive to `bound` exclusive: `0 <= result < bound`. |
+| `nextInt(int origin, int bound)` | Integer from `origin` inclusive to `bound` exclusive.                 |
+| `nextDouble()`                   | Double from 0 inclusive to 1 exclusive.                               |
+| `nextBoolean()`                  | `true` or `false`.                                                    |
 
 A six-sided die can use `nextInt(6) + 1` or `nextInt(1, 7)`. A coin toss can use `nextBoolean()` or `nextInt(2)`. Adding 50 to `nextInt(50)` produces 50 through 99; adding 100 to `nextInt(900)` produces a three-digit number from 100 through 999.
 
@@ -774,17 +774,17 @@ A range check should test the permitted interval, not demand one particular unse
 
 Complete exercises **10.01–10.03**. Work through them in order:
 
-- **10.01 — Generate repeatable pseudo-random values with a seed** (`java-t1-10-01`)
-- **10.02 — Generate values inside an exclusive upper bound** (`java-t1-10-02`)
-- **10.03 — Use the Random methods and interval boundaries** (`java-t1-10-03`)
+- **10.01: Generate repeatable pseudo-random values with a seed** (`java-t1-10-01`)
+- **10.02: Generate values inside an exclusive upper bound** (`java-t1-10-02`)
+- **10.03: Use the Random methods and interval boundaries** (`java-t1-10-03`)
 
 **Checkpoint:** Write the expression for a die from 1 through 6, a whole number from 50 through 99, and a whole number from 100 through 999. For each, explain why the lower bound is included and why the upper bound is excluded. Explain when a seed is useful.
 
 ---
 
-## Section 11 — References, stack and heap, packages, imports and garbage collection
+## Section 11: References, stack and heap, packages, imports and garbage collection
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -830,18 +830,18 @@ A package naming convention uses a reversed company domain, followed by project/
 
 Complete exercises **11.01–11.04**. Work through them in order:
 
-- **11.01 — Distinguish primitive copies from shared references** (`java-t1-11-01`)
-- **11.02 — Use imports and fully qualified class names** (`java-t1-11-02`)
-- **11.03 — Understand null and garbage-collection eligibility** (`java-t1-11-03`)
-- **11.04 — Use a wildcard import for java.util classes** (`java-t1-11-04`)
+- **11.01: Distinguish primitive copies from shared references** (`java-t1-11-01`)
+- **11.02: Use imports and fully qualified class names** (`java-t1-11-02`)
+- **11.03: Understand null and garbage-collection eligibility** (`java-t1-11-03`)
+- **11.04: Use a wildcard import for java.util classes** (`java-t1-11-04`)
 
 **Checkpoint:** Draw a simple stack/heap picture for two reference variables pointing to one object. If you mutate the object through the first variable, what can the second variable observe? How is this different from copying an int? Then explain package, import, fully qualified name, wildcard import and null in your own words.
 
 ---
 
-## Section 12 — String objects, input, comparison and immutability
+## Section 12: String objects, input, comparison and immutability
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -880,19 +880,19 @@ Use `next()` for one token and `nextLine()` for a complete line, especially when
 
 ### Common String methods
 
-| Method | Purpose |
-|---|---|
-| `length()` | Number of characters. |
-| `charAt(int index)` | Character at the index; first index is 0. |
-| `equals(String other)` | Boolean content comparison, case-sensitive. |
-| `equalsIgnoreCase(String other)` | Content comparison without letter-case distinction. |
-| `compareTo(String other)` | Negative if this String sorts before the other; zero if equal; positive if after. |
-| `isEmpty()` | True only if length is zero. |
-| `substring(...)` | Returns a selected portion of the String. |
-| `strip()` | Returns a String with leading/trailing whitespace removed. |
-| `toUpperCase()` | Returns an uppercase String. |
-| `toLowerCase()` | Returns a lowercase String. |
-| `concat(...)` | Returns a concatenated String. |
+| Method                           | Purpose                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `length()`                       | Number of characters.                                                             |
+| `charAt(int index)`              | Character at the index; first index is 0.                                         |
+| `equals(String other)`           | Boolean content comparison, case-sensitive.                                       |
+| `equalsIgnoreCase(String other)` | Content comparison without letter-case distinction.                               |
+| `compareTo(String other)`        | Negative if this String sorts before the other; zero if equal; positive if after. |
+| `isEmpty()`                      | True only if length is zero.                                                      |
+| `substring(...)`                 | Returns a selected portion of the String.                                         |
+| `strip()`                        | Returns a String with leading/trailing whitespace removed.                        |
+| `toUpperCase()`                  | Returns an uppercase String.                                                      |
+| `toLowerCase()`                  | Returns a lowercase String.                                                       |
+| `concat(...)`                    | Returns a concatenated String.                                                    |
 
 The `+` operator also concatenates literals and String variables. Methods can be called directly on string literals because literals are objects.
 
@@ -916,21 +916,21 @@ This illustrates immutability. When text will be changed repeatedly, consider `S
 
 Complete exercises **12.01–12.07**. Work through them in order:
 
-- **12.01 — Create strings, concatenate, and use a text block** (`java-t1-12-01`)
-- **12.02 — Read one word and a complete line with Scanner** (`java-t1-12-02`)
-- **12.03 — Use common String inspection methods** (`java-t1-12-03`)
-- **12.04 — Transform and extract String content** (`java-t1-12-04`)
-- **12.05 — Compare String content with equals, not ==** (`java-t1-12-05`)
-- **12.06 — Observe String immutability and concat** (`java-t1-12-06`)
-- **12.07 — Compare Scanner next and nextLine** (`java-t1-12-07`)
+- **12.01: Create strings, concatenate, and use a text block** (`java-t1-12-01`)
+- **12.02: Read one word and a complete line with Scanner** (`java-t1-12-02`)
+- **12.03: Use common String inspection methods** (`java-t1-12-03`)
+- **12.04: Transform and extract String content** (`java-t1-12-04`)
+- **12.05: Compare String content with equals, not ==** (`java-t1-12-05`)
+- **12.06: Observe String immutability and concat** (`java-t1-12-06`)
+- **12.07: Compare Scanner next and nextLine** (`java-t1-12-07`)
 
 **Checkpoint:** Explain the difference between `next()` and `nextLine()`. Trace what happens when `nextInt()` is followed immediately by `nextLine()`, and show how to fix it. Then explain why `first == third` can be false while `first.equals(third)` is true for two Strings that contain `abc`. Finally, describe what happens to the original String when `concat()` is called and its return value is ignored.
 
 ---
 
-## Section 13 — Mutable text with StringBuilder
+## Section 13: Mutable text with StringBuilder
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -945,19 +945,19 @@ StringBuilder builder = new StringBuilder("stringliteral");
 
 Methods covered in the course:
 
-| Method | Purpose |
-|---|---|
-| `append(...)` | Adds text at the end and returns the builder, allowing chaining. |
-| `toString()` | Returns the current contents as a String. |
-| `length()` | Returns the number of characters. |
-| `charAt(int index)` | Returns the character at the specified zero-based index. |
-| `reverse()` | Reverses the builder's contents. |
-| `insert(...)` | Inserts text at an index. |
-| `setCharAt(...)` | Replaces one character at an index. |
-| `deleteCharAt(...)` | Removes one character. |
-| `replace(start, end, text)` | Replaces the selected range. |
-| `substring(...)` | Returns a String for a selected range. |
-| `indexOf(...)` | Finds the first occurrence of the requested text, or returns -1. |
+| Method                      | Purpose                                                          |
+| --------------------------- | ---------------------------------------------------------------- |
+| `append(...)`               | Adds text at the end and returns the builder, allowing chaining. |
+| `toString()`                | Returns the current contents as a String.                        |
+| `length()`                  | Returns the number of characters.                                |
+| `charAt(int index)`         | Returns the character at the specified zero-based index.         |
+| `reverse()`                 | Reverses the builder's contents.                                 |
+| `insert(...)`               | Inserts text at an index.                                        |
+| `setCharAt(...)`            | Replaces one character at an index.                              |
+| `deleteCharAt(...)`         | Removes one character.                                           |
+| `replace(start, end, text)` | Replaces the selected range.                                     |
+| `substring(...)`            | Returns a String for a selected range.                           |
+| `indexOf(...)`              | Finds the first occurrence of the requested text, or returns -1. |
 
 The builder pattern chains calls because `append` returns the same modified `StringBuilder`: `builder.append('r').append('k')`. Keep track of indexes after insertions and deletions because changing the length changes later positions. Use a StringBuilder when repeatedly modifying text; use String when the text value should remain immutable.
 
@@ -965,18 +965,18 @@ The builder pattern chains calls because `append` returns the same modified `Str
 
 Complete exercises **13.01–13.04**. Work through them in order:
 
-- **13.01 — Build and modify text with StringBuilder** (`java-t1-13-01`)
-- **13.02 — Insert, replace, remove, and reverse builder text** (`java-t1-13-02`)
-- **13.03 — Use StringBuilder for repeated concatenation** (`java-t1-13-03`)
-- **13.04 — Find and extract text inside a StringBuilder** (`java-t1-13-04`)
+- **13.01: Build and modify text with StringBuilder** (`java-t1-13-01`)
+- **13.02: Insert, replace, remove, and reverse builder text** (`java-t1-13-02`)
+- **13.03: Use StringBuilder for repeated concatenation** (`java-t1-13-03`)
+- **13.04: Find and extract text inside a StringBuilder** (`java-t1-13-04`)
 
 **Checkpoint:** Describe one situation where StringBuilder is a better choice than String. Starting from `abcdef`, predict the result of inserting `X` at index 3, removing the character at index 2, and reversing the result. Explain which of the StringBuilder methods mutate the builder and which one returns a String.
 
 ---
 
-## Section 14 — Formatting output and formatted Strings
+## Section 14: Formatting output and formatted Strings
 
-*Stage 3 — Combining concepts*
+_Stage 3: Combining concepts_
 
 **Purpose:**
 
@@ -998,15 +998,15 @@ System.out.println(text);
 
 A specifier begins with `%` and indicates the type of value that follows:
 
-| Specifier | Type / purpose |
-|---|---|
-| `%d` | `int` or `long` integer |
-| `%f` | `float` or `double` decimal |
-| `%s` | String |
-| `%c` | char |
-| `%b` | boolean |
-| `%n` | Newline; more platform-independent than `\n` according to the slides |
-| `%%` | A literal percent character |
+| Specifier | Type / purpose                                                       |
+| --------- | -------------------------------------------------------------------- |
+| `%d`      | `int` or `long` integer                                              |
+| `%f`      | `float` or `double` decimal                                          |
+| `%s`      | String                                                               |
+| `%c`      | char                                                                 |
+| `%b`      | boolean                                                              |
+| `%n`      | Newline; more platform-independent than `\n` according to the slides |
+| `%%`      | A literal percent character                                          |
 
 Every specifier must have a corresponding argument of the appropriate type, in the correct order. A mismatch may cause a formatting error or incorrect output.
 
@@ -1025,25 +1025,25 @@ Examples: `%10.2f` gives a decimal at least 10 characters wide with 2 fractional
 
 Complete exercises **14.01–14.03**. Work through them in order:
 
-- **14.01 — Format values with printf and format specifiers** (`java-t1-14-01`)
-- **14.02 — Control width, alignment, precision, and grouping** (`java-t1-14-02`)
-- **14.03 — Create a formatted String with String.format** (`java-t1-14-03`)
+- **14.01: Format values with printf and format specifiers** (`java-t1-14-01`)
+- **14.02: Control width, alignment, precision, and grouping** (`java-t1-14-02`)
+- **14.03: Create a formatted String with String.format** (`java-t1-14-03`)
 
 **Checkpoint:** Choose a suitable format string to display an integer, a character, a String and a boolean. Then explain the difference between `%8.2f` and `%-8s`, why width does not truncate a long value, and when you would use String.format instead of System.out.printf.
 
 ---
 
-## Section 15 — Designing classes: UML, attributes, access and default values
+## Section 15: Designing classes: UML, attributes, access and default values
 
-*Stage 4 — Independent problem-solving*
+_Stage 4: Independent problem-solving_
 
 **Purpose:**
 
 A class is a blueprint; an object is one instance with its own attribute values. The course uses a Dog example (coat colour, eye colour, height, weight, and actions such as sit, lie and here) and a Rectangle example. A class body can contain:
 
-- **Attributes** — data describing the object's state, such as rectangle position and dimensions (`x`, `y`, `height`, `width`).
-- **Constructors** — initialize new objects.
-- **Methods** — operations such as getters, setters, area and perimeter calculations.
+- **Attributes**: data describing the object's state, such as rectangle position and dimensions (`x`, `y`, `height`, `width`).
+- **Constructors**: initialize new objects.
+- **Methods**: operations such as getters, setters, area and perimeter calculations.
 
 A UML class diagram represents a class's attributes and methods in one area and can show an individual object with concrete values separately. The Rectangle illustration includes accessors and mutators for height, width, x and y, plus `getPerimeter()` and `getArea()`.
 
@@ -1076,12 +1076,12 @@ The access modifier controls visibility. `static` is listed for a later module. 
 
 ### Access modifiers
 
-| Modifier | Same class | Same package | Subclass | Any class |
-|---|:---:|:---:|:---:|:---:|
-| `private` | Yes | No | No | No |
-| No modifier (package access) | Yes | Yes | No | No |
-| `protected` | Yes | Yes | Yes | No |
-| `public` | Yes | Yes | Yes | Yes |
+| Modifier                     | Same class | Same package | Subclass | Any class |
+| ---------------------------- | :--------: | :----------: | :------: | :-------: |
+| `private`                    |    Yes     |      No      |    No    |    No     |
+| No modifier (package access) |    Yes     |     Yes      |    No    |    No     |
+| `protected`                  |    Yes     |     Yes      |   Yes    |    No     |
+| `public`                     |    Yes     |     Yes      |   Yes    |    Yes    |
 
 If no access modifier is present, the course calls it **package access**. Use at most one of the accessibility modifiers in a declaration.
 
@@ -1089,13 +1089,13 @@ If no access modifier is present, the course calls it **package access**. Use at
 
 Fields receive an automatic default when no initializer is supplied:
 
-| Attribute type | Default value |
-|---|---|
-| Integral number | `0` |
-| `char` | `\u0000` (Unicode zero) |
-| Floating-point number | `0.0` |
-| `boolean` | `false` |
-| Object/reference (e.g. String or Rectangle) | `null` |
+| Attribute type                              | Default value           |
+| ------------------------------------------- | ----------------------- |
+| Integral number                             | `0`                     |
+| `char`                                      | `\u0000` (Unicode zero) |
+| Floating-point number                       | `0.0`                   |
+| `boolean`                                   | `false`                 |
+| Object/reference (e.g. String or Rectangle) | `null`                  |
 
 A reference that is still `null` cannot be used to call an instance method or access an instance member; doing so can cause a `NullPointerException` and terminate the program. This contrasts with local variables: **attributes are automatically initialized; local variables are not** and must receive a value before they are used.
 
@@ -1103,18 +1103,18 @@ A reference that is still `null` cannot be used to call an instance method or ac
 
 Complete exercises **15.01–15.04**. Work through them in order:
 
-- **15.01 — Translate a simple class design into one source file** (`java-t1-15-01`)
-- **15.02 — Understand access modifiers and package access** (`java-t1-15-02`)
-- **15.03 — Observe default values of class attributes** (`java-t1-15-03`)
-- **15.04 — Recognize a class declaration and its deferred modifiers** (`java-t1-15-04`)
+- **15.01: Translate a simple class design into one source file** (`java-t1-15-01`)
+- **15.02: Understand access modifiers and package access** (`java-t1-15-02`)
+- **15.03: Observe default values of class attributes** (`java-t1-15-03`)
+- **15.04: Recognize a class declaration and its deferred modifiers** (`java-t1-15-04`)
 
 **Checkpoint:** Draw a UML-style class outline for a Rectangle with position and dimensions, plus area and perimeter operations. Label which members are attributes, constructors and methods. Then explain the visibility of private, package-access, protected and public members, and state the default values of an int, double, boolean, char and String field. Why is a null String reference unsafe to use?
 
 ---
 
-## Section 16 — Class methods, parameters, this, encapsulation and overloading
+## Section 16: Class methods, parameters, this, encapsulation and overloading
 
-*Stage 4 — Independent problem-solving*
+_Stage 4: Independent problem-solving_
 
 **Purpose:**
 
@@ -1186,20 +1186,20 @@ The caller can store the returned value or use it directly, for example `System.
 
 Complete exercises **16.01–16.06**. Work through them in order:
 
-- **16.01 — Distinguish attributes from local variables with this** (`java-t1-16-01`)
-- **16.02 — Pass primitive arguments by value** (`java-t1-16-02`)
-- **16.03 — Write getters and validated setters** (`java-t1-16-03`)
-- **16.04 — Calculate derived values through getters** (`java-t1-16-04`)
-- **16.05 — Overload methods with different parameter lists** (`java-t1-16-05`)
-- **16.06 — Overload methods by parameter type** (`java-t1-16-06`)
+- **16.01: Distinguish attributes from local variables with this** (`java-t1-16-01`)
+- **16.02: Pass primitive arguments by value** (`java-t1-16-02`)
+- **16.03: Write getters and validated setters** (`java-t1-16-03`)
+- **16.04: Calculate derived values through getters** (`java-t1-16-04`)
+- **16.05: Overload methods with different parameter lists** (`java-t1-16-05`)
+- **16.06: Overload methods by parameter type** (`java-t1-16-06`)
 
 **Checkpoint:** Explain the difference between an attribute and a local variable. Trace a method where a field and parameter share the name `width`, and identify when `this.width` is needed. Explain pass by value. Then design a validated setter for a percentage from 0 to 100, and write two legal overloaded method signatures that share the same name.
 
 ---
 
-## Section 17 — Constructors, validation, overloading and this(...)
+## Section 17: Constructors, validation, overloading and this(...)
 
-*Stage 4 — Independent problem-solving*
+_Stage 4: Independent problem-solving_
 
 **Purpose:**
 
@@ -1258,19 +1258,19 @@ The course recommends that shorter constructors delegate to the constructor with
 
 Complete exercises **17.01–17.05**. Work through them in order:
 
-- **17.01 — Observe the generated default constructor** (`java-t1-17-01`)
-- **17.02 — Overload constructors for different initialization options** (`java-t1-17-02`)
-- **17.03 — Validate constructor input before storing it** (`java-t1-17-03`)
-- **17.04 — Create a copy constructor** (`java-t1-17-04`)
-- **17.05 — Reuse constructor initialization with this(...)** (`java-t1-17-05`)
+- **17.01: Observe the generated default constructor** (`java-t1-17-01`)
+- **17.02: Overload constructors for different initialization options** (`java-t1-17-02`)
+- **17.03: Validate constructor input before storing it** (`java-t1-17-03`)
+- **17.04: Create a copy constructor** (`java-t1-17-04`)
+- **17.05: Reuse constructor initialization with this(...)** (`java-t1-17-05`)
 
 **Checkpoint:** A class declares `Point(double x, double y)` but no no-argument constructor. Can `new Point()` compile? Explain why. Then write a no-argument constructor that delegates to the two-argument constructor with coordinates 1.0 and 1.0. Finally explain how a copy constructor differs from assigning one reference variable to another.
 
 ---
 
-## Section 18 — Readable object output with toString()
+## Section 18: Readable object output with toString()
 
-*Stage 4 — Independent problem-solving*
+_Stage 4: Independent problem-solving_
 
 **Purpose:**
 
@@ -1291,30 +1291,30 @@ Override `toString()` to return a useful description of the object's state. The 
 
 Complete exercises **18.01–18.02**. Work through them in order:
 
-- **18.01 — Override toString to describe an object** (`java-t1-18-01`)
-- **18.02 — Create a useful Rectangle toString representation** (`java-t1-18-02`)
+- **18.01: Override toString to describe an object** (`java-t1-18-01`)
+- **18.02: Create a useful Rectangle toString representation** (`java-t1-18-02`)
 
 **Checkpoint:** Explain why the default toString output is not useful for a user. Write a toString implementation for a Point with x and y coordinates. Then explain why printing `point` and printing `point.toString()` normally result in the same visible String.
 
 ---
 
-## Section 19 — The Math class and mathematical constants
+## Section 19: The Math class and mathematical constants
 
-*Stage 4 — Independent problem-solving*
+_Stage 4: Independent problem-solving_
 
 **Purpose:**
 
 The `Math` class supplies common mathematical methods and constants. It belongs to `java.lang`, so it needs no import. The members explicitly listed in the slides are:
 
-| Member | Purpose |
-|---|---|
-| `Math.max(a, b)` | Returns the larger of two values. |
-| `Math.min(a, b)` | Returns the smaller of two values. |
-| `Math.abs(a)` | Returns the absolute (magnitude) value. |
-| `Math.pow(a, b)` | Calculates a power. |
-| `Math.sqrt(a)` | Calculates a square root. |
-| `Math.E` | Constant for the base of natural logarithms. |
-| `Math.PI` | Constant for the ratio of a circle's circumference to its diameter. |
+| Member           | Purpose                                                             |
+| ---------------- | ------------------------------------------------------------------- |
+| `Math.max(a, b)` | Returns the larger of two values.                                   |
+| `Math.min(a, b)` | Returns the smaller of two values.                                  |
+| `Math.abs(a)`    | Returns the absolute (magnitude) value.                             |
+| `Math.pow(a, b)` | Calculates a power.                                                 |
+| `Math.sqrt(a)`   | Calculates a square root.                                           |
+| `Math.E`         | Constant for the base of natural logarithms.                        |
+| `Math.PI`        | Constant for the ratio of a circle's circumference to its diameter. |
 
 Examples from the course include `Math.abs(number)`, `Math.pow(number, value)`, `Math.sqrt(value)`, `Math.max(number, value)`, `Math.min(number, value)` and printing `Math.PI`. Methods such as `pow` and `sqrt` return double values. Combine these operations with variables, casts, methods and formatted output when a problem needs a mathematical calculation.
 
@@ -1322,17 +1322,17 @@ Examples from the course include `Math.abs(number)`, `Math.pow(number, value)`, 
 
 Complete exercises **19.01–19.03**. Work through them in order:
 
-- **19.01 — Use Math max, min, and abs** (`java-t1-19-01`)
-- **19.02 — Calculate powers and square roots** (`java-t1-19-02`)
-- **19.03 — Use Math.PI and Math.E in a formula** (`java-t1-19-03`)
+- **19.01: Use Math max, min, and abs** (`java-t1-19-01`)
+- **19.02: Calculate powers and square roots** (`java-t1-19-02`)
+- **19.03: Use Math.PI and Math.E in a formula** (`java-t1-19-03`)
 
 **Checkpoint:** Choose Math methods for each requirement: the larger of two numbers, the smaller of two numbers, the magnitude of a negative input, 5 squared, and the square root of 144. Explain the meanings of Math.PI and Math.E, and write an expression for the circumference of a circle with radius `r`.
 
 ---
 
-## Section 20 — Cumulative integration and capstone projects
+## Section 20: Cumulative integration and capstone projects
 
-*Stage 5 — Advanced integration*
+_Stage 5: Advanced integration_
 
 **Purpose:**
 
@@ -1348,9 +1348,9 @@ Use `String` for immutable text values and `StringBuilder` when constructing mut
 
 Complete exercises **20.01–20.03**. Work through them in order:
 
-- **20.01 — Capstone: Console order calculator** (`java-t1-20-01`)
-- **20.02 — Capstone: Validated rectangle geometry model** (`java-t1-20-02`)
-- **20.03 — Capstone: Three-round randomized quiz** (`java-t1-20-03`)
+- **20.01: Capstone: Console order calculator** (`java-t1-20-01`)
+- **20.02: Capstone: Validated rectangle geometry model** (`java-t1-20-02`)
+- **20.03: Capstone: Three-round randomized quiz** (`java-t1-20-03`)
 
 **Checkpoint:** Complete all three capstones without copying their reference solutions. For each project, be able to explain: (1) the algorithm before the code, (2) why each variable has its type, (3) how data moves between methods and objects, (4) which conditions and loops control the program, (5) how invalid or boundary input is handled, and (6) why the output is formatted the way it is. Then choose one capstone and redesign it with different input values or a new requirement without breaking its existing behavior.
 
@@ -1360,29 +1360,29 @@ Complete exercises **20.01–20.03**. Work through them in order:
 
 Use this table as a self-test. The second column is not a synonym for the first; explain the distinction and give an example.
 
-| Concept A | Concept B | Difference to explain |
-|---|---|---|
-| `Compiled language` | `Interpreted language` | Compiled source is translated to binary before execution; the interpreted model transforms and executes source through an interpreter on the target. |
-| `Java source` | `Java bytecode` | .java is source text; the compiler produces JVM bytecode in a .class file. |
-| `JRE` | `JDK` | JRE runs bytecode and includes the JVM plus Java API; JDK adds development tools and extras. |
-| `JDK / JRE` | `IDE` | The JDK/JRE provide tools/runtime; the IDE is the developer workbench. |
-| `Expression` | `Statement` | An expression evaluates to a value; a statement is a program instruction. |
-| `Block` | `Scope` | A block is a brace-delimited group of statements; scope is where a declared variable is visible. |
-| `if...else` | `?:` | if...else is a statement; ?: is an expression that yields one of two values. |
-| `Traditional switch` | `Arrow switch` | Colon cases can fall through until break; arrow cases do not fall through and need no break. |
-| `Switch statement` | `Switch expression` | A statement controls execution; an expression produces a value and must cover all cases or have default. |
-| `while` | `do...while` | while checks before the body and can run zero times; do...while checks after and runs at least once. |
-| `while` | `for` | Both repeat; for groups initialization, condition and modification in one header. |
-| `Pre-increment` | `Post-increment` | Pre uses the updated value; post uses the old value and then updates the variable. |
-| `Primitive assignment` | `Reference assignment` | Primitive assignment copies the value; reference assignment copies the reference so two variables can share one object. |
-| `Attribute` | `Local variable` | An attribute belongs to the object and has a default; a local variable belongs to its block and must be initialized before use. |
-| `Getter` | `Setter` | A getter provides a value; a setter changes an attribute. |
-| `Public field` | `Private field with validated setter` | Direct public access can bypass rules; encapsulation lets the class validate changes. |
-| `Overloaded methods` | `Repeated identical signature` | Overloading uses the same method name with a different parameter list/signature. |
-| `Constructor` | `Ordinary method` | A constructor has the class name, no return type and runs during object creation. |
-| `String` | `StringBuilder` | String is immutable; StringBuilder is mutable and useful for repeated text changes. |
-| `== for Strings` | `equals() for Strings` | == tests reference identity; equals() compares String contents. |
-| `printf / format` | `String.format` | System.out.printf and format display formatted output; String.format returns a formatted String. |
+| Concept A              | Concept B                             | Difference to explain                                                                                                                                |
+| ---------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Compiled language`    | `Interpreted language`                | Compiled source is translated to binary before execution; the interpreted model transforms and executes source through an interpreter on the target. |
+| `Java source`          | `Java bytecode`                       | .java is source text; the compiler produces JVM bytecode in a .class file.                                                                           |
+| `JRE`                  | `JDK`                                 | JRE runs bytecode and includes the JVM plus Java API; JDK adds development tools and extras.                                                         |
+| `JDK / JRE`            | `IDE`                                 | The JDK/JRE provide tools/runtime; the IDE is the developer workbench.                                                                               |
+| `Expression`           | `Statement`                           | An expression evaluates to a value; a statement is a program instruction.                                                                            |
+| `Block`                | `Scope`                               | A block is a brace-delimited group of statements; scope is where a declared variable is visible.                                                     |
+| `if...else`            | `?:`                                  | if...else is a statement; ?: is an expression that yields one of two values.                                                                         |
+| `Traditional switch`   | `Arrow switch`                        | Colon cases can fall through until break; arrow cases do not fall through and need no break.                                                         |
+| `Switch statement`     | `Switch expression`                   | A statement controls execution; an expression produces a value and must cover all cases or have default.                                             |
+| `while`                | `do...while`                          | while checks before the body and can run zero times; do...while checks after and runs at least once.                                                 |
+| `while`                | `for`                                 | Both repeat; for groups initialization, condition and modification in one header.                                                                    |
+| `Pre-increment`        | `Post-increment`                      | Pre uses the updated value; post uses the old value and then updates the variable.                                                                   |
+| `Primitive assignment` | `Reference assignment`                | Primitive assignment copies the value; reference assignment copies the reference so two variables can share one object.                              |
+| `Attribute`            | `Local variable`                      | An attribute belongs to the object and has a default; a local variable belongs to its block and must be initialized before use.                      |
+| `Getter`               | `Setter`                              | A getter provides a value; a setter changes an attribute.                                                                                            |
+| `Public field`         | `Private field with validated setter` | Direct public access can bypass rules; encapsulation lets the class validate changes.                                                                |
+| `Overloaded methods`   | `Repeated identical signature`        | Overloading uses the same method name with a different parameter list/signature.                                                                     |
+| `Constructor`          | `Ordinary method`                     | A constructor has the class name, no return type and runs during object creation.                                                                    |
+| `String`               | `StringBuilder`                       | String is immutable; StringBuilder is mutable and useful for repeated text changes.                                                                  |
+| `== for Strings`       | `equals() for Strings`                | == tests reference identity; equals() compares String contents.                                                                                      |
+| `printf / format`      | `String.format`                       | System.out.printf and format display formatted output; String.format returns a formatted String.                                                     |
 
 ---
 

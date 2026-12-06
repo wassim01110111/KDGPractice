@@ -7,7 +7,7 @@
   "course": "operating_system_fundamentals",
   "exercises": {
     "os-learning-s01-001": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Recognise your starting point",
       "instructions": "Run `pwd` and `whoami`. Save the current directory and username on separate lines in `orientation.txt`. Use output redirection: overwrite the file with `pwd`, then append the `whoami` result. Finish by displaying the file with `cat`.",
       "hints": [
@@ -90,7 +90,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-002": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Create a first command transcript",
       "instructions": "Use `echo` to print the phrase `Linux is case-sensitive`. Save it to `first-note.txt`, then display the file with `cat`. The saved file must contain exactly that phrase.",
       "hints": [
@@ -160,7 +160,7 @@
       "explanation": "The grader checks the final filesystem state. A contains check may also include commandExpected, a regex matched against command history, and optional intendedOutput, a regex matched against the output from that same command."
     },
     "os-learning-s01-003": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Use comments and command separators",
       "instructions": "Create `sequence.txt` with two lines: `first` and `second`. Use one shell line containing two commands separated by `;`, and include a `#` comment after a command. Do not put the comment inside the text being written.",
       "hints": [
@@ -223,7 +223,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-004": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Inspect command identity",
       "instructions": "Use `type` to inspect `cd`, `ls`, and `cat`. Save the three results to `command-types.txt` in that order. Do not worry about distribution-specific wording; the file only needs to exist and contain three non-empty lines.",
       "hints": [
@@ -301,7 +301,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-005": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Clear the screen without losing your work",
       "instructions": "Run `clear`. Then create `after-clear.txt` containing `The terminal is ready`. This exercise introduces screen clearing; the grader checks the durable file created afterwards.",
       "hints": [
@@ -362,7 +362,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-006": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Use and reuse command history",
       "instructions": "Practise navigating and reusing your shell history.\n\nRun the following commands in exactly this order:\n\n1. pwd\n2. whoami\n3. date\n4. echo HISTORY_REPEAT_PREVIOUS\n5. !!\n\nThe !! shortcut should repeat your previous command. You should therefore see HISTORY_REPEAT_PREVIOUS printed twice.\n\nContinue with:\n\n6. echo HISTORY_BY_NUMBER\n7. history\n\nLook at the numbered history output and find the number belonging to the command echo HISTORY_BY_NUMBER.\n\n8. Use !n to execute that command again. Replace n with its actual history number. For example, when the command is numbered 12, enter !12.\n\nFinally:\n\n9. Run history > history-practice.txt to redirect your command history into a file.\n10. Run cat history-practice.txt to inspect the saved history.\n\nYour file must contain evidence of the commands being executed in the correct order.",
       "hints": [
@@ -591,7 +591,7 @@
       "explanation": "The grader checks that the history file exists and contains the required commands in the correct order. The regular expression supports history implementations that record either the original history expansion or its expanded command. Additional commands between required entries are permitted."
     },
     "os-learning-s01-007": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Start and leave a child Bash shell",
       "instructions": "Start a child shell with `bash`, run `echo child-shell` inside it, and return to the parent using `exit`. Back in the parent shell, create `parent-shell.txt` containing `back in parent`. Do not exit the terminal session itself.",
       "hints": [
@@ -696,7 +696,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-009": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Inspect a command with an option and argument",
       "instructions": "Run `ls -l /home/student` and save the listing to `command-anatomy.txt`. Then display the saved listing with `cat command-anatomy.txt`.",
       "hints": [
@@ -760,7 +760,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-010": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
+      "category": "Section 01: Linux, the terminal and your first commands",
       "title": "Learn the meaning of prompt identity",
       "instructions": "Run `whoami`, `hostname`, and `pwd`, and save their output in that order to `machine-profile.txt`. Use one overwrite followed by appends. The exact hostname is environment-dependent, so the check verifies that the report exists.",
       "hints": [
@@ -863,8 +863,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s01-011": {
-      "category": "Section 01 — Linux, the terminal and your first commands",
-      "title": "Section 01 integration — produce a mini orientation report",
+      "category": "Section 01: Linux, the terminal and your first commands",
+      "title": "Section 01 integration: produce a mini orientation report",
       "instructions": "In one short shell sequence, run `clear`, `pwd`, `whoami`, `hostname`, and `date`. Save the three informational command outputs (`pwd`, `whoami`, and `hostname`) to `orientation-report.txt`, with one value per line. Finish by displaying the report with `cat`.",
       "hints": [
         "Use `;` to sequence commands.",
@@ -976,7 +976,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-001": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Print and verify the working directory",
       "instructions": "Navigate to `nav/start/child` using `cd`, then save the result of `pwd` to `current-location.txt`.",
       "hints": [
@@ -1041,7 +1041,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-002": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Move through parent and home shortcuts",
       "instructions": "Starting in your home directory, use `cd ..` to visit its parent, then `cd ~` to return home. Save a final `pwd` result to `home-again.txt`.",
       "hints": [
@@ -1120,7 +1120,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-003": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Use the previous-directory shortcut",
       "instructions": "Visit `nav/start`, then `nav/archive`, then use `cd -` to return to the previous location. Save `pwd` to `previous-directory.txt`.",
       "hints": [
@@ -1230,7 +1230,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-004": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "List normal and hidden entries",
       "instructions": "Create `.hidden-note` and `visible-note` in `listing-lab`. Use `ls -la` to inspect the directory, then create `listing-proof.txt` containing `hidden and visible entries inspected`.",
       "hints": [
@@ -1330,7 +1330,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-005": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Use ls in long, human-readable and recursive forms",
       "instructions": "Inspect `nav/` with `ls -lhR`. Then save a separate long listing of `nav/start` to `nav-listing.txt`.",
       "hints": [
@@ -1405,7 +1405,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-006": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Inspect inode numbers",
       "instructions": "Run `ls -li nav/start` and save the result to `inode-listing.txt`. Then use `stat -c '%i %n'` on `nav/start/notes.txt` and save that inode-and-name report to `inode-note.txt`.",
       "hints": [
@@ -1487,7 +1487,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-007": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Format the date",
       "instructions": "Write three date formats to `date-report.txt`: ISO date with `date +%F`, 24-hour time with `date +%R`, and weekday with `date +%A`.",
       "hints": [
@@ -1560,7 +1560,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-008": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Inspect system identity and uptime",
       "instructions": "Run `uname -s`, `uname -r`, and `uptime -p`; save the outputs to `system-identity.txt`.",
       "hints": [
@@ -1633,7 +1633,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-009": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Inspect disk space and inode usage",
       "instructions": "Run `df -h` to inspect filesystem space and save the output to `disk-space.txt`. Then run `df -i` to inspect inode usage and save the output to `inode-usage.txt`.",
       "hints": [
@@ -1707,7 +1707,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-010": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Inspect processes",
       "instructions": "Run `ps -f` and `ps aux`; save their outputs to `processes-full.txt` and `processes-all.txt`.",
       "hints": [
@@ -1781,7 +1781,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-011": {
-      "category": "Section 02 — Navigation and system information",
+      "category": "Section 02: Navigation and system information",
       "title": "Inspect login sessions",
       "instructions": "Run `who` and `last`; save their output to `current-logins.txt` and `login-history.txt`. The amount of output depends on the virtual machine.",
       "hints": [
@@ -1855,8 +1855,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s02-012": {
-      "category": "Section 02 — Navigation and system information",
-      "title": "Section 02 integration — build a system snapshot",
+      "category": "Section 02: Navigation and system information",
+      "title": "Section 02 integration: build a system snapshot",
       "instructions": "Create `snapshot/` and save outputs from `date +%F`, `hostname`, `whoami`, `uname -r`, `uptime -p`, and `df -h` into separate files with descriptive names. Use `cd` to work inside `snapshot/` and finish by returning to the home directory.",
       "hints": [
         "Use `mkdir -p snapshot` and `cd snapshot`.",
@@ -2093,7 +2093,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-001": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Match file extensions with a wildcard",
       "instructions": "From `patterns/`, run `ls *.txt` and redirect the result to `~/txt-files.txt`. The report must list every visible name ending in lowercase `.txt` and nothing else. The directory also contains `.hidden.txt`, `notes.TXT`, `notes.md`, `data.csv`, and `draft.txt.bak`: do not include those entries.",
       "hints": [
@@ -2177,7 +2177,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-002": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Use a one-character wildcard",
       "instructions": "Inside `patterns/`, use `ls log?.txt` and save the matching names to `~/single-character-logs.txt`. The `?` must match exactly one character: include `log1.txt`, `log2.txt`, and `logA.txt`, but do not include `log10.txt`.",
       "hints": [
@@ -2259,7 +2259,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-003": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Use bracket ranges and negation",
       "instructions": "Inside `patterns/`, run `ls log[0-9].txt` and save the result to `~/digit-logs.txt`. Then run `ls [!0-9]*` and save that result to `~/non-digit-names.txt`. The first pattern should match only one digit in the `logN.txt` position; the second should exclude names whose first character is a digit, including `1-report.txt`.",
       "hints": [
@@ -2365,7 +2365,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-004": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Use POSIX character classes",
       "instructions": "Use `[[:upper:]]*` in `patterns/` and save the matching filenames to `~/uppercase-start.txt`.",
       "hints": [
@@ -2436,7 +2436,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-005": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Generate multiple names with brace expansion",
       "instructions": "Use brace expansion to create `draft-1.txt` through `draft-5.txt` inside `brace-lab/`.",
       "hints": [
@@ -2498,7 +2498,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-006": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Create a directory tree with brace expansion",
       "instructions": "Create `brace-project/{src,bin,docs,config}` in one `mkdir -p` command.",
       "hints": [
@@ -2566,7 +2566,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-007": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Quote a filename containing spaces",
       "instructions": "Create a file named `my first notes.txt` with the exact content `spaces stay together`.",
       "hints": [
@@ -2607,7 +2607,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-008": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Compare single and double quotes",
       "instructions": "Set `learner=Sam`. Create `quote-demo.txt` containing two lines: `Hello Sam` and the literal text `Hello $learner`.",
       "hints": [
@@ -2672,7 +2672,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-009": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Escape a special character",
       "instructions": "Create a file named `price_$100.txt` containing `price list`. Use quoting or escaping so `$100` is part of the filename.",
       "hints": [
@@ -2713,7 +2713,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-010": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Use variables with braces",
       "instructions": "Set `first=linux` and `second=lab`. Create `variable-name.txt` containing `linux_lab` using `${first}_${second}`.",
       "hints": [
@@ -2778,7 +2778,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-011": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
       "title": "Use command substitution and tilde",
       "instructions": "Create a directory named `daily-YYYY-MM-DD` using `$(date +%F)` and create `home-note.txt` using `~` as the home shortcut.",
       "hints": [
@@ -2850,8 +2850,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s03-012": {
-      "category": "Section 03 — Shell syntax, wildcards, quotes and expansion",
-      "title": "Section 03 integration — build a patterned backup set",
+      "category": "Section 03: Shell syntax, wildcards, quotes and expansion",
+      "title": "Section 03 integration: build a patterned backup set",
       "instructions": "Create `pattern-backup/` and use brace expansion to create `report1.txt` to `report4.txt` plus `report-final.txt`. Use a wildcard to copy only the numbered `.txt` files into `pattern-backup/numbered/`.",
       "hints": [
         "Use `touch report{1..4}.txt report-final.txt`.",
@@ -2933,7 +2933,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-001": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Display an entire file",
       "instructions": "Use `cat` to display `inspect/colors.txt` and save the same contents to `cat-copy.txt`.",
       "hints": [
@@ -2980,7 +2980,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-002": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Number file lines with cat",
       "instructions": "Use `cat -n` on `inspect/colors.txt` and save the numbered output to `numbered-colors.txt`.",
       "hints": [
@@ -3035,7 +3035,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-003": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Identify file types",
       "instructions": "Run `file` on `inspect/colors.txt`, `inspect/empty.bin`, and the directory `inspect/`. Save the report to `file-types.txt`.",
       "hints": [
@@ -3092,7 +3092,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-004": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Inspect the first lines",
       "instructions": "Use `head -n 3` on `inspect/colors.txt` and save the result to `first-three.txt`.",
       "hints": [
@@ -3139,7 +3139,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-005": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Inspect the last lines",
       "instructions": "Use `tail -n 2` on `inspect/colors.txt` and save the result to `last-two.txt`.",
       "hints": [
@@ -3186,7 +3186,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-006": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Use tail from a chosen line",
       "instructions": "Use `tail -n +4` on `inspect/colors.txt` and save the result to `from-fourth.txt`.",
       "hints": [
@@ -3233,7 +3233,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-007": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Inspect file metadata",
       "instructions": "Run `stat inspect/colors.txt` and save the report to `colors-stat.txt`.",
       "hints": [
@@ -3288,7 +3288,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-008": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Extract selected stat fields",
       "instructions": "Use `stat -c` to save the inode, byte size and hard-link count of `inspect/colors.txt` in `stat-fields.txt`, one field per line.",
       "hints": [
@@ -3345,7 +3345,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-009": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Count lines, words and bytes",
       "instructions": "Use `wc` on `inspect/words.txt` and save the output to `word-counts.txt`.",
       "hints": [
@@ -3400,7 +3400,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-010": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Use a pager safely",
       "instructions": "Open `inspect/colors.txt` with `less`, then with `more`. In this browser simulation both viewers print the file and return immediately; pager navigation keys such as Space and `q` are not interactive. Then append the line count from `wc -l` and the detected type from `file` to `pager-notes.txt`.",
       "hints": [
@@ -3508,7 +3508,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-011": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Build a file inspection summary",
       "instructions": "Create `inspection-report.txt` with four lines about `inspect/colors.txt`: the filename, the file type reported by `file`, the byte size reported by `stat -c %s`, and the line count reported by `wc -l`. Use the commands separately and append each result to the report. Do not use shell loops or conditional statements.",
       "hints": [
@@ -3598,7 +3598,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s04-012": {
-      "category": "Section 04 — Viewing and inspecting files",
+      "category": "Section 04: Viewing and inspecting files",
       "title": "Build a file-inspection report",
       "instructions": "Create `inspection-decisions.txt` by appending real command output in this order: display `inspect/colors.txt` with `cat`, save its first two lines with `head`, save its last two lines with `tail`, append its byte size with `stat -c %s`, and append its detected type with `file`.",
       "hints": [
@@ -3699,7 +3699,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-001": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Create nested directories with mkdir -p",
       "instructions": "Create the path `ops-new/year1/term1/lab` in one command.",
       "hints": [
@@ -3749,7 +3749,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-002": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Create several empty files with touch",
       "instructions": "Use one `touch` command to create `todo.txt`, `ideas.txt`, and `draft.txt` inside `ops-new/notes/`.",
       "hints": [
@@ -3823,7 +3823,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-003": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Move a file into a work directory",
       "instructions": "Move `ops/inbox/brief.txt` into `ops/work/brief.txt`. Do not copy it; its original location should no longer exist.",
       "hints": [
@@ -3887,7 +3887,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-004": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Copy a file and keep its source",
       "instructions": "Copy `ops/inbox/checklist.txt` into `ops/work/copies/`. Keep the source file unchanged.",
       "hints": [
@@ -3959,7 +3959,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-005": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Rename a file with mv",
       "instructions": "Rename `ops/work/draft.txt` to `ops/work/final.txt`.",
       "hints": [
@@ -4023,7 +4023,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-006": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Remove one file with rm",
       "instructions": "Remove `ops/inbox/remove.tmp`. Do not remove the whole inbox directory.",
       "hints": [
@@ -4072,7 +4072,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-007": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Remove only an empty directory",
       "instructions": "Remove `ops/empty-dir` with `rmdir`. Leave `ops/` and its other contents in place.",
       "hints": [
@@ -4127,7 +4127,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-008": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Copy an entire directory recursively",
       "instructions": "Copy `ops/inbox` to `ops/inbox-backup` using recursive copy. All source files should remain in the original inbox.",
       "hints": [
@@ -4205,7 +4205,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-009": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Use verbose moves and multiple sources",
       "instructions": "Move `ops/inbox/brief.txt` and `ops/inbox/checklist.txt` into a new `ops/archive/` directory using one `mv -v` command.",
       "hints": [
@@ -4301,7 +4301,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-010": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Practise safe interactive deletion",
       "instructions": "Use `rm -i` on a disposable file `ops/safe-delete.tmp`, confirm its removal when prompted, and leave all other files untouched.",
       "hints": [
@@ -4361,8 +4361,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-011": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
-      "title": "Section 05 integration — organise a mini project",
+      "category": "Section 05: Creating, copying, moving and deleting",
+      "title": "Section 05 integration: organise a mini project",
       "instructions": "Create `organised-project/{src,docs,backup}`. Create `src/main.txt` and `docs/readme.txt`, write useful contents, copy the readme into backup, rename `main.txt` to `app.txt`, and remove a temporary file named `src/scratch.tmp`.",
       "hints": [
         "Use `mkdir -p` to create the tree.",
@@ -4510,7 +4510,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s05-012": {
-      "category": "Section 05 — Creating, copying, moving and deleting",
+      "category": "Section 05: Creating, copying, moving and deleting",
       "title": "Practise a safe deletion sequence",
       "instructions": "Create `ops/safe-delete.tmp` and an empty directory `ops/empty-delete-dir/`. Inspect `ops/` with `ls -la`, remove only `safe-delete.tmp` with `rm -i` after confirming `y`, then remove `empty-delete-dir/` with `rmdir`. Leave the pre-existing `ops/` contents untouched.",
       "hints": [
@@ -4624,7 +4624,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-001": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Print text with echo",
       "instructions": "Use `echo` to create `greeting.txt` containing `Welcome to text processing`.",
       "hints": ["`echo` prints text.", "Redirect with `>`."],
@@ -4662,7 +4662,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-002": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Build an exact multi-line text file with echo",
       "instructions": "Create `formatted.txt` with exactly three lines: `Name: Ada`, `Course: Linux`, and `Status: Ready`. Use `echo` with one overwrite followed by two appends.",
       "hints": [
@@ -4727,7 +4727,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-003": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Extract fields from a CSV file",
       "instructions": "Use `cut -d, -f1,3` on `textlab/people.csv` and save the names and scores to `names-scores.csv`.",
       "hints": [
@@ -4775,7 +4775,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-004": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Extract fields from colon-separated data",
       "instructions": "Use `cut -d: -f1,3` on `textlab/colon.txt` and save the result to `colon-fields.txt`.",
       "hints": [
@@ -4823,7 +4823,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-005": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Sort text alphabetically",
       "instructions": "Sort `textlab/fruits.txt` and save the result to `fruits-sorted.txt`.",
       "hints": [
@@ -4871,7 +4871,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-006": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Sort numbers numerically",
       "instructions": "Use `sort -n` on `textlab/numbers.txt` and save to `numbers-sorted.txt`.",
       "hints": [
@@ -4919,7 +4919,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-007": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Remove duplicates with sort and uniq",
       "instructions": "Use `sort textlab/fruits.txt | uniq` to save each distinct fruit once in `unique-fruits.txt`.",
       "hints": [
@@ -4987,7 +4987,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-008": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Count repeated lines",
       "instructions": "Use `sort textlab/fruits.txt | uniq -c` and save the counts to `fruit-counts.txt`.",
       "hints": [
@@ -5063,7 +5063,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-009": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Translate characters with tr",
       "instructions": "Convert the contents of `textlab/colon.txt` to uppercase with `tr 'a-z' 'A-Z'` and save it to `uppercase.txt`.",
       "hints": [
@@ -5111,7 +5111,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-010": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Delete and squeeze characters with tr",
       "instructions": "Use `tr -d` with a colon delete set to remove colons from `textlab/colon.txt`, then use `tr -s` with a space squeeze set on a second sample file. Save both results.",
       "hints": [
@@ -5191,7 +5191,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-011": {
-      "category": "Section 06 — Text processing foundations",
+      "category": "Section 06: Text processing foundations",
       "title": "Number lines and compare files",
       "instructions": "Run `nl` on `textlab/fruits.txt` and save the result to `numbered-fruits.txt`. Create `expected-fruits.txt` with the same content as `fruits.txt`, then compare with `diff` and save the comparison output to `diff-report.txt`.",
       "hints": [
@@ -5279,8 +5279,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s06-012": {
-      "category": "Section 06 — Text processing foundations",
-      "title": "Section 06 integration — prepare a clean roster",
+      "category": "Section 06: Text processing foundations",
+      "title": "Section 06 integration: prepare a clean roster",
       "instructions": "From `textlab/people.csv`, extract the department field, sort it, count each department, and save the report to `department-counts.txt`. Also use `tee` to display and save the sorted department list to `departments-sorted.txt`.",
       "hints": [
         "The department is field 2.",
@@ -5397,7 +5397,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-001": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Redirect standard output with overwrite",
       "instructions": "Use `date +%F > iolab/run-date.txt`. The file should contain the current date in ISO format.",
       "hints": [
@@ -5450,7 +5450,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-002": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Append output instead of overwriting",
       "instructions": "Write `first run` and then append `second run` to `iolab/history.txt` using `>` followed by `>>`.",
       "hints": [
@@ -5508,7 +5508,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-003": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Redirect standard error",
       "instructions": "Run a harmless command that tries to list a guaranteed missing path, and redirect only its error stream to `iolab/error.log`. Keep normal output separate.",
       "hints": [
@@ -5563,7 +5563,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-004": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Discard error output with /dev/null",
       "instructions": "Run `ls` against the guaranteed missing path `iolab/no-such-directory` and redirect only stderr to `/dev/null`. Then save a normal listing of `iolab/` to `iolab/null-note.txt`.",
       "hints": [
@@ -5638,7 +5638,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-005": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Redirect input from a file",
       "instructions": "Use `sort < iolab/unsorted.txt` and redirect the result to `iolab/sorted-from-stdin.txt`.",
       "hints": [
@@ -5683,7 +5683,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-006": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Pipe output into a counting command",
       "instructions": "Count the entries in `iolab/` with `ls iolab | wc -l` and save the count to `iolab/entry-count.txt`.",
       "hints": [
@@ -5756,7 +5756,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-007": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Use tee to save and continue a pipeline",
       "instructions": "Run `ls -l iolab | tee iolab/listing.txt | wc -l` so the listing is saved while its lines continue to the counter. Save the count in `iolab/listing-line-count.txt`.",
       "hints": [
@@ -5856,7 +5856,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-008": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Append through tee",
       "instructions": "Use `echo` to create `iolab/tee-input.txt` with the lines `first` and `second`. Then use `cat` to send that file through `tee -a` into `iolab/tee-log.txt`. The log must contain both lines in the same order.",
       "hints": [
@@ -5956,7 +5956,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-009": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Capture stdout and stderr together",
       "instructions": "Run one successful and one failing command in a grouped command sequence, redirecting both stdout and stderr to `iolab/all-output.log`. The file must exist and contain the text `expected failure` from the intentional error message or a note you append afterwards.",
       "hints": [
@@ -6022,7 +6022,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-010": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Keep output streams separate",
       "instructions": "Run `ls iolab` with stdout redirected to `iolab/normal.txt` and a missing-directory lookup with stderr redirected to `iolab/errors.txt`.",
       "hints": [
@@ -6103,7 +6103,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-011": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
+      "category": "Section 07: Standard streams, redirection and pipelines",
       "title": "Avoid overwriting a file while sorting",
       "instructions": "Create `iolab/source.txt`, then sort it into a different file named `iolab/source.sorted.txt`. Confirm the source still contains its original unsorted rows.",
       "hints": [
@@ -6191,8 +6191,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s07-012": {
-      "category": "Section 07 — Standard streams, redirection and pipelines",
-      "title": "Section 07 integration — create an auditable pipeline",
+      "category": "Section 07: Standard streams, redirection and pipelines",
+      "title": "Section 07 integration: create an auditable pipeline",
       "instructions": "Build a pipeline that takes `textlab`-style sample names from `iolab/people.txt`, sorts them, removes duplicates, numbers the remaining lines, and writes the result to `iolab/audit.txt` while also showing it in the terminal. Use `tee` at the end.",
       "hints": [
         "The pipeline should be `sort | uniq | nl | tee ...`.",
@@ -6296,7 +6296,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-001": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Create a symbolic link",
       "instructions": "Create `linklab/shortcut.txt` as a symbolic link to `linklab/original.txt`. Use `ls -l` to inspect it and save the listing to `symbolic-listing.txt`.",
       "hints": [
@@ -6369,7 +6369,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-002": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Create a hard link",
       "instructions": "Create `linklab/hard-copy.txt` as a hard link to `linklab/original.txt`. Use `ls -li` to record both inode numbers in `hard-inodes.txt`.",
       "hints": [
@@ -6442,7 +6442,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-003": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Compare inode and link counts",
       "instructions": "Use `stat -c` to write the link count of `linklab/original.txt` to `hard-link-count.txt` after the hard link has been created.",
       "hints": [
@@ -6491,7 +6491,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-004": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Demonstrate a symbolic link to a directory",
       "instructions": "A guide file is already prepared at `linklab/docs/guide.txt`. Create a symbolic link `linklab/docs-shortcut` pointing to `linklab/docs`. Confirm the guide is reachable through the shortcut.",
       "hints": [
@@ -6538,7 +6538,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-005": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Observe what happens when a symlink target is removed",
       "instructions": "Create `linklab/temporary.txt`, create `linklab/dangling.txt` as a symbolic link to it, then remove the target. The symbolic link itself should remain, even though reading through it fails. Save `ls -l` output to `dangling-link-listing.txt`.",
       "hints": [
@@ -6628,7 +6628,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-006": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Show that a hard link survives source-name removal",
       "instructions": "Create a hard link named `linklab/kept-name.txt` to `linklab/original.txt`, remove the original name, and verify the remaining name still contains `original data`.",
       "hints": [
@@ -6693,7 +6693,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-007": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Use a relative symbolic-link target",
       "instructions": "From `linklab/links/`, create a relative symbolic link `notes-link.txt` pointing to `../original.txt`. Verify that reading through the link shows the original content.",
       "hints": [
@@ -6739,7 +6739,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-008": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Inspect a link with ls and stat",
       "instructions": "Record `ls -li` and `stat` for both a hard link and a symbolic link in `link-comparison.txt`.",
       "hints": [
@@ -6829,7 +6829,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-009": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Use ln -s -t to choose a target directory",
       "instructions": "Create `linklab/shortcut-dir/`, then use `ln -s -t` to place a symbolic link named `original.txt` inside it, pointing to `linklab/original.txt`.",
       "hints": [
@@ -6888,7 +6888,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-010": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Find all names sharing an inode",
       "instructions": "Create a hard link, obtain the original file inode with `stat -c %i`, and use `find . -inum` with command substitution to save all matching names to `same-inode-names.txt`.",
       "hints": [
@@ -6954,7 +6954,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-011": {
-      "category": "Section 08 — Inodes and hard/soft links",
+      "category": "Section 08: Inodes and hard/soft links",
       "title": "Compare multiple names for one inode",
       "instructions": "Use `ln` to create two different hard-link names for `linklab/original.txt`. Run `ls -li` on the original and both new names, then save the inode listing to `hard-link-limits.txt`.",
       "hints": [
@@ -7031,8 +7031,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s08-012": {
-      "category": "Section 08 — Inodes and hard/soft links",
-      "title": "Section 08 integration — repair a shared notes folder",
+      "category": "Section 08: Inodes and hard/soft links",
+      "title": "Section 08 integration: repair a shared notes folder",
       "instructions": "The `linklab/share/` directory is already prepared. Create `linklab/share/notes.txt`, add a hard link `notes-backup.txt` in the same directory, and add a relative symbolic link `latest.txt` to `notes.txt`. Remove the original `notes.txt` name and check which link still resolves. Save the output of `ls -li` to `linklab/share/link-report.txt`.",
       "hints": [
         "The hard-link backup should continue to work.",
@@ -7144,7 +7144,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-001": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find a file by exact name",
       "instructions": "Use `find findlab -name tiny.txt` and save the matching path to `find-exact.txt`.",
       "hints": [
@@ -7196,7 +7196,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-002": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find by a quoted wildcard",
       "instructions": "Use `find findlab -name \"*.txt\"` to list matching files recursively. Save the result to `find-text-files.txt`.",
       "hints": [
@@ -7248,7 +7248,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-003": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Use case-insensitive name matching",
       "instructions": "Find all `.txt` files regardless of extension case with `-iname \"*.txt\"` and save to `find-case-insensitive.txt`.",
       "hints": [
@@ -7300,7 +7300,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-004": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Filter by file type",
       "instructions": "Use `find findlab -type f` and `find findlab -type d` to save regular files and directories to separate reports.",
       "hints": ["`f` means regular file.", "`d` means directory."],
@@ -7369,7 +7369,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-005": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find small files by size",
       "instructions": "Use `find findlab -type f -size -1k` to identify files whose size, rounded up to 1-KiB units, is below one unit. In this lab that means the zero-byte `empty.dat`; short non-empty files still round up to one 1-KiB unit.",
       "hints": [
@@ -7422,7 +7422,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-006": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find files above a size threshold",
       "instructions": "Use `find findlab -type f -size +1c` to find files larger than one byte and save the result.",
       "hints": [
@@ -7474,7 +7474,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-007": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find files modified recently",
       "instructions": "Use `find findlab -type f -mmin -10` to list files modified less than ten minutes ago.",
       "hints": [
@@ -7526,7 +7526,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-008": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find files by owner and group",
       "instructions": "Use `find findlab -user student` and `find findlab -group student` to save matching entries in separate reports.",
       "hints": [
@@ -7598,7 +7598,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-009": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Find symbolic links",
       "instructions": "`findlab/tiny-link` is already a symbolic link. Create a second link named `findlab/shortcut.txt` pointing to `tiny.txt`, then run `find findlab -type l` and save the results to `links-found.txt`. The report must contain both links.",
       "hints": [
@@ -7664,7 +7664,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-010": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Combine tests with AND and OR",
       "instructions": "Use `find` to list regular files whose names end in `.txt`, then a second command to list either `.dat` or `.TXT` names. Save both result sets.",
       "hints": [
@@ -7754,7 +7754,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-011": {
-      "category": "Section 09 — Searching with find",
+      "category": "Section 09: Searching with find",
       "title": "Use find with a safe action",
       "instructions": "First preview files matching `*.tmp` with `-print`. Then create a temporary `.tmp` file and use `-delete` only for that exact pattern inside `findlab/scratch/`. The pre-existing `keep.log` is a safety decoy and must remain.",
       "hints": [
@@ -7852,8 +7852,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s09-012": {
-      "category": "Section 09 — Searching with find",
-      "title": "Section 09 integration — find and archive candidates",
+      "category": "Section 09: Searching with find",
+      "title": "Section 09 integration: find and archive candidates",
       "instructions": "Search `findlab/` for regular `.txt` files, save the list to `txt-candidates.txt`, and use `find ... -exec cp` to copy matching files into `findlab/collected/`. Do not use `-delete`.",
       "hints": [
         "Use `-type f -name \"*.txt\" -print` to preview.",
@@ -7949,7 +7949,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-001": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Inspect your own identity",
       "instructions": "Run `whoami`, `id`, and `groups`. Save the outputs to `account-lab/current-user.txt`, `account-lab/current-id.txt`, and `account-lab/current-groups.txt`.",
       "hints": [
@@ -8059,7 +8059,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-002": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Create a dedicated group",
       "instructions": "Use `sudo groupadd oslearn_design` to create a new group. Then save the group record from `/etc/group` by selecting its name and GID fields with `cut` into `account-lab/design-group.txt`.",
       "hints": [
@@ -8121,7 +8121,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-003": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Create a regular user with a home",
       "instructions": "Create user `oslearn_mina` with a home directory and Bash as the login shell. Use `sudo useradd -m -s /bin/bash oslearn_mina` and save the new home directory listing.",
       "hints": [
@@ -8189,7 +8189,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-004": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Create a user with a specified home and comment",
       "instructions": "Create user `oslearn_lee` with home `/home/oslearn_lee`, a comment `Lee Learner`, and shell `/bin/bash`. Ensure its home is created.",
       "hints": [
@@ -8257,7 +8257,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-005": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Add a user to supplementary groups",
       "instructions": "Add `oslearn_alex` to `oslearn_ops` without removing their existing supplementary groups. Save `id oslearn_alex` to `account-lab/alex-groups.txt`.",
       "hints": [
@@ -8319,7 +8319,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-006": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Change the primary group",
       "instructions": "Change `oslearn_alex` primary group to `oslearn_ops` using `usermod -g`. Save the resulting `id` output.",
       "hints": [
@@ -8381,7 +8381,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-007": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Modify a group name",
       "instructions": "Rename `oslearn_team` to `oslearn_learners` with `groupmod -n`. Save the result of a group lookup to `account-lab/renamed-group.txt`.",
       "hints": [
@@ -8443,7 +8443,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-008": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Change a group numeric ID",
       "instructions": "Create group `oslearn_gid_demo` with a chosen unused GID (for example 2458), then change its GID to another unused value (for example 2459) with `groupmod -g`. Save the group record.",
       "hints": [
@@ -8516,7 +8516,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-009": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Start a shell with a different active group",
       "instructions": "Ensure `oslearn_alex` belongs to `oslearn_ops`, then use `newgrp oslearn_ops` to start a shell with that active group. Create `account-lab/newgrp-file.txt` from that shell and return with `exit`.",
       "hints": [
@@ -8625,7 +8625,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-010": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Delete a disposable user",
       "instructions": "Create the disposable account `oslearn_temp` with a home directory using `useradd -m`. Confirm the account with `id oslearn_temp`, then remove it and its home directory with `userdel -r oslearn_temp`. Finally create `account-lab/deletion-result.txt` containing `oslearn_temp and its home directory removed`.",
       "hints": [
@@ -8726,7 +8726,7 @@
       "explanation": "The grader checks the completion note and the final /home directory entries. The setup creates the student and oslearn_alex home directories; the expected listing confirms oslearn_temp no longer has a home directory."
     },
     "os-learning-s10-011": {
-      "category": "Section 10 — Users and groups",
+      "category": "Section 10: Users and groups",
       "title": "Delete a disposable group",
       "instructions": "Create an unused group `oslearn_temp_group`, then remove it with `groupdel`. Save a note that the group has been removed.",
       "hints": [
@@ -8825,8 +8825,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s10-012": {
-      "category": "Section 10 — Users and groups",
-      "title": "Section 10 integration — build a team account",
+      "category": "Section 10: Users and groups",
+      "title": "Section 10 integration: build a team account",
       "instructions": "Create group `oslearn_project_team`, then create `oslearn_writer` with a home, Bash shell, and `oslearn_project_team` as its primary group. Add the user to `oslearn_ops` as a supplementary group. Save `id oslearn_writer` to `account-lab/project-writer.txt`.",
       "hints": [
         "Create the group before creating the user.",
@@ -8915,7 +8915,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-001": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Inspect password status",
       "instructions": "Use `sudo passwd -S oslearn_pass` and save the status report to `password-lab/status.txt`.",
       "hints": [
@@ -8970,7 +8970,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-002": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Set a lab password with passwd",
       "instructions": "Use `sudo passwd oslearn_pass` to set a new lab-only password for the disposable account. Do not reuse a personal password. Save a note in `password-lab/passwd-note.txt` after the command completes.",
       "hints": [
@@ -9042,7 +9042,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-003": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Set and verify a disposable password with chpasswd",
       "instructions": "Use `echo \"oslearn_pass:LabOnly123!\" | sudo chpasswd` to set the test account password. Then run `sudo passwd -S oslearn_pass` and save the status output to `password-lab/chpasswd-note.txt`.",
       "hints": [
@@ -9140,7 +9140,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-004": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Inspect password aging information",
       "instructions": "Run `sudo chage -l oslearn_pass` and save the output to `password-lab/aging-before.txt`.",
       "hints": [
@@ -9197,7 +9197,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-005": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Set password maximum age and warning",
       "instructions": "Set the test account password maximum age to 60 days and warning period to 7 days using `chage -M 60 -W 7`. Then save the new `chage -l` report.",
       "hints": [
@@ -9265,7 +9265,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-006": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Set minimum and inactivity days",
       "instructions": "Configure the lab user with minimum password age 1 day, maximum 45 days, warning 7 days, and inactivity 14 days after expiry.",
       "hints": [
@@ -9333,7 +9333,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-007": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Force a password change at next login",
       "instructions": "Use `sudo chage -d 0 oslearn_pass` to set the last password change date to zero, then record the new aging details.",
       "hints": [
@@ -9401,7 +9401,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-008": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Set an account expiry date",
       "instructions": "Set the disposable account expiry date to `2027-12-31` using `chage -E`. Then capture the account aging report.",
       "hints": [
@@ -9469,7 +9469,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-009": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Run one command as another user",
       "instructions": "Use `sudo -u oslearn_pass whoami` and save the output to `password-lab/run-as-user.txt`.",
       "hints": [
@@ -9518,7 +9518,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-010": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Compare working directories with su and su -",
       "instructions": "Run `pwd` as `oslearn_pass` with `su oslearn_pass -c 'pwd'`, then run it in a login shell with `su - oslearn_pass -c 'pwd'`. Save the two outputs in that order to `password-lab/su-note.txt`.",
       "hints": [
@@ -9581,7 +9581,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-011": {
-      "category": "Section 11 — Passwords, user switching and sudo",
+      "category": "Section 11: Passwords, user switching and sudo",
       "title": "Validate sudoers safely",
       "instructions": "Use `sudo visudo -c` to check the current sudoers configuration. Save the command output to `password-lab/visudo-note.txt`. Do not edit the main sudoers file.",
       "hints": [
@@ -9636,8 +9636,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s11-012": {
-      "category": "Section 11 — Passwords, user switching and sudo",
-      "title": "Section 11 integration — configure a safe lab account",
+      "category": "Section 11: Passwords, user switching and sudo",
+      "title": "Section 11 integration: configure a safe lab account",
       "instructions": "For the disposable `oslearn_pass` account, verify it exists, set a lab password using `chpasswd`, set a 90-day maximum age and 7-day warning, then save `id` and `chage -l` output in separate files. Do not use a personal password.",
       "hints": [
         "Use `id` to verify the account.",
@@ -9771,7 +9771,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-001": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Inspect permission metadata",
       "instructions": "Run `ls -l perm-lab/shared/readme.txt` and `stat -c '%A %a %U %G %n' perm-lab/shared/readme.txt`, saving both outputs to `permission-string.txt`. Then run the same two commands on `perm-lab/collab/report.txt` and save the outputs to `permission-reading.txt`.",
       "hints": [
@@ -9880,7 +9880,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-002": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Set ordinary file permissions in octal",
       "instructions": "Set `perm-lab/shared/readme.txt` to mode `640` and verify with `stat` or `ls -l`.",
       "hints": [
@@ -9931,7 +9931,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-003": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Make a private file",
       "instructions": "Set `perm-lab/private/key.txt` to mode `600` so only its owner can read and write it.",
       "hints": [
@@ -9982,7 +9982,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-004": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Set a directory mode",
       "instructions": "Set `perm-lab/shared/` to `755`, allowing everyone to list and traverse it while only the owner can modify its entries.",
       "hints": [
@@ -10033,7 +10033,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-005": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Change permissions symbolically",
       "instructions": "Use symbolic chmod to add execute permission for the owner to `perm-lab/runme.sh` and remove write permission from others. The final mode should be `744`.",
       "hints": [
@@ -10087,7 +10087,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-006": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Change a file group with chgrp",
       "instructions": "Change the group owner of `perm-lab/collab/report.txt` to `oslearn_permteam` with `chgrp`. Then save `ls -l` output to `perm-lab/chgrp-result.txt`.",
       "hints": [
@@ -10167,7 +10167,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-007": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Change owner and group with chown",
       "instructions": "Use `sudo chown oslearn_owner:oslearn_permteam` on `perm-lab/collab/report.txt`, then save `ls -l` output to `perm-lab/chown-result.txt`.",
       "hints": [
@@ -10253,7 +10253,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-008": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Change only the group with chown",
       "instructions": "Use `sudo chown :oslearn_permteam` on `perm-lab/shared/readme.txt`, leaving its owner unchanged. Save the resulting `ls -l` output to `perm-lab/group-only-result.txt`.",
       "hints": [
@@ -10339,7 +10339,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-009": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Understand the umask",
       "instructions": "Run `umask` and `umask -S`, saving the outputs in `umask-numeric.txt` and `umask-symbolic.txt`. Then set `umask 0027` and create a new file and directory.",
       "hints": [
@@ -10455,7 +10455,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-010": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Create a collaborative SGID directory",
       "instructions": "Set `perm-lab/collab/` group to `oslearn_permteam` and mode to `2775`. Then create `collab/new-report.txt` and inspect its group.",
       "hints": [
@@ -10566,7 +10566,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-011": {
-      "category": "Section 12 — Linux permissions and ownership",
+      "category": "Section 12: Linux permissions and ownership",
       "title": "Set a sticky shared directory",
       "instructions": "Create `perm-lab/dropbox/`, set its mode to `1777`, and create one file inside it.",
       "hints": [
@@ -10647,8 +10647,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s12-012": {
-      "category": "Section 12 — Linux permissions and ownership",
-      "title": "Section 12 integration — prepare a team workspace",
+      "category": "Section 12: Linux permissions and ownership",
+      "title": "Section 12 integration: prepare a team workspace",
       "instructions": "Build `team-workspace/` containing `private/`, `shared/`, and `drop/`. Set `private/` to `700`, a private file to `600`, `shared/` to `2775`, and `drop/` to `1777`. Set the group of `shared/` to `oslearn_permteam` and use `umask 0007` before creating `shared/team.txt`.",
       "hints": [
         "Create the group and directories before applying modes.",
@@ -10832,7 +10832,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-001": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Create a plain tar archive",
       "instructions": "Create `archlab/project.tar` containing the `archlab/source/` directory. Use `tar -cf`.",
       "hints": [
@@ -10888,7 +10888,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-002": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Create a gzip-compressed tarball",
       "instructions": "Create `archlab/project.tar.gz` using `tar -czf`.",
       "hints": [
@@ -10944,7 +10944,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-003": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Create bzip2 and xz archives",
       "instructions": "Create `project.tar.bz2` with `-j` and `project.tar.xz` with `-J`.",
       "hints": [
@@ -11028,7 +11028,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-004": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "List archive contents before extraction",
       "instructions": "Use `tar -tf archlab/project.tar.gz` and save the member list to `archive-members.txt`. Do not extract yet.",
       "hints": [
@@ -11085,7 +11085,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-005": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Inspect verbose archive metadata",
       "instructions": "Use `tar -tvf` on `archlab/project.tar` and save the detailed listing to `archive-details.txt`.",
       "hints": [
@@ -11142,7 +11142,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-006": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Extract into a chosen directory",
       "instructions": "Extract `archlab/project.tar.gz` into `archlab/restore/` using `tar -xzf` and `-C`.",
       "hints": [
@@ -11219,7 +11219,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-007": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Use tar to archive from a chosen base",
       "instructions": "Create `archlab/docs-only.tar` containing only the `docs/` directory from the source tree. Use `-C` to choose the base path so the archive stores a clean relative path.",
       "hints": [
@@ -11275,7 +11275,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-008": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Preserve and verify file metadata",
       "instructions": "Create a tarball from `archlab/source/`, extract it into `archlab/restore-meta/`, and compare the mode of the restored script with the original.",
       "hints": [
@@ -11354,7 +11354,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-009": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Create an archive containing one selected file",
       "instructions": "Create `archlab/readme-only.tar` containing only `README.txt` from `archlab/source/`. Use `tar -C` so the archive stores the member as `README.txt`, not as a long absolute or home-directory path. Save the member listing to `archlab/readme-only-members.txt`.",
       "hints": [
@@ -11430,7 +11430,7 @@
       "explanation": "The grader checks that the archive exists and that its listing contains exactly the selected relative member path."
     },
     "os-learning-s13-010": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Archive selected files and restore them",
       "instructions": "Create `archlab/selected-files.tar` containing `README.txt` and `docs/install.txt` from `archlab/source/`. Create `archlab/selected-restore/`, extract the archive there with `tar -xf` and `-C`, and verify that both files are present.",
       "hints": [
@@ -11525,8 +11525,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s13-011": {
-      "category": "Section 13 — Archives and extraction",
-      "title": "Section 13 integration — package, restore and compare a project",
+      "category": "Section 13: Archives and extraction",
+      "title": "Section 13 integration: package, restore and compare a project",
       "instructions": "Create a gzip archive at `archlab/final-project.tgz` using `tar -C archlab source` so the archive contains a top-level `source/` directory. List its members, create `archlab/final-restore/`, and extract the archive there. Use `cp` to copy the restored `README.txt` to `archlab/final-readme.txt`, then use `diff` to compare the original and copied README files.",
       "hints": [
         "Create with `tar -czf archlab/final-project.tgz -C archlab source`, then list with `tar -tf archlab/final-project.tgz`.",
@@ -11671,7 +11671,7 @@
       "explanation": "The grader verifies the archive, one restored member, and the copied README contents."
     },
     "os-learning-s13-012": {
-      "category": "Section 13 — Archives and extraction",
+      "category": "Section 13: Archives and extraction",
       "title": "Inspect and restore an archive safely",
       "instructions": "Create `archlab/archive-safety.tar` from `archlab/source/`. Inspect its members with `tar -tvf`, saving the detailed listing to `archlab/archive-safety.txt`. Create `archlab/safe-restore/`, then extract the archive there with `tar -xf` and `-C`.",
       "hints": [
@@ -11784,7 +11784,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-001": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect the root of the filesystem",
       "instructions": "Use `ls -la /` to save the root-directory listing to `fsmap/root-listing.txt`. Then use `stat -c '%A %a %U:%G %n' /` and save the root directory metadata to `fsmap/root-note.txt`.",
       "hints": [
@@ -11866,7 +11866,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-002": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect system configuration directories",
       "instructions": "Use `ls -ld /etc /home /root /var /tmp /run /dev /boot /usr/share/man /usr/share/doc` and save the listing to `fsmap/system-directories.txt`.",
       "hints": [
@@ -11922,7 +11922,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-003": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Read the passwd file format",
       "instructions": "Use `cat /etc/passwd` to inspect the user database, then use `cut -d: -f1,3,6,7 /etc/passwd` to save usernames, UIDs, home directories and shells into `fsmap/passwd-fields.txt`.",
       "hints": [
@@ -11998,7 +11998,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-004": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect group records",
       "instructions": "Use `cut -d: -f1,3,4 /etc/group` to save group names, GIDs and supplementary members to `fsmap/group-fields.txt`.",
       "hints": [
@@ -12052,7 +12052,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-005": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect protected shadow-file metadata",
       "instructions": "Do not read `/etc/shadow`. Use `ls -l /etc/shadow` and `stat -c '%A %a %U %G' /etc/shadow` to inspect its metadata, and save both outputs to `fsmap/shadow-note.txt`.",
       "hints": [
@@ -12119,7 +12119,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-006": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Redirect unwanted error output",
       "instructions": "Run `ls /doesnotexist` with only stderr redirected to `/dev/null`. Then save a successful listing of `/dev` to `fsmap/null-note.txt`.",
       "hints": [
@@ -12195,7 +12195,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-007": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect installed documentation files",
       "instructions": "Use `ls -la /usr/share/doc` and `find /usr/share/doc -maxdepth 2 -type f -name 'README*'` to inspect installed documentation. Save both command outputs to `fsmap/doc-note.txt`.",
       "hints": [
@@ -12262,7 +12262,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-008": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect the temporary directory",
       "instructions": "Use `ls -ld /tmp` and record its permission mode with `stat -c %a /tmp` in `fsmap/tmp-mode.txt`.",
       "hints": [
@@ -12337,7 +12337,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-009": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect runtime and variable-data directories",
       "instructions": "Use `ls -ld` and `stat -c '%A %U:%G %n'` on `/run`, `/var`, `/etc`, and `/dev`. Save the two sets of metadata to `fsmap/path-map.txt`.",
       "hints": [
@@ -12404,7 +12404,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-010": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect login defaults and skeleton files",
       "instructions": "Inspect `/etc/login.defs`, `/etc/default/useradd`, and `/etc/skel` with `file` and `ls`. Save the results in `fsmap/account-defaults.txt`.",
       "hints": [
@@ -12471,7 +12471,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-011": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Locate sudo policy files",
       "instructions": "Use `ls -ld /etc/sudoers /etc/sudoers.d` and save the paths and metadata to `fsmap/sudo-policy-locations.txt`. Do not edit either location in this exercise.",
       "hints": [
@@ -12527,7 +12527,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s14-012": {
-      "category": "Section 14 — Linux filesystem map and special files",
+      "category": "Section 14: Linux filesystem map and special files",
       "title": "Inspect standard filesystem locations",
       "instructions": "Run `ls -ld` on `/`, `/etc`, `/home`, `/root`, `/usr/bin`, `/var/log`, `/tmp`, `/run`, `/dev`, and `/boot`. Save the listing to `fsmap/system-reference.txt`, then append `df -h /` to record the filesystem containing the root directory.",
       "hints": [
@@ -12594,7 +12594,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-001": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Create a local shell variable",
       "instructions": "Set `LAB_NAME=student` and write its value to `envlab/local-value.txt`.",
       "hints": [
@@ -12652,7 +12652,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-002": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Export a variable to a child process",
       "instructions": "Set and export `LAB_GREETING=hello`, then run `bash -c` to print it from a child shell into `envlab/child-value.txt`.",
       "hints": [
@@ -12710,7 +12710,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-003": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Inspect the process environment",
       "instructions": "Run `env` and save its output to `envlab/environment.txt`. Also save the values of `HOME` and `USER` in a separate file.",
       "hints": [
@@ -12802,7 +12802,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-004": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Compare set with env",
       "instructions": "Create a local variable `LOCAL_ONLY=visible-in-set`, then save selected output from `set` and `env` to `envlab/set-output.txt` and `envlab/env-output.txt`. Observe that local shell variables appear in `set` but not necessarily in `env`.",
       "hints": [
@@ -12894,7 +12894,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-005": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Remove a variable with unset",
       "instructions": "Set `TEMP_VALUE=remove-me`, verify it with `echo`, then use `unset TEMP_VALUE`. Write `removed` to `envlab/unset-result.txt` after unsetting it.",
       "hints": [
@@ -12995,7 +12995,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-006": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Load variables with source",
       "instructions": "Use `source envlab/settings.sh` to load `LAB_GREETING`, then write its value to `envlab/source-result.txt`.",
       "hints": [
@@ -13053,7 +13053,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-007": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Create and inspect an alias",
       "instructions": "Create an alias `ll='ls -la'`, use `type ll` to inspect it, and save `alias` output in `envlab/aliases.txt`.",
       "hints": [
@@ -13141,7 +13141,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-008": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Remove an alias",
       "instructions": "Create the alias `showhome='pwd'`, inspect it with `type`, remove it with `unalias`, then save the final `type showhome` result (including its not-found message) to `envlab/unalias-result.txt`.",
       "hints": [
@@ -13240,7 +13240,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-009": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Inspect the PATH search order",
       "instructions": "Print `PATH` and save it to `envlab/path-before.txt`. Then prepend `$HOME/envlab/bin` to PATH and save the new value to `envlab/path-after.txt`.",
       "hints": [
@@ -13332,7 +13332,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-010": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Persist a setting in Bash configuration",
       "instructions": "Append `export LAB_FAVOURITE=terminal` to a lab-only `.bashrc` file under `envlab/`, then source it and save the value.",
       "hints": [
@@ -13416,7 +13416,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-011": {
-      "category": "Section 15 — Bash environment and shell customisation",
+      "category": "Section 15: Bash environment and shell customisation",
       "title": "Use bash login mode and exit",
       "instructions": "Start a child login shell with `bash -l`, run a harmless identity command, and return with `exit`. Create `envlab/login-shell-note.txt` in the parent shell.",
       "hints": [
@@ -13525,8 +13525,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s15-012": {
-      "category": "Section 15 — Bash environment and shell customisation",
-      "title": "Section 15 integration — construct a portable shell setup",
+      "category": "Section 15: Bash environment and shell customisation",
+      "title": "Section 15 integration: construct a portable shell setup",
       "instructions": "Create `envlab/profile.sh` using `echo` commands with `>` and `>>`. The script must export `EDITOR=vim` and `PAGER=cat`, create the alias `ll='ls -la'`, and prepend `$HOME/envlab/bin` to PATH. Source the script, then save the outputs of `type ll`, `echo \"$EDITOR\"`, `echo \"$PAGER\"`, and `echo \"$PATH\"` in `envlab/profile-check.txt`.",
       "hints": [
         "Write each script line with a separate `echo` command; use single quotes around lines that must keep `$HOME` and `$PATH` for later expansion.",
@@ -13683,7 +13683,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s16-001": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Open a file in Vim and save without changes",
       "instructions": "Open `vimlab/notes.txt` with `vim`, inspect it, and quit with `:q` without modifying it. Then create `vimlab/opened.txt` containing `Vim opened and closed cleanly`.",
       "hints": [
@@ -13752,7 +13752,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-002": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Insert text and save with wq",
       "instructions": "Open `vimlab/new-file.txt` in Vim, press `i`, enter the two lines `Vim practice` and `Saved successfully`, press Esc, then type `:wq`.",
       "hints": [
@@ -13815,7 +13815,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-003": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Save an edited file with :w",
       "instructions": "Edit `vimlab/notes.txt` in Vim and add a fourth line `Line four`. Save with `:w`, then quit with `:q`.",
       "hints": [
@@ -13878,7 +13878,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-004": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Save a second copy with :w newfile",
       "instructions": "Open `vimlab/notes.txt` and use `:w vimlab/notes-copy.txt` to save a copy under a new name. Quit without changing the original.",
       "hints": [
@@ -13933,7 +13933,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-005": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Navigate with h j k l",
       "instructions": "Open `vimlab/notes.txt` and practise moving left, down, up and right with `h`, `j`, `k`, and `l`. Then exit with `:q` and create a note listing the directions.",
       "hints": [
@@ -14006,7 +14006,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-006": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Search within a file",
       "instructions": "Open `vimlab/replace.txt`, search for `old` with `/old`, use `n` to move to the next match, then quit and create `vimlab/search-note.txt`.",
       "hints": [
@@ -14078,7 +14078,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-007": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Replace every matching word",
       "instructions": "Use Vim’s `:%s/old/new/g` command on `vimlab/replace.txt`. Save and verify the file now contains `new word`, `keep this line`, and `new word again`.",
       "hints": [
@@ -14133,7 +14133,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-008": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Delete a line and undo it",
       "instructions": "In Vim, open `vimlab/notes.txt`, delete the second line with `dd`, then undo with `u`. Quit without saving changes.",
       "hints": ["`dd` deletes the current line.", "`u` undoes the last edit."],
@@ -14185,7 +14185,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-009": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Copy and paste a line",
       "instructions": "Open `vimlab/notes.txt`, copy the first line with `yy`, move to the end, paste with `p`, save and quit. The first line should now also appear at the end.",
       "hints": [
@@ -14240,7 +14240,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-010": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Use visual selection",
       "instructions": "Open `vimlab/notes.txt`, enter linewise Visual mode with `V`, select two lines, and yank with `y`. Paste the copied text below the final line, then save.",
       "hints": [
@@ -14304,7 +14304,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-011": {
-      "category": "Section 16 — Editing configuration files with Vim",
+      "category": "Section 16: Editing configuration files with Vim",
       "title": "Quit without saving",
       "instructions": "Open `vimlab/notes.txt`, make a harmless edit, and leave with `:q!`. Verify the original file remains unchanged.",
       "hints": [
@@ -14359,8 +14359,8 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s16-012": {
-      "category": "Section 16 — Editing configuration files with Vim",
-      "title": "Section 16 integration — maintain a configuration note",
+      "category": "Section 16: Editing configuration files with Vim",
+      "title": "Section 16 integration: maintain a configuration note",
       "instructions": "Use Vim to edit `vimlab/admin-notes.txt` into a three-line checklist: `Inspect before editing`, `Save with :w`, and `Exit with :q`. Save the file and verify that all three lines are present in that order.",
       "hints": [
         "Use Insert mode to enter the text.",
@@ -14424,7 +14424,7 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s17-001": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Use built-in Bash help",
       "instructions": "Run `help cd` and `help echo` to inspect Bash built-ins. Save both help outputs, in that order, to `helplab/builtin-help.txt`.",
       "hints": [
@@ -14490,7 +14490,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-002": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Use a command quick-help option",
       "instructions": "Run `ls --help` and save the output to `helplab/ls-help.txt`. Also inspect `cp --help` and save it separately.",
       "hints": [
@@ -14571,7 +14571,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-003": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Inspect the hidden-file option in the ls manual",
       "instructions": "Run `man ls` and inspect the displayed synopsis and `-a` option. In this browser simulation, manual pages print directly to the terminal scrollback and return immediately; pager navigation keys such as `/` and `q` are not interactive. Then run `ls -la /home/student` and save the listing to `helplab/man-ls-note.txt`.",
       "hints": [
@@ -14643,7 +14643,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-004": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Capture both passwd manual sections",
       "instructions": "Save the output of `man -P cat 1 passwd` to `helplab/passwd-sections.txt`, then append the output of `man -P cat 5 passwd` to the same file.",
       "hints": [
@@ -14709,7 +14709,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-005": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Search manual descriptions with apropos",
       "instructions": "Use `apropos permission` to search manual-page titles and short descriptions. Save the result to `helplab/apropos-permission.txt`.",
       "hints": [
@@ -14762,7 +14762,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-006": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Use man keyword search and section filtering",
       "instructions": "Run `man -k directory` and `man -s 1 -k passwd`, saving the outputs to separate files.",
       "hints": [
@@ -14843,7 +14843,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-007": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Refresh the manual-page index",
       "instructions": "Run `sudo mandb` to rebuild the manual keyword database, then run `apropos chmod` and save its output.",
       "hints": [
@@ -14916,7 +14916,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-008": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Explore GNU Info documentation",
       "instructions": "Run `info coreutils` to inspect the bundled Coreutils summary. This browser simulation prints the topic immediately and returns to the shell; interactive Info-node navigation with Down, Enter, Left, and `q` is not implemented. Record the file-utility topic and example commands in `helplab/info-note.txt`.",
       "hints": [
@@ -14991,7 +14991,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-009": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Explore documentation with pinfo",
       "instructions": "Run `pinfo coreutils` to inspect the bundled Coreutils summary. The browser simulation prints the topic immediately and returns to the shell; it does not provide an interactive Info navigator. Then save a short reference to standard Info navigation keys in `helplab/pinfo-keys.txt`, clearly noting that those keys are not active in this simulation.",
       "hints": [
@@ -15058,7 +15058,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-010": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Inspect a command synopsis",
       "instructions": "Run `man ls` to inspect the `ls` manual synopsis. In this browser simulation, the manual prints directly to the terminal scrollback and returns immediately; no `q` pager command is needed. Then run `ls --help` and save its output to `helplab/synopsis.txt`.",
       "hints": [
@@ -15130,7 +15130,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-011": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Use type to distinguish built-ins and programs",
       "instructions": "Use `type` to inspect the command names `cd`, `printf`, and `ls`, and save the results in `helplab/type-report.txt`. This exercise only inspects how the shell resolves the names; do not run the `printf` command.",
       "hints": [
@@ -15200,7 +15200,7 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s17-012": {
-      "category": "Section 17 — Getting help and reading documentation",
+      "category": "Section 17: Getting help and reading documentation",
       "title": "Search permission and ownership documentation",
       "instructions": "Use `apropos permission` and `man -k ownership`, saving their outputs in that order to `helplab/research-answers.txt`. Also inspect `man chmod` and `man cp`; the bundled manual summaries print directly to the terminal scrollback and return immediately. Read the `-p` option in the displayed `cp` synopsis; no interactive pager search or quit keys are supported.",
       "hints": [
@@ -15306,8 +15306,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-001": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 01 — prepare and inspect an incoming delivery",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 01: prepare and inspect an incoming delivery",
       "instructions": "Use `pwd` and `ls -la` to inspect `capstone/incoming/`. Identify the CSV, brief and temporary file. Save `file` and `stat` information for the brief to `capstone/work/reports/brief-inspection.txt`.",
       "hints": [
         "Use `cd` or absolute paths to inspect the folder.",
@@ -15413,8 +15413,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-002": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 02 — clean the incoming directory",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 02: clean the incoming directory",
       "instructions": "Move `brief.txt` into `capstone/work/`, copy `hours.csv` into `capstone/work/`, rename the copied file to `team-hours.csv`, and remove `scratch.tmp`.",
       "hints": [
         "Use `mv` for the brief, `cp` plus `mv` for the CSV, and `rm` for the temporary file.",
@@ -15542,8 +15542,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-003": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 03 — produce a department summary",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 03: produce a department summary",
       "instructions": "Use `cut`, `sort`, and `uniq -c` on `capstone/work/team-hours.csv` to count team records by department. Save the report to `capstone/work/reports/department-counts.txt`.",
       "hints": [
         "Department is field two in the comma-separated file.",
@@ -15625,8 +15625,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-004": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 04 — calculate the hours ranking",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 04: calculate the hours ranking",
       "instructions": "Extract the third CSV field, sort it numerically in reverse order, and save it as `capstone/work/reports/hours-descending.txt`.",
       "hints": [
         "Use `cut -d, -f3`.",
@@ -15697,8 +15697,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-005": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 05 — create a linked read-only reference",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 05: create a linked read-only reference",
       "instructions": "Create a hard link to `capstone/work/brief.txt` inside `capstone/archive/brief-hardlink.txt` and a symbolic link `capstone/archive/brief-latest.txt` to the work copy. Set the original brief to mode `640`.",
       "hints": [
         "Hard link and symbolic link use `ln` with and without `-s`.",
@@ -15786,8 +15786,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-006": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 06 — find and collect reports",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 06: find and collect reports",
       "instructions": "Use `find` to locate every file whose name ends in lowercase `.txt` under `capstone/`, save the path list to `capstone/work/reports/text-files.txt`, and copy those matches into `capstone/archive/collected/` with `-exec cp --parents`. The hidden `.hidden.txt` is a valid match; `README.md`, `brief.txt.bak`, `hours.csv`, and `scratch.tmp` are not. Prune the collection directory and the output list so the exercise does not collect its own results.",
       "hints": [
         "Create `capstone/archive/collected/` before copying.",
@@ -15934,8 +15934,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-007": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 07 — archive the completed workspace",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 07: archive the completed workspace",
       "instructions": "Create a gzip tarball `capstone/archive/workspace.tgz` from `capstone/work/`. List its contents into `capstone/archive/workspace-members.txt`.",
       "hints": ["Use `tar -czf` to create.", "Use `tar -tf` to list."],
       "difficulty": "Medium",
@@ -16016,8 +16016,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-008": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 08 — create a secure team directory",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 08: create a secure team directory",
       "instructions": "Change the group of `capstone/work/reports/` to `oslearn_capstone`, set the directory to `2775`, set the current shell umask to `0007`, and create `team-summary.txt` inside it.",
       "hints": [
         "The SGID bit makes new files inherit the directory group.",
@@ -16128,8 +16128,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-009": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 09 — create an environment-driven report",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 09: create an environment-driven report",
       "instructions": "Set and export `CAPSTONE_LABEL=term1`, create an alias `ll='ls -la'`, then use a child Bash shell to write the label and current username to `capstone/work/reports/environment.txt`.",
       "hints": [
         "Use `export` so the variable reaches the child process.",
@@ -16210,8 +16210,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-010": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 10 — review permissions and account identity",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 10: review permissions and account identity",
       "instructions": "Save `whoami`, `id`, `groups`, `umask`, and `ls -ld capstone/work/reports` outputs in `capstone/work/reports/access-review.txt`. Ensure that the report directory remains group-writable and executable.",
       "hints": [
         "Use `>` for the first command output and `>>` to append each remaining command output.",
@@ -16322,8 +16322,8 @@
       "explanation": "The grader inspects the final virtual filesystem state. Commands may be entered in a different order when the same required result is produced."
     },
     "os-learning-s18-011": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 11 — write and verify an operator note with Vim",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 11: write and verify an operator note with Vim",
       "instructions": "Use Vim to create `capstone/work/reports/operator-note.txt` with four lines: `Inspect first`, `Back up with tar`, `Check modes with stat`, and `Search with find`. Save and quit.",
       "hints": [
         "Use `i`, then Esc, then `:wq`.",
@@ -16392,8 +16392,8 @@
       "explanation": "The grader verifies that the specified `vim FILE` command was run and checks the final saved file contents. Individual keystrokes and Vim ex-commands entered inside the editor are not recorded in shell command history, so the final file state is the evidence used for the editing task."
     },
     "os-learning-s18-012": {
-      "category": "Section 18 — Integrated operating-system capstone",
-      "title": "Capstone 12 — final operations runbook",
+      "category": "Section 18: Integrated operating-system capstone",
+      "title": "Capstone 12: final operations runbook",
       "instructions": "Complete a final runbook at `capstone/FINAL-RUNBOOK.txt`. It must contain: a system identity line from `uname -r`; a date line from `date +%F`; the unique departments from the CSV (use `cut`, `sort`, `uniq`); a file listing saved with `tee`; and a final archive listing saved from `tar -tf`. This is the cumulative checkpoint for the full course.",
       "hints": [
         "Build each part incrementally with redirection and append.",
