@@ -72,9 +72,7 @@
       ],
       "explanation": "A strong entity maps to a table. Its identifier becomes the primary key, which uniquely identifies each row and cannot be NULL.",
       "solution": "CREATE TABLE practice_products (\n    product_id INTEGER PRIMARY KEY,\n    product_name VARCHAR(60)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e02": {
       "category": "relationship-model",
@@ -94,9 +92,7 @@
       ],
       "explanation": "The department is the one side and employees are the many side. Putting the department key in `practice_employees` records the relationship without repeating department details.",
       "solution": "CREATE TABLE practice_departments (\n    department_id INTEGER PRIMARY KEY,\n    department_name VARCHAR(40)\n);\n\nCREATE TABLE practice_employees (\n    employee_id INTEGER PRIMARY KEY,\n    employee_name VARCHAR(60) NOT NULL,\n    department_id INTEGER REFERENCES practice_departments (department_id)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e03": {
       "category": "weak-entity",
@@ -116,9 +112,7 @@
       ],
       "explanation": "The order number alone is not enough to distinguish lines in the same order. Combining the owner's key with `line_no` identifies each order line; `order_no` also references its owner.",
       "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER PRIMARY KEY,\n    order_date DATE NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (order_no, line_no),\n    FOREIGN KEY (order_no) REFERENCES practice_orders (order_no)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e04": {
       "category": "relationship-model",
@@ -138,9 +132,7 @@
       ],
       "explanation": "The customer is the one side and orders are the many side. The foreign key in the orders table records which customer owns each order. The plural lowercase names follow the physical naming convention in the summary.",
       "solution": "CREATE TABLE practice_customers (\n    customer_id INTEGER PRIMARY KEY,\n    customer_name VARCHAR(60) NOT NULL\n);\n\nCREATE TABLE practice_customer_orders (\n    order_no INTEGER PRIMARY KEY,\n    customer_id INTEGER REFERENCES practice_customers (customer_id),\n    order_date DATE\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e05": {
       "category": "delete-rule",
@@ -160,9 +152,7 @@
       ],
       "explanation": "Omitting `ON DELETE` gives the default restrictive/no-action behaviour described in the course. The parent category is protected while dependent product rows exist.",
       "solution": "CREATE TABLE practice_categories (\n    category_id INTEGER PRIMARY KEY,\n    category_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_products (\n    product_id INTEGER PRIMARY KEY,\n    category_id INTEGER REFERENCES practice_categories (category_id)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e06": {
       "category": "delete-rule",
@@ -182,9 +172,7 @@
       ],
       "explanation": "`ON DELETE CASCADE` removes child task rows when the referenced project is deleted. This is the cascading rule from the logical-to-physical mapping topic.",
       "solution": "CREATE TABLE practice_projects (\n    project_id INTEGER PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_tasks (\n    task_id INTEGER PRIMARY KEY,\n    project_id INTEGER REFERENCES practice_projects (project_id) ON DELETE CASCADE,\n    task_name VARCHAR(60)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e07": {
       "category": "delete-rule",
@@ -204,9 +192,7 @@
       ],
       "explanation": "`ON DELETE SET NULL` preserves the child row and changes its foreign key to NULL. The child column must be allowed to contain NULL; it must not be part of a primary key in this design.",
       "solution": "CREATE TABLE practice_teams (\n    team_id INTEGER PRIMARY KEY,\n    team_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_members (\n    member_id INTEGER PRIMARY KEY,\n    member_name VARCHAR(50) NOT NULL,\n    team_id INTEGER REFERENCES practice_teams (team_id) ON DELETE SET NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e08": {
       "category": "relationship-integration",
@@ -226,13 +212,11 @@
       ],
       "explanation": "This combines the one-to-many placement rule with the nullifying delete action. The child row remains, so the FK must allow NULL and must not be part of the child primary key.",
       "solution": "CREATE TABLE practice_projects (\n    project_id INTEGER PRIMARY KEY,\n    project_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_comments (\n    comment_id INTEGER PRIMARY KEY,\n    project_id INTEGER REFERENCES practice_projects (project_id) ON DELETE SET NULL,\n    comment_text VARCHAR(100) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e09": {
       "category": "relationship-integration",
-      "title": "Section 01 · Exercise 09 · Model a dependent child that is removed with its parent",
+      "title": "Hello bbygirl",
       "instructions": "Create `practice_shipments` (`shipment_id` INTEGER primary key, `shipped_on` DATE NOT NULL) and `practice_shipment_items` (`shipment_id`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`shipment_id`, `item_no`); `shipment_id` is a foreign key to `practice_shipments`). Deleting a shipment also deletes its items.",
       "difficulty": "Medium",
       "type": "sql-query",
@@ -248,9 +232,7 @@
       ],
       "explanation": "This applies both the 1:N rule and the cascading delete rule. The FK sits in the many-side table; deleting a parent shipment removes its dependent shipment-item rows.",
       "solution": "CREATE TABLE practice_shipments (\n    shipment_id INTEGER PRIMARY KEY,\n    shipped_on DATE NOT NULL\n);\n\nCREATE TABLE practice_shipment_items (\n    shipment_id INTEGER NOT NULL REFERENCES practice_shipments (shipment_id) ON DELETE CASCADE,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (shipment_id, item_no)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s01-e10": {
       "category": "model-integration",
@@ -270,9 +252,7 @@
       ],
       "explanation": "This combines the strong-entity and weak-entity transformation rules. The owner key is included in the weak entity's composite primary key and is also its foreign key. The foreign key is on the dependent/many side.",
       "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER PRIMARY KEY,\n    order_date DATE NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER NOT NULL,\n    quantity INTEGER NOT NULL,\n    PRIMARY KEY (order_no, line_no),\n    FOREIGN KEY (order_no) REFERENCES practice_orders (order_no)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e01": {
       "category": "create-table",
@@ -292,9 +272,7 @@
       ],
       "explanation": "`CHAR(7)` is fixed length and shorter values are padded with blanks. `VARCHAR(80)` is variable length and stores only the needed characters, up to the limit.",
       "solution": "CREATE TABLE practice_articles (\n    article_code CHAR(7) PRIMARY KEY,\n    article_title VARCHAR(80)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e02": {
       "category": "create-table",
@@ -314,9 +292,7 @@
       ],
       "explanation": "`VARCHAR(50)` allows varying-length text up to 50 characters. The primary key identifies each author row.",
       "solution": "CREATE TABLE practice_authors (\n    author_id INTEGER PRIMARY KEY,\n    full_name VARCHAR(50)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e03": {
       "category": "create-table",
@@ -336,9 +312,7 @@
       ],
       "explanation": "`NUMERIC(7,2)` allows seven total digits, two of them after the decimal point. Values with extra decimal places are rounded to the declared scale; too many integer digits cause an error.",
       "solution": "CREATE TABLE practice_prices (\n    price_id INTEGER PRIMARY KEY,\n    unit_price NUMERIC(7,2)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e04": {
       "category": "create-table",
@@ -358,9 +332,7 @@
       ],
       "explanation": "`DATE` stores a calendar date with day-level resolution. The summary recommends using `TO_DATE` when converting text into a date value, rather than relying on ambiguous date text input.",
       "solution": "CREATE TABLE practice_events (\n    event_id INTEGER PRIMARY KEY,\n    event_name VARCHAR(50) NOT NULL,\n    event_date DATE\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e05": {
       "category": "create-table",
@@ -380,9 +352,7 @@
       ],
       "explanation": "The precision specifies the number of decimal places for seconds. `TIME(0)` stores no fractional seconds, while `TIMESTAMP(3)` stores milliseconds.",
       "solution": "CREATE TABLE practice_sessions (\n    session_id INTEGER PRIMARY KEY,\n    start_time TIME(0),\n    started_at TIMESTAMP(3)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e06": {
       "category": "create-table",
@@ -402,9 +372,7 @@
       ],
       "explanation": "`INTERVAL` stores a length of time, such as a number of years, months, days or hours. It can also be the result of subtracting date/time values.",
       "solution": "CREATE TABLE practice_contracts (\n    contract_id INTEGER PRIMARY KEY,\n    contract_name VARCHAR(50),\n    duration INTERVAL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e07": {
       "category": "create-table",
@@ -424,9 +392,7 @@
       ],
       "explanation": "The default expression is assigned only when an INSERT omits the column or uses DEFAULT. Supplying NULL explicitly stores NULL instead of invoking the default.",
       "solution": "CREATE TABLE practice_subscriptions (\n    subscription_id INTEGER PRIMARY KEY,\n    status VARCHAR(20) DEFAULT 'PENDING'\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e08": {
       "category": "create-table",
@@ -446,9 +412,7 @@
       ],
       "explanation": "A default can be a constant or an expression. `CURRENT_DATE` supplies the current date when an INSERT does not provide `start_date`.",
       "solution": "CREATE TABLE practice_memberships (\n    membership_id INTEGER PRIMARY KEY,\n    start_date DATE DEFAULT CURRENT_DATE,\n    monthly_fee NUMERIC(7,2) DEFAULT 25.00\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e09": {
       "category": "create-table",
@@ -468,9 +432,7 @@
       ],
       "explanation": "The primary key makes the room code unique and NOT NULL. Naming constraints with `CONSTRAINT name` follows the course agreement.",
       "solution": "CREATE TABLE practice_rooms (\n    room_code VARCHAR(10) CONSTRAINT pk_practice_rooms PRIMARY KEY,\n    room_name VARCHAR(40) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e10": {
       "category": "create-table",
@@ -490,9 +452,7 @@
       ],
       "explanation": "A NOT NULL constraint requires a value in every row. PostgreSQL does not retain a user-supplied name for a NOT NULL constraint, but the syntax shown follows the class convention.",
       "solution": "CREATE TABLE practice_suppliers (\n    supplier_id INTEGER PRIMARY KEY,\n    supplier_name VARCHAR(50) CONSTRAINT nn_practice_supplier_name NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e11": {
       "category": "create-table",
@@ -512,9 +472,7 @@
       ],
       "explanation": "Text comparisons are case-sensitive. Requiring a value to equal its UPPER result forces uppercase text. The NOT NULL constraint separately ensures that a code is supplied.",
       "solution": "CREATE TABLE practice_provinces (\n    province_id INTEGER PRIMARY KEY,\n    province_code CHAR(2) NOT NULL CONSTRAINT ch_practice_province_upper CHECK (province_code = UPPER(province_code))\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e12": {
       "category": "create-table",
@@ -534,9 +492,7 @@
       ],
       "explanation": "CHECK defines the allowed domain of a column. BETWEEN includes both endpoints, as it does in the WHERE conditions already learned in Term 1.",
       "solution": "CREATE TABLE practice_vehicles (\n    vehicle_id INTEGER PRIMARY KEY,\n    model_year INTEGER CONSTRAINT ch_practice_model_year CHECK (model_year BETWEEN 1990 AND 2035)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s02-e13": {
@@ -557,9 +513,7 @@
       ],
       "explanation": "A UNIQUE constraint prevents duplicate non-NULL values. As described in the course, the column may still contain NULL.",
       "solution": "CREATE TABLE practice_accounts (\n    account_id INTEGER PRIMARY KEY,\n    login_name VARCHAR(40) CONSTRAINT uq_practice_login UNIQUE\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e14": {
       "category": "create-table",
@@ -579,9 +533,7 @@
       ],
       "explanation": "The FK enforces referential integrity: a non-NULL department identifier in the child row must match a key in `departments`.",
       "solution": "CREATE TABLE practice_staff (\n    staff_id INTEGER PRIMARY KEY,\n    staff_name VARCHAR(50) NOT NULL,\n    department_id INTEGER REFERENCES departments (department_id)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e15": {
       "category": "create-table",
@@ -601,9 +553,7 @@
       ],
       "explanation": "The combination identifies a result row. A composite primary key must be declared as a table constraint; separate primary keys on each component would be incorrect.",
       "solution": "CREATE TABLE practice_exam_results (\n    student_id INTEGER NOT NULL,\n    exam_id INTEGER NOT NULL,\n    score NUMERIC(5,2),\n    CONSTRAINT pk_practice_exam_results PRIMARY KEY (student_id, exam_id)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e16": {
       "category": "create-table",
@@ -623,9 +573,7 @@
       ],
       "explanation": "The constraint prevents the same employee/parking-spot combination from appearing more than once. It does not declare either column individually unique.",
       "solution": "CREATE TABLE practice_parking_assignments (\n    assignment_id INTEGER PRIMARY KEY,\n    employee_id INTEGER,\n    parking_spot INTEGER,\n    CONSTRAINT uq_practice_employee_spot UNIQUE (employee_id, parking_spot)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e17": {
       "category": "create-table",
@@ -645,9 +593,7 @@
       ],
       "explanation": "The physical model uses plural lowercase table names. Names must be unique within their schema (and attributes unique within their table), start with a letter, avoid SQL keywords and remain within PostgreSQL's 63-character identifier limit. Quoting is needed for names with spaces or special case/characters; the class convention is to avoid those names.",
       "solution": "CREATE TABLE practice_order_items (\n    order_item_id INTEGER PRIMARY KEY,\n    description VARCHAR(80)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e18": {
       "category": "create-table",
@@ -667,9 +613,7 @@
       ],
       "explanation": "With NUMERIC(4), the declared precision is four digits and the scale defaults to zero. Decimal input is rounded to an integer; values needing more than four integer digits are rejected.",
       "solution": "CREATE TABLE practice_whole_amounts (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC(4)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e19": {
       "category": "create-table",
@@ -689,9 +633,7 @@
       ],
       "explanation": "NUMERIC without a declared precision accepts values of varying size, subject to PostgreSQL's numeric limits described in the course summary. It is useful when the required size is not known in advance.",
       "solution": "CREATE TABLE practice_flexible_amounts (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e20": {
       "category": "create-table",
@@ -711,9 +653,7 @@
       ],
       "explanation": "DECIMAL(8,2) uses the same precision/scale pattern as NUMERIC(8,2): eight total digits, two decimal places. Extra decimal places are rounded and too many integer digits cause an error.",
       "solution": "CREATE TABLE practice_invoice_amounts (\n    invoice_id INTEGER PRIMARY KEY,\n    amount DECIMAL(8,2)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e21": {
       "category": "create-table",
@@ -733,9 +673,7 @@
       ],
       "explanation": "A negative scale rounds to a position to the left of the decimal point. In the course example, NUMERIC(6,-2) rounds values to the nearest hundred.",
       "solution": "CREATE TABLE practice_rounded_hundreds (\n    amount_id INTEGER PRIMARY KEY,\n    amount NUMERIC(6,-2)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e23": {
       "category": "date-time",
@@ -755,9 +693,7 @@
       ],
       "explanation": "CURRENT_TIMESTAMP can be stored in a DATE or TIME column, retaining only the matching date or time part. A TIMESTAMP column retains both. The default timestamp precision is six decimal places unless a precision is specified.",
       "solution": "CREATE TABLE practice_clock_records (\n    record_id INTEGER PRIMARY KEY,\n    record_date DATE DEFAULT CURRENT_TIMESTAMP,\n    record_time TIME DEFAULT CURRENT_TIMESTAMP,\n    record_moment TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e24": {
       "category": "date-time",
@@ -777,9 +713,7 @@
       ],
       "explanation": "The first expression is an interval input. The second expression subtracts one timestamp from another and returns an interval containing the elapsed days and time.",
       "solution": "SELECT INTERVAL '3 years 2 months 12:13:14' AS stated_interval,\n       INTERVAL 'P1Y2M3DT4H5M6S' AS iso_interval,\n       TIMESTAMP '2026-04-15 12:00:00' - TIMESTAMP '2026-04-10 09:00:00' AS elapsed_interval;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s02-e25": {
       "category": "create-table",
@@ -799,9 +733,7 @@
       ],
       "explanation": "The relationship is identified by two values, not by `section_id` alone. Both columns must be matched in the foreign-key constraint.",
       "solution": "CREATE TABLE practice_enrolments (\n    enrolment_id INTEGER PRIMARY KEY,\n    section_id INTEGER NOT NULL,\n    campus_code CHAR(3) NOT NULL,\n    CONSTRAINT fk_practice_section FOREIGN KEY (section_id, campus_code)\n        REFERENCES course_sections (section_id, campus_code)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e26": {
       "category": "create-table",
@@ -821,9 +753,7 @@
       ],
       "explanation": "This exercise combines a composite key with a domain rule. The key identifies a project/year combination; the CHECK condition restricts the allowed budget values.",
       "solution": "CREATE TABLE practice_project_budgets (\n    project_id INTEGER NOT NULL,\n    budget_year INTEGER NOT NULL,\n    budget_amount NUMERIC(9,2),\n    CONSTRAINT pk_practice_project_budgets PRIMARY KEY (project_id, budget_year),\n    CONSTRAINT ch_practice_budget_amount CHECK (budget_amount > 0)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e27": {
       "category": "create-table",
@@ -843,9 +773,7 @@
       ],
       "explanation": "The publisher is the parent and books are the child rows. ON DELETE CASCADE ensures the dependent books are removed with their publisher.",
       "solution": "CREATE TABLE practice_publishers (\n    publisher_id INTEGER PRIMARY KEY,\n    publisher_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_books (\n    book_id INTEGER PRIMARY KEY,\n    publisher_id INTEGER REFERENCES practice_publishers (publisher_id) ON DELETE CASCADE,\n    title VARCHAR(80) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e28": {
       "category": "create-table",
@@ -865,9 +793,7 @@
       ],
       "explanation": "SET NULL clears the reference rather than deleting the player. It is only possible when NULL is allowed in the foreign-key column and that column is not constrained as part of a primary key.",
       "solution": "CREATE TABLE practice_coaches (\n    coach_id INTEGER PRIMARY KEY,\n    coach_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE practice_players (\n    player_id INTEGER PRIMARY KEY,\n    player_name VARCHAR(50) NOT NULL,\n    coach_id INTEGER REFERENCES practice_coaches (coach_id) ON DELETE SET NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e29": {
       "category": "create-table",
@@ -887,10 +813,7 @@
       ],
       "explanation": "The first insert receives `OPEN` from the default. The second explicitly supplies NULL, so the default is not applied. The column is nullable because no NOT NULL constraint was declared.",
       "solution": "CREATE TABLE practice_delivery_slots (\n    slot_id INTEGER PRIMARY KEY,\n    slot_status VARCHAR(15) DEFAULT 'OPEN'\n);\n\nINSERT INTO practice_delivery_slots (slot_id) VALUES (1);\nINSERT INTO practice_delivery_slots (slot_id, slot_status) VALUES (2, NULL);",
-      "allowedStatementKinds": [
-        "DDL",
-        "DML"
-      ]
+      "allowedStatementKinds": ["DDL", "DML"]
     },
     "s02-e30": {
       "category": "create-table",
@@ -910,9 +833,7 @@
       ],
       "explanation": "Four digits before the decimal plus two after it requires `NUMERIC(6,2)`. A scale of two means extra decimal places are rounded; precision controls the total digits.",
       "solution": "CREATE TABLE practice_measurements (\n    measurement_id INTEGER PRIMARY KEY,\n    measurement_value NUMERIC(6,2)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e31": {
       "category": "create-table",
@@ -932,9 +853,7 @@
       ],
       "explanation": "DATE stores the day, TIME stores the time of day, and TIMESTAMP combines date and time. The precision `(0)` removes fractional seconds. CURRENT_TIMESTAMP supplies the current date/time by default.",
       "solution": "CREATE TABLE practice_appointments (\n    appointment_id INTEGER PRIMARY KEY,\n    appointment_date DATE NOT NULL,\n    start_time TIME(0) NOT NULL,\n    created_at TIMESTAMP(0) DEFAULT CURRENT_TIMESTAMP\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e32": {
       "category": "create-table",
@@ -954,9 +873,7 @@
       ],
       "explanation": "This combines a physical 1:N mapping with key, entity-integrity, referential-integrity and domain constraints. The employee table is the many side, so its department_id is the FK.",
       "solution": "CREATE TABLE practice_departments (\n    department_id INTEGER CONSTRAINT pk_practice_departments PRIMARY KEY,\n    department_name VARCHAR(40) NOT NULL\n);\n\nCREATE TABLE practice_employees (\n    employee_id INTEGER CONSTRAINT pk_practice_employees PRIMARY KEY,\n    employee_name VARCHAR(60) CONSTRAINT nn_practice_employee_name NOT NULL,\n    department_id INTEGER CONSTRAINT fk_practice_employee_dept\n        REFERENCES practice_departments (department_id),\n    salary NUMERIC(8,2) CONSTRAINT ch_practice_employee_salary CHECK (salary >= 0)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s02-e33": {
       "category": "create-table",
@@ -976,9 +893,7 @@
       ],
       "explanation": "The final design combines strong and weak entities, a composite primary key, a foreign key on the many side, required values and a CHECK domain rule.",
       "solution": "CREATE TABLE practice_orders (\n    order_no INTEGER CONSTRAINT pk_practice_orders PRIMARY KEY,\n    order_date DATE CONSTRAINT nn_practice_order_date NOT NULL\n);\n\nCREATE TABLE practice_order_lines (\n    order_no INTEGER NOT NULL,\n    line_no INTEGER NOT NULL,\n    item_no INTEGER CONSTRAINT nn_practice_item_no NOT NULL,\n    quantity INTEGER CONSTRAINT nn_practice_quantity NOT NULL CONSTRAINT ch_practice_quantity CHECK (quantity > 0),\n    CONSTRAINT pk_practice_order_lines PRIMARY KEY (order_no, line_no),\n    CONSTRAINT fk_practice_order_lines_order FOREIGN KEY (order_no)\n        REFERENCES practice_orders (order_no)\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s03-e01": {
       "category": "insert",
@@ -998,9 +913,7 @@
       ],
       "explanation": "The column list makes the mapping between the supplied values and destination columns explicit. The values follow the same order as the listed columns.",
       "solution": "INSERT INTO regions (region_id, region_name)\nVALUES (3, 'East');",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e02": {
       "category": "insert",
@@ -1020,9 +933,7 @@
       ],
       "explanation": "Each VALUES list represents one row. The same two columns are populated in the same order for both rows.",
       "solution": "INSERT INTO departments (department_id, department_name, region_id)\nVALUES (50, 'Training', 1),\n       (60, 'Design', 2);",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e03": {
       "category": "insert",
@@ -1042,9 +953,7 @@
       ],
       "explanation": "The salary default is 2500.00 and the start-date default is CURRENT_DATE. Omitting those columns invokes the defaults; explicitly supplying NULL would not.",
       "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id)\nVALUES (5, 'Lina', 'Vermeulen', 30);",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e04": {
       "category": "insert",
@@ -1064,9 +973,7 @@
       ],
       "explanation": "The INSERT supplies the date as a PostgreSQL DATE expression created by TO_DATE. Specifying the format avoids ambiguity between day and month.",
       "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id, salary, start_date)\nVALUES (6, 'Omar', 'De Smet', 20, 3900.00, TO_DATE('15-04-2026', 'DD-MM-YYYY'));",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e05": {
       "category": "insert",
@@ -1086,9 +993,7 @@
       ],
       "explanation": "Because `salary` is nullable, this insert stores NULL. The default 2500.00 is not used because the INSERT supplied a value (NULL) for that column.",
       "solution": "INSERT INTO employees (employee_id, first_name, last_name, department_id, salary)\nVALUES (7, 'Iris', 'Willems', 40, NULL);",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e06": {
       "category": "insert",
@@ -1108,9 +1013,7 @@
       ],
       "explanation": "The VALUES positions correspond to the physical column order. This form is more fragile than an explicit column list, but it is part of the INSERT syntax described in the course.",
       "solution": "INSERT INTO project_notes\nVALUES (4, 2, 'Release checklist');",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e07": {
       "category": "update",
@@ -1130,9 +1033,7 @@
       ],
       "explanation": "The WHERE condition selects the row to update. Without it, every department row would receive the new name.",
       "solution": "UPDATE departments\nSET department_name = 'Customer Support'\nWHERE department_id = 30;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e08": {
       "category": "update",
@@ -1152,9 +1053,7 @@
       ],
       "explanation": "The expression adds 150.00 to the current salary instead of replacing it with a fixed amount. WHERE restricts the update to employee 1.",
       "solution": "UPDATE employees\nSET salary = salary + 150.00\nWHERE employee_id = 1;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e09": {
       "category": "update",
@@ -1174,9 +1073,7 @@
       ],
       "explanation": "One UPDATE statement can change several columns in the same matching row. The WHERE condition identifies the employee.",
       "solution": "UPDATE employees\nSET first_name = 'John',\n    parking_spot = 22\nWHERE employee_id = 2;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e10": {
       "category": "update-from",
@@ -1196,9 +1093,7 @@
       ],
       "explanation": "The departments table identifies which employees qualify. In this PostgreSQL UPDATE ... FROM form, the relationship between the target table and the FROM table belongs in WHERE, not ON.",
       "solution": "UPDATE employees e\nSET salary = e.salary + 200.00\nFROM departments d\nWHERE e.department_id = d.department_id\n  AND d.department_name = 'Research';",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e11": {
       "category": "update-from",
@@ -1218,9 +1113,7 @@
       ],
       "explanation": "The join between departments and regions is an ordinary join inside FROM. The join to the target employees table is expressed in WHERE, as required by the course's PostgreSQL UPDATE pattern.",
       "solution": "UPDATE employees e\nSET salary = e.salary + 100.00\nFROM departments d\nJOIN regions r ON d.region_id = r.region_id\nWHERE e.department_id = d.department_id\n  AND r.region_name = 'North';",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e12": {
       "category": "update-from",
@@ -1240,9 +1133,7 @@
       ],
       "explanation": "The SELECT expression calculates one value, the maximum salary, and UPDATE assigns that result to the target employee. The WHERE clause restricts which employee is changed.",
       "solution": "UPDATE employees\nSET salary = (SELECT MAX(salary) FROM employees)\nWHERE employee_id = 4;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e13": {
       "category": "constraint-enforcement",
@@ -1262,9 +1153,7 @@
       ],
       "explanation": "The delete is allowed because no child row references department 40. If employee or project rows still referred to it, the default foreign-key rule would reject the parent deletion; child-row deletion itself is allowed.",
       "solution": "DELETE FROM departments\nWHERE department_id = 40;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e14": {
       "category": "delete",
@@ -1284,9 +1173,7 @@
       ],
       "explanation": "DELETE ... WHERE removes only rows matching the condition. The row is selected by its primary key.",
       "solution": "DELETE FROM project_notes\nWHERE note_id = 3;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e15": {
       "category": "delete",
@@ -1306,9 +1193,7 @@
       ],
       "explanation": "DELETE without a condition removes all rows but leaves the table definition in place. This is different from DROP TABLE, which removes the table object.",
       "solution": "DELETE FROM project_notes;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e16": {
       "category": "delete-using",
@@ -1328,9 +1213,7 @@
       ],
       "explanation": "USING makes the employees table available to select the notes to delete. The matching condition belongs in WHERE; USING does not delete employee rows.",
       "solution": "DELETE FROM project_notes pn\nUSING employees e\nWHERE pn.employee_id = e.employee_id\n  AND LOWER(e.first_name) = 'suzan';",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e17": {
       "category": "constraint-enforcement",
@@ -1350,9 +1233,7 @@
       ],
       "explanation": "The composite primary key is the employee/project pair, and both foreign keys refer to existing parent rows. This insert therefore respects key and referential integrity. More generally, a parent key must be unique; a child FK must match an existing parent key or be NULL where allowed; the default rule prevents deleting or changing a referenced parent key while dependent rows remain; and deleting a child row is allowed. CASCADE and SET NULL change the parent's delete effect as practised in the table-design sections.",
       "solution": "INSERT INTO tasks (employee_id, project_id, hours)\nVALUES (4, 300, 3.5);",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e18": {
       "category": "constraint-enforcement",
@@ -1372,9 +1253,7 @@
       ],
       "explanation": "Department 20 exists, so the new foreign-key value preserves referential integrity. The WHERE clause ensures that only employee 3 is moved.",
       "solution": "UPDATE employees\nSET department_id = 20\nWHERE employee_id = 3;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e19": {
       "category": "dml-integration",
@@ -1394,9 +1273,7 @@
       ],
       "explanation": "This combines UPDATE ... FROM, a join between two FROM tables, a target-to-FROM join in WHERE, and familiar filtering. The percentage increase is expressed as multiplication by 1.05.",
       "solution": "UPDATE employees e\nSET salary = e.salary * 1.05\nFROM departments d\nJOIN regions r ON d.region_id = r.region_id\nWHERE e.department_id = d.department_id\n  AND r.region_name = 'North'\n  AND e.salary >= 3000;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s03-e20": {
       "category": "dml-integration",
@@ -1416,9 +1293,7 @@
       ],
       "explanation": "The statement selects note rows through the employee relationship and removes only those notes. The employees themselves are not deleted.",
       "solution": "DELETE FROM project_notes pn\nUSING employees e\nWHERE pn.employee_id = e.employee_id\n  AND e.department_id = 10;",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s04-e01": {
       "category": "truncate",
@@ -1438,9 +1313,7 @@
       ],
       "explanation": "TRUNCATE is a table-level operation that empties the table quickly. It leaves the table object and its columns in place.",
       "solution": "TRUNCATE TABLE staging_rows;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e02": {
       "category": "truncate",
@@ -1460,9 +1333,7 @@
       ],
       "explanation": "Both tables are emptied by the same statement. Neither table definition is removed.",
       "solution": "TRUNCATE TABLE staging_rows, archived_notes;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e03": {
       "category": "truncate",
@@ -1482,9 +1353,7 @@
       ],
       "explanation": "`RESTART IDENTITY` restarts sequences belonging to identity columns. Without it, the default is CONTINUE IDENTITY, which leaves them as they are.",
       "solution": "TRUNCATE TABLE import_batches RESTART IDENTITY;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e04": {
       "category": "truncate",
@@ -1504,9 +1373,7 @@
       ],
       "explanation": "TRUNCATE normally uses restrictive behaviour when other tables reference the target. CASCADE also truncates the dependent referencing table(s), rather than deleting only the parent rows.",
       "solution": "TRUNCATE TABLE temp_departments CASCADE;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e05": {
       "category": "truncate",
@@ -1526,9 +1393,7 @@
       ],
       "explanation": "CONTINUE IDENTITY leaves identity sequences unchanged. It is the default, but this exercise asks you to state it explicitly.",
       "solution": "TRUNCATE TABLE import_batches CONTINUE IDENTITY;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e06": {
       "category": "drop-table",
@@ -1548,9 +1413,7 @@
       ],
       "explanation": "`DROP TABLE IF EXISTS` removes the table when it exists and avoids an error when it does not. This differs from TRUNCATE, which keeps the table definition.",
       "solution": "DROP TABLE IF EXISTS archived_notes;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e07": {
       "category": "drop-table",
@@ -1570,9 +1433,7 @@
       ],
       "explanation": "RESTRICT rejects dropping a table when another object or constraint depends on it. This table has no such dependency, so the statement is valid.",
       "solution": "DROP TABLE staging_rows RESTRICT;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s04-e08": {
       "category": "drop-table",
@@ -1592,9 +1453,7 @@
       ],
       "explanation": "The foreign-key constraint on tasks depends on projects, so RESTRICT would reject the drop. CASCADE removes that dependent constraint; the `tasks` table remains as a table.",
       "solution": "DROP TABLE projects CASCADE;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e01": {
       "category": "alter-table-add",
@@ -1614,9 +1473,7 @@
       ],
       "explanation": "ADD COLUMN appends the new column to the end of the table. Existing rows receive NULL because no default or NOT NULL requirement was specified.",
       "solution": "ALTER TABLE employee_profiles\nADD COLUMN work_email VARCHAR(80);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e02": {
       "category": "alter-table-add",
@@ -1636,9 +1493,7 @@
       ],
       "explanation": "Both columns are added in one statement. The new columns are appended to the existing table definition in the order listed.",
       "solution": "ALTER TABLE employee_profiles\n    ADD COLUMN food_allergy VARCHAR(30),\n    ADD COLUMN diet VARCHAR(30);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e03": {
       "category": "alter-table-constraint",
@@ -1658,9 +1513,7 @@
       ],
       "explanation": "The ALTER TABLE statement adds a named CHECK constraint to the existing table. It applies to the salary column's allowed values.",
       "solution": "ALTER TABLE employee_profiles\nADD CONSTRAINT ch_employee_salary_positive CHECK (salary >= 0);",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e04": {
@@ -1681,9 +1534,7 @@
       ],
       "explanation": "DROP COLUMN removes the column from the table structure. It is different from updating the column values to NULL.",
       "solution": "ALTER TABLE employee_profiles\nDROP COLUMN middle_name;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e05": {
       "category": "alter-table-drop",
@@ -1703,9 +1554,7 @@
       ],
       "explanation": "The IF EXISTS option makes the action safe when the named constraint is not present. It does not drop the table or column.",
       "solution": "ALTER TABLE employee_profiles\nDROP CONSTRAINT IF EXISTS ch_employee_salary_positive;",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e06": {
@@ -1726,9 +1575,7 @@
       ],
       "explanation": "IF NOT EXISTS makes the ADD action conditional on the column not already being present. It avoids an error on an existing column and leaves the existing definition unchanged.",
       "solution": "ALTER TABLE employee_profiles\nADD COLUMN IF NOT EXISTS profile_note VARCHAR(40);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e07": {
       "category": "alter-table-drop",
@@ -1748,9 +1595,7 @@
       ],
       "explanation": "IF EXISTS avoids an error when the column is absent. RESTRICT is the default dependency rule and prevents dropping the column if another object depends on it.",
       "solution": "ALTER TABLE employee_profiles\nDROP COLUMN IF EXISTS middle_name RESTRICT;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e08": {
       "category": "alter-table-constraint",
@@ -1770,9 +1615,7 @@
       ],
       "explanation": "Changing a constraint means dropping its old definition and adding the revised definition. Both actions can be performed in the same ALTER TABLE statement.",
       "solution": "ALTER TABLE employee_profiles\n    DROP CONSTRAINT IF EXISTS ch_employee_last_name,\n    ADD CONSTRAINT ch_employee_last_name CHECK (last_name = UPPER(last_name));",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e09": {
@@ -1793,9 +1636,7 @@
       ],
       "explanation": "SET DATA TYPE changes the declared type of an existing column. PostgreSQL recalculates compatible indexes and simple constraints for the new type.",
       "solution": "ALTER TABLE employee_profiles\nALTER COLUMN parking_spot SET DATA TYPE NUMERIC(5);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e10": {
       "category": "alter-column",
@@ -1815,9 +1656,7 @@
       ],
       "explanation": "The new default is used for future INSERTs and for rows modified by UPDATE when the column is not supplied. Existing stored values are not rewritten.",
       "solution": "ALTER TABLE employee_profiles\nALTER COLUMN salary SET DEFAULT 0;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e11": {
       "category": "alter-column",
@@ -1837,9 +1676,7 @@
       ],
       "explanation": "DROP DEFAULT removes the rule for future omitted values. Existing values remain unchanged; without a default, the value becomes NULL when no value is supplied, if the column permits it.",
       "solution": "ALTER TABLE employee_profiles\nALTER COLUMN status DROP DEFAULT;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e12": {
       "category": "alter-column",
@@ -1859,9 +1696,7 @@
       ],
       "explanation": "SET NOT NULL succeeds only if no existing row contains NULL in that column. The supplied data satisfies that requirement.",
       "solution": "ALTER TABLE employee_profiles\nALTER COLUMN last_name SET NOT NULL;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e13": {
       "category": "alter-column",
@@ -1881,9 +1716,7 @@
       ],
       "explanation": "DROP NOT NULL makes the column nullable again. It does not change any existing last-name values.",
       "solution": "ALTER TABLE employee_profiles\nALTER COLUMN last_name DROP NOT NULL;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e14": {
       "category": "not-valid-validate",
@@ -1903,9 +1736,7 @@
       ],
       "explanation": "NOT VALID adds the constraint without scanning existing rows for violations. New or modified rows are subject to the constraint; validation can be performed later.",
       "solution": "ALTER TABLE employee_profiles\nADD CONSTRAINT ch_profile_status CHECK (status IN ('ACTIVE', 'INACTIVE')) NOT VALID;",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e15": {
@@ -1926,9 +1757,7 @@
       ],
       "explanation": "VALIDATE CONSTRAINT checks the existing rows. If any row still violates the condition, validation fails; after successful validation the constraint is fully validated.",
       "solution": "ALTER TABLE employee_profiles\nVALIDATE CONSTRAINT ch_profile_status;",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e16": {
@@ -1949,9 +1778,7 @@
       ],
       "explanation": "RENAME TO changes the table's name without changing its stored data.",
       "solution": "ALTER TABLE employee_profiles\nRENAME TO staff_profiles;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e17": {
       "category": "rename",
@@ -1971,9 +1798,7 @@
       ],
       "explanation": "RENAME COLUMN changes the column's name but does not change its contents.",
       "solution": "ALTER TABLE employee_profiles\nRENAME COLUMN last_name TO surname;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e18": {
       "category": "rename",
@@ -1993,9 +1818,7 @@
       ],
       "explanation": "RENAME CONSTRAINT changes only the constraint name. The primary-key definition and table data remain the same.",
       "solution": "ALTER TABLE employee_profiles\nRENAME CONSTRAINT pk_employee_profiles TO pk_staff_profiles;",
-      "allowedStatementKinds": [
-        "DDL"
-      ],
+      "allowedStatementKinds": ["DDL"],
       "compareConstraintNames": true
     },
     "s05-e19": {
@@ -2016,9 +1839,7 @@
       ],
       "explanation": "ALWAYS generates the identifier and rejects an INSERT or UPDATE that supplies a value for that column. The identity column is implicitly NOT NULL; the primary key also makes it unique.",
       "solution": "CREATE TABLE practice_identity_always (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e20": {
       "category": "identity",
@@ -2038,9 +1859,7 @@
       ],
       "explanation": "BY DEFAULT normally generates an identifier when none is supplied. When an INSERT supplies a value, that supplied value takes precedence.",
       "solution": "CREATE TABLE practice_identity_default (\n    record_id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e21": {
       "category": "identity",
@@ -2060,9 +1879,7 @@
       ],
       "explanation": "The identity column uses an implicit sequence. The options control its generated values: start, step, permitted bounds and whether it wraps after the maximum. NO CYCLE is the default, but it is explicit here.",
       "solution": "CREATE TABLE practice_identity_options (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY\n        (START WITH 10 INCREMENT BY 2 MINVALUE 10 MAXVALUE 90 NO CYCLE)\n        PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e22": {
       "category": "identity",
@@ -2082,9 +1899,7 @@
       ],
       "explanation": "Omitting the identity column lets PostgreSQL generate the identifier. Supplying an explicit value to an ALWAYS identity column would be rejected under the course rules.",
       "solution": "INSERT INTO identity_always_records (label)\nVALUES ('first import');",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s05-e23": {
       "category": "identity",
@@ -2104,9 +1919,7 @@
       ],
       "explanation": "With BY DEFAULT, an explicitly supplied identifier is accepted and takes precedence over the generated value. This differs from GENERATED ALWAYS.",
       "solution": "INSERT INTO identity_default_records (record_id, label)\nVALUES (100, 'manual import');",
-      "allowedStatementKinds": [
-        "DML"
-      ]
+      "allowedStatementKinds": ["DML"]
     },
     "s05-e24": {
       "category": "identity",
@@ -2126,9 +1939,7 @@
       ],
       "explanation": "Identity columns must use smallint, integer or bigint. The conversion order follows the course example: change the type, establish NOT NULL, then add the identity generation.",
       "solution": "ALTER TABLE identity_imports\n    ALTER COLUMN family_id SET DATA TYPE INTEGER,\n    ALTER COLUMN family_id SET NOT NULL,\n    ALTER COLUMN family_id ADD GENERATED ALWAYS AS IDENTITY (START WITH 5);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e25": {
       "category": "identity",
@@ -2148,9 +1959,7 @@
       ],
       "explanation": "SET GENERATED changes the ALWAYS/BY DEFAULT behaviour. RESTART WITH sets the next sequence value to the specified starting point.",
       "solution": "ALTER TABLE identity_default_records\nALTER COLUMN record_id SET GENERATED ALWAYS RESTART WITH 10;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e26": {
       "category": "identity",
@@ -2170,9 +1979,7 @@
       ],
       "explanation": "DROP IDENTITY removes the automatic generation behaviour. The column remains in the table as a normal integer column.",
       "solution": "ALTER TABLE identity_default_records\nALTER COLUMN record_id DROP IDENTITY IF EXISTS;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e27": {
       "category": "not-valid-validate",
@@ -2192,9 +1999,7 @@
       ],
       "explanation": "This adds the foreign-key rule without checking existing employee_profiles rows at creation time. The nullable new column is currently NULL in existing rows; VALIDATE CONSTRAINT can be used separately afterwards.",
       "solution": "CREATE TABLE profile_departments (\n    department_id INTEGER PRIMARY KEY\n);\n\nALTER TABLE employee_profiles\nADD COLUMN department_id INTEGER;\n\nALTER TABLE employee_profiles\nADD CONSTRAINT fk_profile_departments FOREIGN KEY (department_id)\n    REFERENCES profile_departments (department_id) NOT VALID;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e28": {
       "category": "identity",
@@ -2214,9 +2019,7 @@
       ],
       "explanation": "SET GENERATED BY DEFAULT changes the identity mode so an explicitly supplied identifier can take precedence over the generated value. The column remains an identity column.",
       "solution": "ALTER TABLE identity_always_records\nALTER COLUMN record_id SET GENERATED BY DEFAULT;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e29": {
       "category": "identity",
@@ -2236,9 +2039,7 @@
       ],
       "explanation": "CYCLE causes the identity sequence to return to its minimum after reaching its maximum. This contrasts with NO CYCLE, where reaching the limit causes an error instead of wrapping around.",
       "solution": "CREATE TABLE practice_cycling_ids (\n    record_id INTEGER GENERATED ALWAYS AS IDENTITY\n        (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 5 CYCLE) PRIMARY KEY,\n    record_label VARCHAR(40) NOT NULL\n);",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s05-e30": {
       "category": "alter-integration",
@@ -2258,9 +2059,7 @@
       ],
       "explanation": "This integrates column creation with two different default changes. Each action targets the same table but affects a different part of its definition.",
       "solution": "ALTER TABLE employee_profiles\n    ADD COLUMN work_location VARCHAR(40),\n    ALTER COLUMN salary SET DEFAULT 3000,\n    ALTER COLUMN status DROP DEFAULT;",
-      "allowedStatementKinds": [
-        "DDL"
-      ]
+      "allowedStatementKinds": ["DDL"]
     },
     "s06-e01": {
       "category": "union",
@@ -2280,9 +2079,7 @@
       ],
       "explanation": "Both queries return one text column, so their results are union-compatible. UNION removes duplicate result rows from the combined set.",
       "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e02": {
       "category": "union-all",
@@ -2302,9 +2099,7 @@
       ],
       "explanation": "UNION ALL returns every row from both queries, including duplicates. This differs from UNION, which removes duplicates.",
       "solution": "SELECT location FROM employee_locations\nUNION ALL\nSELECT location FROM office_locations;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e03": {
       "category": "intersect",
@@ -2324,9 +2119,7 @@
       ],
       "explanation": "INTERSECT keeps only values that occur in both result sets. Duplicate output rows are removed by the set operation.",
       "solution": "SELECT location FROM employee_locations\nINTERSECT\nSELECT location FROM office_locations;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e04": {
       "category": "except",
@@ -2346,9 +2139,7 @@
       ],
       "explanation": "EXCEPT is directional: it subtracts the second query's result from the first query's result. Reversing the queries would answer a different question.",
       "solution": "SELECT location FROM employee_locations\nEXCEPT\nSELECT location FROM office_locations;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e05": {
       "category": "set-ordering",
@@ -2368,9 +2159,7 @@
       ],
       "explanation": "A set expression produces one combined result. The final ORDER BY sorts that result; it is not attached to only the first SELECT.",
       "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nORDER BY location DESC;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e06": {
       "category": "set-compatibility",
@@ -2390,9 +2179,7 @@
       ],
       "explanation": "The two SELECT statements are union-compatible: each returns one VARCHAR-like text value. The first SELECT determines the result column name.",
       "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM project_locations;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e07": {
       "category": "union",
@@ -2412,9 +2199,7 @@
       ],
       "explanation": "`Maastricht` and `maastricht` are different text values in the supplied data. UNION removes exact duplicate rows, not values that differ by letter case.",
       "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nORDER BY location;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e08": {
       "category": "set-combination",
@@ -2434,9 +2219,7 @@
       ],
       "explanation": "Each branch returns one text column, so the three result sets are union-compatible. UNION removes duplicates at each combination; the final ordering is applied after all branches.",
       "solution": "SELECT location FROM employee_locations\nUNION\nSELECT location FROM office_locations\nUNION\nSELECT location FROM project_locations\nORDER BY location;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e09": {
       "category": "set-combination",
@@ -2456,9 +2239,7 @@
       ],
       "explanation": "The grouped expression first combines office and project locations. INTERSECT then keeps the values that are also employee locations. The requested exclusion can be made with a final EXCEPT of a one-row SELECT.",
       "solution": "(SELECT location FROM employee_locations\n INTERSECT\n (SELECT location FROM office_locations\n  UNION\n  SELECT location FROM project_locations))\nEXCEPT\nSELECT 'Bruges'::VARCHAR(40);",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s06-e10": {
       "category": "set-integration",
@@ -2478,9 +2259,7 @@
       ],
       "explanation": "This is a directional set difference across three compatible results. The first query defines the initial set; each following EXCEPT removes matching values from what remains.",
       "solution": "SELECT location FROM employee_locations\nEXCEPT\nSELECT location FROM office_locations\nEXCEPT\nSELECT location FROM project_locations\nORDER BY location;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e01": {
       "category": "greatest",
@@ -2500,9 +2279,7 @@
       ],
       "explanation": "GREATEST returns the largest value from the supplied arguments. In the course's described PostgreSQL behaviour, NULL arguments are skipped; an employee without a manager therefore returns their own identifier as the greater value here.",
       "solution": "SELECT employee_id, GREATEST(employee_id, manager_id) AS greater_id\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e02": {
       "category": "least",
@@ -2522,9 +2299,7 @@
       ],
       "explanation": "LEAST returns the smallest value among its arguments. The manager_id NULL is skipped under the behaviour described in the summary.",
       "solution": "SELECT employee_id, LEAST(employee_id, manager_id) AS smaller_id\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e03": {
       "category": "greatest-least",
@@ -2544,9 +2319,7 @@
       ],
       "explanation": "This repeats both conditional comparison functions side by side. Each expression is evaluated for the current employee row.",
       "solution": "SELECT employee_id, manager_id,\n       GREATEST(employee_id, manager_id) AS greatest_id,\n       LEAST(employee_id, manager_id) AS least_id\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e04": {
       "category": "case-simple",
@@ -2566,9 +2339,7 @@
       ],
       "explanation": "The expression after CASE is compared with each WHEN value. The first match supplies its THEN label; ELSE preserves values not listed, including an unlisted code.",
       "solution": "SELECT first_name,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n           WHEN 'LI' THEN 'Limburg'\n           ELSE province\n       END AS province_name\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e05": {
       "category": "case-simple",
@@ -2588,9 +2359,7 @@
       ],
       "explanation": "The CASE expression returns the first matching THEN result. The ELSE branch provides a defined result for any province code not listed.",
       "solution": "SELECT employee_id,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n           ELSE 'Other'\n       END AS province_description\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e06": {
       "category": "case-simple",
@@ -2610,9 +2379,7 @@
       ],
       "explanation": "If none of the WHEN conditions is true and there is no ELSE, CASE returns NULL. This includes rows with an unrecognized or NULL province value.",
       "solution": "SELECT employee_id,\n       CASE province\n           WHEN 'AN' THEN 'Antwerp'\n           WHEN 'BR' THEN 'Brussels'\n       END AS province_name\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e07": {
       "category": "case-searched",
@@ -2632,9 +2399,7 @@
       ],
       "explanation": "A searched CASE evaluates each WHEN condition in order. The first true condition supplies the result; ELSE handles rows that do not meet the condition.",
       "solution": "SELECT employee_id,\n       CASE\n           WHEN salary >= 3800 THEN 'High'\n           ELSE 'Standard'\n       END AS salary_band\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e08": {
       "category": "case-searched",
@@ -2654,9 +2419,7 @@
       ],
       "explanation": "CASE stops at the first true WHEN. Testing the higher threshold first prevents a salary of 4100 from being classified by the lower 3300 condition.",
       "solution": "SELECT employee_id,\n       CASE\n           WHEN salary >= 4000 THEN 'Senior'\n           WHEN salary >= 3300 THEN 'Mid'\n           ELSE 'Entry'\n       END AS salary_level\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e09": {
       "category": "case-searched",
@@ -2676,9 +2439,7 @@
       ],
       "explanation": "Both conditions must be true for the first WHEN to match. The ELSE branch handles employees who do not meet both requirements, including rows with NULL province or gender.",
       "solution": "SELECT employee_id,\n       CASE\n           WHEN province = 'AN' AND gender = 'F' THEN 'North female'\n           ELSE 'Other'\n       END AS group_label\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e10": {
       "category": "coalesce",
@@ -2698,9 +2459,7 @@
       ],
       "explanation": "COALESCE checks its arguments from left to right. When hours is NULL, it returns 0; otherwise it returns the stored hours value.",
       "solution": "SELECT task_id, COALESCE(hours, 0) AS hours\nFROM tasks;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e11": {
       "category": "coalesce",
@@ -2720,9 +2479,7 @@
       ],
       "explanation": "COALESCE returns the first non-NULL argument. The order matters because businessphone has priority over cellphone, which has priority over homephone.",
       "solution": "SELECT employee_id,\n       COALESCE(businessphone, cellphone, homephone) AS contact_phone\nFROM contact_info;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e12": {
       "category": "coalesce",
@@ -2742,9 +2499,7 @@
       ],
       "explanation": "For employee 4 all three phone columns are NULL, so COALESCE returns NULL. The function does not invent a value when every argument is missing.",
       "solution": "SELECT employee_id,\n       COALESCE(businessphone, cellphone, homephone) AS contact_phone\nFROM contact_info;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e13": {
       "category": "nullif",
@@ -2764,9 +2519,7 @@
       ],
       "explanation": "NULLIF evaluates the second argument and compares it with the first. It returns NULL when they are equal; otherwise it returns the first argument, which is manager_id in this exercise.",
       "solution": "SELECT employee_id,\n       NULLIF(manager_id, employee_id) AS manager_comparison\nFROM employees;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e14": {
       "category": "nullif",
@@ -2786,9 +2539,7 @@
       ],
       "explanation": "The first NULLIF returns NULL because both arguments are 1234. The second returns its first argument, 1234, because 127 is not equal to 1234.",
       "solution": "SELECT NULLIF(1234, 1234) AS equal_values,\n       NULLIF(1234, 123 + 4) AS different_values;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e15": {
       "category": "conditional-integration",
@@ -2808,9 +2559,7 @@
       ],
       "explanation": "The JOIN supplies the employee row for each family member. The searched CASE distinguishes partner labels using both gender and relationship, while `||` builds the final sentence. The first matching WHEN determines the label.",
       "solution": "SELECT f.name || ' is the ' ||\n       CASE\n           WHEN f.gender = 'M' AND f.relationship = 'PARTNER' THEN 'husband'\n           WHEN f.gender = 'F' AND f.relationship = 'PARTNER' THEN 'wife'\n           ELSE LOWER(f.relationship)\n       END || ' of ' || e.last_name AS family_description\nFROM family_members f\nJOIN employees e ON f.employee_id = e.employee_id;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     },
     "s07-e16": {
       "category": "conditional-integration",
@@ -2830,9 +2579,7 @@
       ],
       "explanation": "The first expression returns the first non-NULL phone or NULL if none exists. The CASE expression independently classifies whether all three original columns are missing.",
       "solution": "SELECT e.first_name || ' ' || e.last_name AS employee_name,\n       COALESCE(c.businessphone, c.cellphone, c.homephone) AS contact_phone,\n       CASE\n           WHEN c.businessphone IS NULL\n            AND c.cellphone IS NULL\n            AND c.homephone IS NULL THEN 'No phone'\n           ELSE 'Available'\n       END AS phone_status\nFROM employees e\nJOIN contact_info c ON e.employee_id = c.employee_id;",
-      "allowedStatementKinds": [
-        "SELECT"
-      ]
+      "allowedStatementKinds": ["SELECT"]
     }
   }
 }
