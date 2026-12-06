@@ -216,7 +216,7 @@
     },
     "s01-e09": {
       "category": "relationship-integration",
-      "title": "Hello bbygirl",
+      "title": "Section 01 · Exercise 09 · Model a dependent child that is removed with its parent",
       "instructions": "Create `practice_shipments` (`shipment_id` INTEGER primary key, `shipped_on` DATE NOT NULL) and `practice_shipment_items` (`shipment_id`, `item_no`, `quantity`, all INTEGER NOT NULL; primary key (`shipment_id`, `item_no`); `shipment_id` is a foreign key to `practice_shipments`). Deleting a shipment also deletes its items.",
       "difficulty": "Medium",
       "type": "sql-query",
