@@ -5,10 +5,12 @@
 - [Company 1](#company-1)
   - [Table of contents](#table-of-contents)
   - [1. Core concepts](#1-core-concepts)
+    - [Who's who: shareholders, stakeholders, board](#whos-who-shareholders-stakeholders-board)
     - [Debit / credit](#debit--credit)
     - [Principles](#principles)
-    - [Types of purchases](#types-of-purchases)
+    - [Recording transactions](#recording-transactions)
   - [2. Balance sheet](#2-balance-sheet)
+    - [Balance sheet accounts explained](#balance-sheet-accounts-explained)
   - [3. Income statement](#3-income-statement)
     - [Personnel (Belgium)](#personnel-belgium)
   - [4. How the two statements connect](#4-how-the-two-statements-connect)
@@ -20,23 +22,48 @@
 
 - **Transaction** = economic event with financial impact, recorded in the accounts. Always affects **≥ 2 accounts**. Doesn't need immediate payment.
 - **Balance sheet** = snapshot at a date. **Income statement** = film over a period.
+- **Which statement?**
+  - Total assets and equity ⇒ Balance Sheet
+  - Net revenue/income and Total income ⇒ income statement
 - **Accounting flow:** transaction → journal (chronological) → general ledger (per account, T-accounts) → trial balance & balance list → adjusting entries → tax & appropriation of result → financial statements → filing (NBB).
 - **Two checks:** Σ Debit = Σ Credit · Assets = Liabilities + Equity. Both can hold and the books can still be wrong (wrong account, wrong classification, forgotten transaction, wrong period).
 - **Annual accounts:** balance sheet, income statement, notes, social balance sheet, cash flow statement.
 - **Notes:** valuation rules, breakdown of items, depreciation & provisions, debts, related parties, events after year-end. BE GAAP = fixed format, simple, national; IFRS = flexible, very detailed, listed groups.
 - **Single-entry** only for small sole proprietorships (turnover < €500K); everyone else double-entry.
 - **Financial accounting:** mandatory, external, past-oriented. **Management accounting:** optional, internal, future-oriented.
-- **Stakeholders:** internal (management, employees); external (banks, investors, government, suppliers).
+
+### Who's who: shareholders, stakeholders, board
+
+- **Shareholder** = person or organization that owns shares in a company and has a financial interest in its success
+  - ALL shareholders are stakeholders
+- **Stakeholder** = person or organization that is affected by or has an interest in a company’s activities and decisions
+  - internal = within the business (eg. Employees and management), external = outside the business (customers, suppliers, banks, creditors, governments, local communities and competitors)
+  - _(From the original summary: investors also count as external.)_
+- **Board of Directors** = A board of directors oversees a company and its management. Its members are usually elected by shareholders to make major decisions and supervise the CEO.
 
 ### Debit / credit
 
-| Account   | Increase   | Decrease |
-| --------- | ---------- | -------- |
-| Asset     | **Debit**  | Credit   |
-| Expense   | **Debit**  | Credit   |
-| Liability | **Credit** | Debit    |
-| Equity    | **Credit** | Debit    |
-| Revenue   | **Credit** | Debit    |
+| Account   | Increasing ↑ | Decreasing ↓ |
+| --------- | ------------ | ------------ |
+| Asset     | **Debit**    | Credit       |
+| Expense   | **Debit**    | Credit       |
+| Liability | **Credit**   | Debit        |
+| Equity    | **Credit**   | Debit        |
+| Revenue   | **Credit**   | Debit        |
+
+Same thing, grouped by statement:
+
+| Balance sheet      | Decreasing ↓ | Increasing ↑ |
+| ------------------ | ------------ | ------------ |
+| Assets             | Credit       | Debit        |
+| Liabilities/Equity | Debit        | Credit       |
+
+| Income Statement |         | What it is                                                                             | Decreasing ↓ | Increasing ↑ |
+| ---------------- | ------- | -------------------------------------------------------------------------------------- | ------------ | ------------ |
+| **Operating**    | Revenue | Money we earn from our normal business activities                                      | Debit        | Credit       |
+| **Operating**    | Expense | Money we spend to run our normal business activities                                   | Credit       | Debit        |
+| **Financial**    | Revenue | Money the bank pays us because we keep our money in a bank account (interest received) | Debit        | Credit       |
+| **Financial**    | Expense | All kind of bank loans (i.e. the interest paid on them)                                | Credit       | Debit        |
 
 Debit = left, credit = right (not "good/bad"). Opening balance: assets on debit side, liabilities/equity on credit side.
 
@@ -46,7 +73,23 @@ Debit = left, credit = right (not "good/bad"). Opening balance: assets on debit 
 - **Matching:** put costs/revenue in the period they belong to (December electricity billed in January, depreciation).
 - **Realisation:** revenue/expense counts when earned/incurred, not when paid.
 
-### Types of purchases
+### Recording transactions
+
+- **Purchases**
+  - **Merchandise:** Things you buy in order to resell at a profit ⇒ Income Statement (except for the merchandise, we haven't been able to sell at the end of the year, they go to the balance sheet in Assets: Inventory )
+    - eg. Buying wood to make tables and sell them as a furniture shop
+  - **Services and misc goods:** Expenses for services or goods that support the company's daily operations and are not intended for resale or long-term use (<1 year) ⇒ Income Statement
+    - eg. Paying for electricity to run the furniture shop or paying for advertising to attract customers
+  - **Investments:** Things you buy for your operations and it's long-term use (no reselling) ⇒ Balance sheet
+    - eg. Buying laptops to use them as an IT company
+- **Sales**
+  - _(No detail in the original notes. See §4, e.g. consulting on credit: revenue ↑, receivables ↑.)_
+- **Personal Expenses**
+  - _(No detail in the original notes. Possibly related: private costs are disallowed for tax, see §3.)_
+- **Bank transactions: receipts and payments**
+  - _(No detail in the original notes. See §4, e.g. customer pays: bank ↑, receivables ↓; hosting paid: bank ↓.)_
+
+Quick view of purchases:
 
 | Type                                                    | Treatment                                                                     |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -61,7 +104,10 @@ The same item can differ: laptop bought to **resell** = merchandise; laptop for 
 ## 2. Balance sheet
 
 **Left (assets) = use of funds. Right (liabilities + equity) = source of funds.**
-Assets ordered by **increasing liquidity** (cash last). Liabilities + equity ordered by **increasing maturity** (equity first, short-term debt last).
+
+- **Assets:** we put the elements that are harder to make into money at the top. (= ordered by **increasing liquidity**, cash last.)
+- **Liability and equity:** the easier it is to ask for your money back ⇒ top (so equity on top and liabilities at the bottom).
+  - ⚠️ This reads backwards: equity is the _hardest_ to ask money back for and sits on top, short-term debt is the _easiest_ and sits at the bottom. So: the **harder** it is to ask for your money back, the higher it goes.
 
 | ASSETS                                                                                             | LIABILITIES + EQUITY                                                                                                                       |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -69,6 +115,21 @@ Assets ordered by **increasing liquidity** (cash last). Liabilities + equity ord
 | **Current:** inventories, trade receivables, bank/cash                                             | **Liabilities:** non-current (> 1 yr, e.g. 5-yr bank loan); current (< 1 yr: trade payables, short-term loan, VAT/social security payable) |
 
 **3 sources of financing:** shareholder contributions, loans, retained earnings.
+
+### Balance sheet accounts explained
+
+| Balance sheet accounts                | What does this mean?                                                                                                                                   | Concrete example                                                               | Asset OR liability/equity                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Non-current assets**                | Long-term resources that a company owns and expects to use or hold                                                                                     | Office                                                                         | Assets                                                                                 |
+| ↳ Intangible assets                   | Non-physical resource with long-term financial value                                                                                                   | Patent                                                                         | Assets                                                                                 |
+| ↳ Property, plant and equipment (PPE) | Long-term, tangible assets that a company uses in its daily operations to generate income and are expected to last for more than one accounting period | Office (again)                                                                 | Assets                                                                                 |
+| **Current assets**                    | Company resources expected to be used, sold, or turned into cash within one year.                                                                      | Inventory (incl. merchandise not sold by year-end)                             | Assets                                                                                 |
+| ↳ Receivables                         | Money customers owe a business for goods or services bought on credit                                                                                  | Invoice (POV of the party that's beeing owed money)                            | Assets                                                                                 |
+| **Equity**                            | It is the net worth or portion of an asset you truly own                                                                                               | Stocks                                                                         | Liabilities/Equity (Equity)                                                            |
+| ↳ Retained earnings/losses            | The accumulated profits or losses a company keeps after paying dividends                                                                               | /                                                                              | ~~Liabilities/Equity (Liabilities)~~ ⚠️ wrong in the notes: it's Equity (see next row) |
+| ↳ Retained Earnings                   | Accumulated profits/losses a company has kept in the business rather than distributed to shareholders as dividends                                     | Operating Result + Financial Result (− tax: the net profit is what gets added) | Liabilities/Equity (Equity)                                                            |
+| **Liabilities**                       | Debts or financial obligations that a person or business owes to another party                                                                         | Bank loan                                                                      | Liabilities/Equity (Liabilities)                                                       |
+| ↳ Trade payables                      | Short-term debts a business owes suppliers for goods bought on credit.                                                                                 | Invoice (POV of the party that's owing money)                                  | Liabilities/Equity (Liabilities)                                                       |
 
 **Classify quickly:**
 
@@ -103,9 +164,11 @@ Operating revenue
 = Net profit
 ```
 
+- **EBITDA** = Earnings Before Interest Deprecation Amortization
+- **EBIT** = Earnings Before Interest Tax
 - **Profit** = revenue > expenses → equity ↑. **Loss** → equity ↓.
 - **Revenue/expenses ≠ cash in/out.** Customer pays an old invoice = cash in, no revenue. Loan or capital received = cash in, no revenue. Buying a laptop or repaying a loan = cash out, no expense.
-- **Operating** = core activity (sales, purchases, wages, rent, depreciation). **Financial** = result of how it's financed (interest paid/received).
+- **Operating** = core activity (sales, purchases, wages, rent, depreciation): revenue = money we earn from our normal business activities, expense = money we spend to run our normal business activities. **Financial** = result of how it's financed: revenue = money the bank pays us because we keep our money in a bank account, expense = all kind of bank loans (interest paid). Debit/credit per group: see [Debit / credit](#debit--credit).
 - Compare companies on **operating result/EBIT** (financing differences are excluded).
 - **Depreciation** = spread an asset's cost over its life. It's an expense but **not a cash outflow**. Not the same as a loan repayment (repayment: bank ↓ + liability ↓, no expense; only the interest is an expense).
 - **Tax** is calculated on **taxable profit**, not accounting profit. Disallowed expenses (fines, private costs) are added back.
