@@ -1562,7 +1562,7 @@ function pageMockExam(root, subjectArg = "") {
                 ? "The package could not be loaded or contains no exercises."
                 : !validTime
                   ? "Set a positive time value (in minutes) in the manifest."
-                  : `${exercises.length} questions Ã‚Â· ${exam.time} minutes`;
+                  : `${exercises.length} questions · ${exam.time} minutes`;
             return h(
               "section",
               { class: "exam-setup-card card" },
@@ -1607,7 +1607,7 @@ function pageMockExam(root, subjectArg = "") {
                       location.hash = `#/exam/${encodeURIComponent(JSON.stringify(request))}`;
                     },
                   },
-                  h("span", { "aria-hidden": "true" }, "Ã¢â€“Â¶"),
+                  h("span", { "aria-hidden": "true" }, "▶"),
                   " Start mock exam",
                 ),
               ),
@@ -2635,7 +2635,7 @@ async function pageLibrary(root, arg, termArg, view) {
     forgetHighlights();
     teardownFrame();
     body.className = "md";
-    body.replaceChildren(loadingNote("Loading reference contentÃ¢â‚¬Â¦"));
+    body.replaceChildren(loadingNote("Loading reference content…"));
     // If the next page is slow, stop hiding the card so "Loading\u2026" shows.
     const reveal = slide
       ? setTimeout(() => token === loadToken && stopSlide(), 260)

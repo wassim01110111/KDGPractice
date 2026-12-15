@@ -114,6 +114,14 @@
     }
   },
   "mockExamFiles": {
+    "company_1": {
+      "terms": [
+        {
+          "name": "Term 1&2",
+          "exams": [{ "file": "company-1-mock.json", "time": 120 }]
+        }
+      ]
+    },
     "relational_database_fundamentals": {
       "terms": [
         {

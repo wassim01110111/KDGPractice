@@ -1933,8 +1933,8 @@ async function historyView() {
       learnerAnswer = answerText(exercise, question.answer);
     } else if (answerAvailable) {
       learnerAnswer = Array.isArray(question.answer)
-        ? question.answer.join(", ")
-        : String(question.answer ?? "(no answer)");
+        ? question.answer.map((value) => safeDisplayText(value)).filter(Boolean).join(", ") || "(no answer)"
+        : safeDisplayText(question.answer, "(no answer)");
     } else if (!question.visited && !question.answered) {
       learnerAnswer = "This question was not opened during the exam.";
     }
@@ -2250,18 +2250,19 @@ async function runExam(root, st) {
   const inferTouched = (ex, answer) => {
     // Older exam checkpoints only stored the terminal-open sentinel. Preserve
     // their ability to be graded against the saved virtual workspace.
+    const hasContent = (value) => {
+      if (value === null || value === undefined) return false;
+      if (typeof value === "string") return value.trim() !== "";
+      if (typeof value === "number") return Number.isFinite(value);
+      if (typeof value === "boolean" || typeof value === "bigint") return true;
+      if (Array.isArray(value)) return value.some(hasContent);
+      if (typeof value === "object") return Object.values(value).some(hasContent);
+      return false;
+    };
     if (ex.type === "terminal") return answer === "terminal-workspace";
     if (ex.type === "java-ex")
-      return (
-        typeof answer === "string" && answer !== String(ex.java?.preCode ?? "")
-      );
-    if (Array.isArray(answer))
-      return answer.some((value) => String(value ?? "").trim() !== "");
-    if (answer && typeof answer === "object")
-      return Object.values(answer).some(
-        (value) => String(value ?? "").trim() !== "",
-      );
-    return answer != null && String(answer).trim() !== "";
+      return typeof answer === "string" && answer !== String(ex.java?.preCode ?? "");
+    return hasContent(answer);
   };
   st.touched = Object.fromEntries(
     exs.map((ex, index) => {
@@ -2824,7 +2825,9 @@ async function runExam(root, st) {
         () => st.answers[key],
         (v, meta = {}) => {
           st.answers[key] = v;
-          if (meta.source === "user") st.touched[key] = true;
+          // Recompute the answered marker from the current value: clearing the
+          // last matching/table field must return the navigator to unanswered.
+          if (meta.source === "user") st.touched[key] = inferTouched(exs[i], v);
           save();
           updateQuestionStatus();
         },

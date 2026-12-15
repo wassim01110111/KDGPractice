@@ -1,0 +1,1333 @@
+{
+  "schemaVersion": 1,
+  "packageId": "management-acs103-mock-exam",
+  "version": "1.0.0",
+  "course": "company_1",
+  "term": 1,
+  "datasets": {},
+  "exercises": {
+    "q01": {
+      "category": "Management",
+      "title": "Responsibilities of the board of directors",
+      "instructions": "Which of the following tasks are among the responsibilities of the board of directors in a software development company? (Select all correct answers)",
+      "difficulty": "Medium",
+      "type": "mcq-multi",
+      "contentVersion": 1,
+      "checks": [1, 2, 3],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Recruiting new employees.",
+        "Appointing the CEO and other C-level positions.",
+        "Directing the entire management team and monitoring its performance.",
+        "Approving the company policy and the strategic direction."
+      ],
+      "explanation": "The board appoints and oversees the senior leadership and sets/approves company policy and strategic direction. Recruiting ordinary employees is normally delegated to management.",
+      "grading": {
+        "mode": "all-or-nothing"
+      }
+    },
+    "q02": {
+      "category": "Financial accounting",
+      "title": "Financial accounting and reporting",
+      "instructions": "An IT consultant builds a CRM system that automatically synchronises invoices, customers and payments with the accounting records.\n\nWhich function of financial accounting is he mainly supporting with this?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [1],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Improving internal strategic decision-making",
+        "Complying with legal reporting requirements",
+        "Optimising project budgets",
+        "Calculating taxable income"
+      ],
+      "explanation": "Financial accounting provides reliable records for external financial reporting and compliance with legal reporting requirements."
+    },
+    "q03": {
+      "category": "Financial accounting",
+      "title": "Current and non-current assets",
+      "instructions": "Which combination most correctly describes the difference between non-current and current assets?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [1],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Non-current assets include only tangible items; current assets include only cash investments",
+        "Non-current assets stay in the company for more than one year; current assets are converted into cash within the year",
+        "Non-current assets are acquired for sale; current assets for production",
+        "Non-current assets are on the credit side of the balance sheet; current assets on the debit side"
+      ],
+      "explanation": "Non-current assets are held for continuing use over more than one accounting period. Current assets are expected to be realised, sold or consumed in the normal operating cycle or within a year."
+    },
+    "q04": {
+      "category": "Financial accounting",
+      "title": "Balance sheet classification",
+      "instructions": "Match each balance sheet item to the correct example.",
+      "difficulty": "Easy",
+      "type": "matching",
+      "contentVersion": 1,
+      "checks": {
+        "matches": {
+          "tangible-fixed-assets": "servers-network",
+          "receivables": "unpaid-invoices",
+          "cash-equivalents": "current-account",
+          "equity": "shareholder-contributions"
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "prompts": [
+        {
+          "id": "tangible-fixed-assets",
+          "label": "1. Tangible fixed assets"
+        },
+        {
+          "id": "receivables",
+          "label": "2. Receivables"
+        },
+        {
+          "id": "cash-equivalents",
+          "label": "3. Cash and cash equivalents"
+        },
+        {
+          "id": "equity",
+          "label": "4. Equity"
+        }
+      ],
+      "options": [
+        {
+          "id": "servers-network",
+          "label": "Servers and network infrastructure"
+        },
+        {
+          "id": "current-account",
+          "label": "Money in a current account"
+        },
+        {
+          "id": "unpaid-invoices",
+          "label": "Unpaid customer invoices"
+        },
+        {
+          "id": "shareholder-contributions",
+          "label": "Contributions by shareholders"
+        }
+      ],
+      "allowReuse": false,
+      "shuffleOptions": true,
+      "grading": {
+        "mode": "all-or-nothing"
+      },
+      "explanation": "Servers and network infrastructure are tangible fixed assets; unpaid invoices are receivables; bank balances are cash equivalents; shareholder contributions form equity."
+    },
+    "q05": {
+      "category": "Financial accounting",
+      "title": "Complete the balance sheet after transactions",
+      "instructions": "ByteWise has the balance sheet below. Then the three events in the table take place. Complete the balance sheet after these events.\n\n**Balance sheet before**\n\n| ASSETS | EUR | LIABILITIES + EQUITY | EUR |\n|---|---:|---|---:|\n| Computer equipment | 16,000 | Equity | 18,000 |\n| Office furniture | 5,000 | Bank loan | 12,000 |\n| Parts inventory | 3,000 | Trade payables | 6,000 |\n| Trade receivables | 8,000 | Tax payable | 2,000 |\n| Bank account | 6,000 |  |  |\n| Total assets | 38,000 | Total liabilities + equity | 38,000 |\n\n**Events**\n\n1. ByteWise buys a printer for EUR 900 and pays immediately.\n2. A customer pays an invoice from last month: EUR 2,500.\n3. ByteWise orders a laptop for EUR 1,400. The laptop will be delivered and invoiced next month.",
+      "difficulty": "Hard",
+      "type": "table-fill",
+      "contentVersion": 1,
+      "checks": {
+        "fields": {
+          "computer-equipment": {
+            "accepted": ["16,900"],
+            "tolerance": 0
+          },
+          "trade-payables": {
+            "accepted": ["6,000"],
+            "tolerance": 0
+          },
+          "trade-receivables": {
+            "accepted": ["5,500"],
+            "tolerance": 0
+          },
+          "bank-account": {
+            "accepted": ["7,600"],
+            "tolerance": 0
+          },
+          "total-assets": {
+            "accepted": ["38,000"],
+            "tolerance": 0
+          }
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "tables": [
+        {
+          "id": "balance-sheet-after-events",
+          "title": "Balance sheet after the events",
+          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "rows": [
+            {
+              "cells": [
+                "Computer equipment",
+                {
+                  "field": "computer-equipment"
+                },
+                "Equity",
+                "18,000"
+              ]
+            },
+            {
+              "cells": ["Office furniture", "5,000", "Bank loan", "12,000"]
+            },
+            {
+              "cells": [
+                "Parts inventory",
+                "3,000",
+                "Trade payables",
+                {
+                  "field": "trade-payables"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Trade receivables",
+                {
+                  "field": "trade-receivables"
+                },
+                "Tax payable",
+                "2,000"
+              ]
+            },
+            {
+              "cells": [
+                "Bank account",
+                {
+                  "field": "bank-account"
+                },
+                "",
+                ""
+              ]
+            },
+            {
+              "cells": [
+                "Total assets",
+                {
+                  "field": "total-assets"
+                },
+                "Total liabilities + equity",
+                "38,000"
+              ]
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "computer-equipment",
+          "label": "1. Computer equipment",
+          "number": 1,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "trade-payables",
+          "label": "2. Trade payables",
+          "number": 2,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "trade-receivables",
+          "label": "3. Trade receivables",
+          "number": 3,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "bank-account",
+          "label": "4. Bank account",
+          "number": 4,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "total-assets",
+          "label": "5. Total assets",
+          "number": 5,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        }
+      ],
+      "grading": {
+        "mode": "all-or-nothing",
+        "partialCredit": false
+      },
+      "explanation": "The printer is capitalised and paid immediately (equipment +900, bank −900). The customer settlement transfers 2,500 from receivables to bank. The laptop order is not recorded before delivery/invoicing. Total assets remain EUR 38,000."
+    },
+    "q06": {
+      "category": "Financial accounting",
+      "title": "Complete the income statement and balance sheet",
+      "instructions": "ByteWise has the income statement and the balance sheet below. Then the three events in the table take place. Complete both statements after these events.\n\n**Before the events — income statement**\n\n| Item | EUR |\n|---|---:|\n| Consultancy revenue | 72,000 |\n| Hosting expenses | 9,000 |\n| Personnel expenses | 36,000 |\n| Marketing expenses | 5,000 |\n| Operating result | 22,000 |\n| Financial income | 400 |\n| Interest expense | 1,400 |\n| Profit before tax | 21,000 |\n\n**Before the events — balance sheet**\n\n| ASSETS | EUR | LIABILITIES + EQUITY | EUR |\n|---|---:|---|---:|\n| Computer equipment | 24,000 | Founders' contributions | 17,000 |\n| Trade receivables | 11,000 | Profit for the year | 21,000 |\n| Bank account | 13,000 | Bank loan | 7,000 |\n|  |  | Trade payables | 3,000 |\n| Total assets | 48,000 | Total liabilities + equity | 48,000 |\n\n**Events**\n\n1. ByteWise sends a customer an invoice of EUR 3,500 for consultancy work this month. The customer will pay next month.\n2. The bank charges EUR 600 interest on the loan and takes the amount from the bank account.\n3. ByteWise pays a hosting invoice from last month: EUR 1,200.",
+      "difficulty": "Hard",
+      "type": "table-fill",
+      "contentVersion": 1,
+      "checks": {
+        "fields": {
+          "consultancy-revenue": {
+            "accepted": ["75,500"],
+            "tolerance": 0
+          },
+          "hosting-expenses": {
+            "accepted": ["9,000"],
+            "tolerance": 0
+          },
+          "operating-result": {
+            "accepted": ["25,500"],
+            "tolerance": 0
+          },
+          "interest-expense": {
+            "accepted": ["2,000"],
+            "tolerance": 0
+          },
+          "profit-before-tax": {
+            "accepted": ["23,900"],
+            "tolerance": 0
+          },
+          "trade-receivables": {
+            "accepted": ["14,500"],
+            "tolerance": 0
+          },
+          "bank-account": {
+            "accepted": ["11,200"],
+            "tolerance": 0
+          },
+          "trade-payables": {
+            "accepted": ["1,800"],
+            "tolerance": 0
+          }
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "tables": [
+        {
+          "id": "income-statement-after-events",
+          "title": "After the events — income statement",
+          "columns": ["Item", "EUR"],
+          "rows": [
+            {
+              "cells": [
+                "Consultancy revenue",
+                {
+                  "field": "consultancy-revenue"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Hosting expenses",
+                {
+                  "field": "hosting-expenses"
+                }
+              ]
+            },
+            {
+              "cells": ["Personnel expenses", "36,000"]
+            },
+            {
+              "cells": ["Marketing expenses", "5,000"]
+            },
+            {
+              "cells": [
+                "Operating result",
+                {
+                  "field": "operating-result"
+                }
+              ]
+            },
+            {
+              "cells": ["Financial income", "400"]
+            },
+            {
+              "cells": [
+                "Interest expense",
+                {
+                  "field": "interest-expense"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Profit before tax",
+                {
+                  "field": "profit-before-tax"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "balance-sheet-after-events",
+          "title": "After the events — balance sheet",
+          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "rows": [
+            {
+              "cells": [
+                "Computer equipment",
+                "24,000",
+                "Founders' contributions",
+                "17,000"
+              ]
+            },
+            {
+              "cells": [
+                "Trade receivables",
+                {
+                  "field": "trade-receivables"
+                },
+                "Profit for the year",
+                "23,900"
+              ]
+            },
+            {
+              "cells": [
+                "Bank account",
+                {
+                  "field": "bank-account"
+                },
+                "Bank loan",
+                "7,000"
+              ]
+            },
+            {
+              "cells": [
+                "",
+                "",
+                "Trade payables",
+                {
+                  "field": "trade-payables"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Total assets",
+                "49,700",
+                "Total liabilities + equity",
+                "49,700"
+              ]
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "consultancy-revenue",
+          "label": "1. Consultancy revenue",
+          "number": 1,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "hosting-expenses",
+          "label": "2. Hosting expenses",
+          "number": 2,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "operating-result",
+          "label": "3. Operating result",
+          "number": 3,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "interest-expense",
+          "label": "4. Interest expense",
+          "number": 4,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "profit-before-tax",
+          "label": "5. Profit before tax",
+          "number": 5,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "trade-receivables",
+          "label": "6. Trade receivables",
+          "number": 6,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "bank-account",
+          "label": "7. Bank account",
+          "number": 7,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "trade-payables",
+          "label": "8. Trade payables",
+          "number": 8,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        }
+      ],
+      "grading": {
+        "mode": "all-or-nothing",
+        "partialCredit": false
+      },
+      "explanation": "The new invoice increases revenue and receivables by EUR 3,500. The interest charge increases interest expense and reduces the bank balance by EUR 600. Paying an already-recorded hosting invoice reduces both bank and trade payables by EUR 1,200; it does not create a second hosting expense."
+    },
+    "q07": {
+      "category": "Financial accounting",
+      "title": "Year-end adjustments and corporate income tax",
+      "instructions": "ByteWise is closing its financial year. Below are the income statement and the balance sheet before the adjustments, and the data that have not yet been recorded. First process the adjustments, then calculate the corporate income tax (25%, payable next year). Complete the table.\n\n**Income statement before the adjustments**\n\n| Item | EUR |\n|---|---:|\n| Consultancy revenue | 90,000 |\n| Hosting expenses | 10,000 |\n| Personnel expenses | 45,000 |\n| Electricity expenses | 3,000 |\n| Depreciation expense | 4,000 |\n| Operating result | 28,000 |\n| Financial income | 500 |\n| Interest expense | 2,500 |\n| Profit before tax | 26,000 |\n\n**Balance sheet before the adjustments**\n\n| ASSETS | EUR | LIABILITIES + EQUITY | EUR |\n|---|---:|---|---:|\n| Computer equipment | 22,000 | Founders' contributions | 15,000 |\n| Trade receivables | 12,000 | Profit for the year | 26,000 |\n| Bank account | 15,000 | Bank loan | 5,000 |\n|  |  | Trade payables | 3,000 |\n| Total assets | 49,000 | Total liabilities + equity | 49,000 |\n\n**Not yet recorded**\n\n| Item | EUR |\n|---|---:|\n| Additional depreciation on computer equipment for this year | 2,000 |\n| Electricity invoice for December, payable in January | 800 |\n| Disallowed expenses | 1,000 |\n| Non-taxable components | 400 |",
+      "difficulty": "Hard",
+      "type": "table-fill",
+      "contentVersion": 1,
+      "checks": {
+        "fields": {
+          "depreciation-expense": {
+            "accepted": ["6,000"],
+            "tolerance": 0
+          },
+          "operating-result": {
+            "accepted": ["25,200"],
+            "tolerance": 0
+          },
+          "profit-before-tax": {
+            "accepted": ["23,200"],
+            "tolerance": 0
+          },
+          "taxable-profit": {
+            "accepted": ["23,800"],
+            "tolerance": 0
+          },
+          "corporate-income-tax": {
+            "accepted": ["5,950"],
+            "tolerance": 0
+          },
+          "computer-equipment": {
+            "accepted": ["20,000"],
+            "tolerance": 0
+          },
+          "bank-account": {
+            "accepted": ["15,000"],
+            "tolerance": 0
+          },
+          "trade-payables": {
+            "accepted": ["3,800"],
+            "tolerance": 0
+          }
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "tables": [
+        {
+          "id": "adjusted-income-statement",
+          "title": "Income statement after adjustments and tax calculation",
+          "columns": ["Item", "EUR"],
+          "rows": [
+            {
+              "cells": ["Consultancy revenue", "90,000"]
+            },
+            {
+              "cells": ["Hosting expenses", "10,000"]
+            },
+            {
+              "cells": ["Personnel expenses", "45,000"]
+            },
+            {
+              "cells": ["Electricity expenses", "3,800"]
+            },
+            {
+              "cells": [
+                "Depreciation expense",
+                {
+                  "field": "depreciation-expense"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Operating result",
+                {
+                  "field": "operating-result"
+                }
+              ]
+            },
+            {
+              "cells": ["Financial income", "500"]
+            },
+            {
+              "cells": ["Interest expense", "2,500"]
+            },
+            {
+              "cells": [
+                "Profit before tax",
+                {
+                  "field": "profit-before-tax"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Taxable profit",
+                {
+                  "field": "taxable-profit"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Corporate income tax (25%)",
+                {
+                  "field": "corporate-income-tax"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "adjusted-balance-sheet",
+          "title": "Balance sheet after adjustments",
+          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "rows": [
+            {
+              "cells": [
+                "Computer equipment",
+                {
+                  "field": "computer-equipment"
+                },
+                "Founders' contributions",
+                "15,000"
+              ]
+            },
+            {
+              "cells": [
+                "Trade receivables",
+                "12,000",
+                "Profit for the year (after tax)",
+                "17,250"
+              ]
+            },
+            {
+              "cells": [
+                "Bank account",
+                {
+                  "field": "bank-account"
+                },
+                "Bank loan",
+                "5,000"
+              ]
+            },
+            {
+              "cells": [
+                "",
+                "",
+                "Trade payables",
+                {
+                  "field": "trade-payables"
+                }
+              ]
+            },
+            {
+              "cells": ["", "", "Tax payable", "5,950"]
+            },
+            {
+              "cells": [
+                "Total assets",
+                "47,000",
+                "Total liabilities + equity",
+                "47,000"
+              ]
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "depreciation-expense",
+          "label": "A. Depreciation expense",
+          "number": "A",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "operating-result",
+          "label": "B. Operating result",
+          "number": "B",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "profit-before-tax",
+          "label": "C. Profit before tax",
+          "number": "C",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "taxable-profit",
+          "label": "D. Taxable profit",
+          "number": "D",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "corporate-income-tax",
+          "label": "E. Corporate income tax",
+          "number": "E",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "computer-equipment",
+          "label": "F. Computer equipment",
+          "number": "F",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "bank-account",
+          "label": "G. Bank account",
+          "number": "G",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        },
+        {
+          "id": "trade-payables",
+          "label": "H. Trade payables",
+          "number": "H",
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 0,
+          "tolerance": 0
+        }
+      ],
+      "grading": {
+        "mode": "all-or-nothing",
+        "partialCredit": false
+      },
+      "explanation": "Additional depreciation is EUR 2,000 and accrued electricity is EUR 800. Operating result falls to EUR 25,200 and profit before tax to EUR 23,200. Taxable profit adds back EUR 1,000 disallowed expenses and deducts EUR 400 non-taxable components: EUR 23,800. Tax at 25% is EUR 5,950. Equipment falls to EUR 20,000; cash is unchanged; trade payables rise to EUR 3,800. Tax is payable next year. Profit after tax is EUR 17,250."
+    },
+    "q08": {
+      "category": "Financial accounting",
+      "title": "OPEX, CAPEX and prepaid expenses",
+      "instructions": "At 31 December, TechNova NV assesses the following purchases made during the financial year:\n\n- 3D printer: €50,000, useful life 5 years, invoice received but not yet paid.\n- Cartridge kits: €2,000, fully used within 2 months, paid on receipt.\n- Software licence: €9,600 for 12 months, paid in full on purchase.\n\nFor this reconstructed item, assume that one full year of depreciation has elapsed for the 3D printer, the cartridge kits were fully consumed during the year, and 9 months of the software licence have expired by 31 December. These timing details were not explicit in the saved question and are added to make the accounting treatment determinate.\n\nQuestion: What is the correct treatment of these transactions on 31/12 with regard to:",
+      "difficulty": "Hard",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [3],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "3D printer: OPEX, result ↓ €50,000, liabilities ↑ €50,000; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
+        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, no impact on the result; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↓ €9,600",
+        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↑ €50,000; Cartridges: OPEX, bank ↓ €2,000, result ↑ €2,000; Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
+        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↓ €10,000 depreciation; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↓ €7,200, deferred charges ↑ €2,400"
+      ],
+      "explanation": "The printer is capitalised and creates an unpaid liability; a full year's straight-line depreciation is €50,000 ÷ 5 = €10,000, which decreases profit. The fully consumed cartridges are an expense. Nine of the licence's 12 months have expired, so €9,600 × 9/12 = €7,200 is recognised as an expense; the remaining three months, €2,400, are prepaid and remain as deferred charges. The licence payment reduces the bank by €9,600.",
+      "sourceRevision": {
+        "stemOriginal": "On 31 December, TechNova NV makes the following purchases:",
+        "stemRevised": "At 31 December, TechNova NV assesses the following purchases made during the financial year, with explicit timing assumptions stated in the stem.",
+        "optionIndex": 3,
+        "arrowsCorrected": 3,
+        "reason": "The source did not establish the purchase dates needed to support one full year of depreciation, full cartridge consumption, and the licence period allocation. The stem now discloses these timing assumptions. The profit arrows were corrected to downward arrows because the items are expenses. The software allocation was also corrected: nine expired months are €7,200 expense and the remaining three prepaid months are €2,400 deferred charges.",
+        "assumptions": [
+          "One full year of printer depreciation has elapsed.",
+          "Cartridge kits were fully consumed during the year.",
+          "Nine months of the 12-month software licence have expired by 31 December."
+        ]
+      }
+    },
+    "q09": {
+      "category": "Financial accounting",
+      "title": "Calculate the number of FTEs",
+      "instructions": "In the social balance sheet of its annual accounts, TechNova NV reports the number of employees expressed in FTEs.\n\nIn December 2025, the following people work for the company:\n\n- Alice works full-time.\n- Bob works 4/5 of full-time.\n- Carla works 1/2 of full-time.\n- David works 1/5 of full-time.\n\nWhat is the total number of FTEs of the company on 31 December 2025?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [0],
+      "points": 1,
+      "hints": [],
+      "options": ["2.5 FTE", "3.0 FTE", "2.7 FTE", "3.2 FTE"],
+      "explanation": "1.0 + 0.8 + 0.5 + 0.2 = 2.5 FTE."
+    },
+    "q10": {
+      "category": "Financial accounting",
+      "title": "Interpret changes in marketing expenses and revenue",
+      "instructions": "Marketing expenses: €80,000 → €120,000 (+50%)\n\nRevenue: €500,000 → €510,000 (+2%)\n\nWhich conclusion is most correct?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [0],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Marketing expenses rise much faster than revenue, so efficiency falls in relative terms.",
+        "The revenue growth shows a clearly positive development thanks to the marketing investments.",
+        "The rising marketing expenses probably point to extra growth efforts that are not yet fully paying off.",
+        "The information only shows changes, but is not enough to draw conclusions about efficiency."
+      ],
+      "explanation": "Marketing expense rises from 16% of revenue (€80,000/€500,000) to about 23.5% (€120,000/€510,000), so marketing intensity increases markedly. The data do not establish causation, but they support the relative-efficiency comparison."
+    },
+    "q11": {
+      "category": "Financial accounting",
+      "title": "Interpret inventory and receivables movements",
+      "instructions": "Inventories rise +18%. Trade receivables fall –12%.\n\nWhich interpretation is correct?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [3],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Inventories fall but customers pay more slowly",
+        "Both changes point to liquidity problems",
+        "Horizontal analysis cannot show this",
+        "Customers pay faster; inventory build-up"
+      ],
+      "explanation": "A decrease in trade receivables is consistent with faster collection from customers, while higher inventories indicate inventory build-up."
+    },
+    "q12": {
+      "category": "Financial accounting",
+      "title": "Accrual accounting and depreciation",
+      "instructions": "On 31 December 2025, a company receives an invoice of €4,800 for software maintenance. The invoice is only paid in January 2026. In addition, in 2025 €10,000 of depreciation is recorded on a machine.\n\nWhich combination shows the correct impact on the annual accounts for 2025?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [3],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Expenses rise €10,000; result falls €4,800; liabilities rise €14,800",
+        "Result rises €14,800; liabilities fall €4,800",
+        "Expenses rise €4,800; liabilities rise €14,800",
+        "Expenses rise €14,800; trade payables rise €4,800; assets fall €10,000"
+      ],
+      "explanation": "The maintenance invoice adds EUR 4,800 of expense and trade payables; depreciation adds EUR 10,000 of expense and reduces the machine's carrying amount. Total expenses rise EUR 14,800.",
+      "sourceRevision": {
+        "optionIndex": 2,
+        "original": "Expenses rise €14,800; liabilities rise €4,800",
+        "revised": "Expenses rise €4,800; liabilities rise €14,800",
+        "reason": "The source distractor described two true impacts and could be selected as partially correct; it was changed to reverse the amounts so option 4 is the single complete correct answer."
+      }
+    },
+    "q13": {
+      "category": "Financial accounting",
+      "title": "What EBITDA excludes",
+      "instructions": "Which option lists the full set of items excluded in the standard EBITDA calculation?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [0],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Interest, taxes, depreciation and amortisation",
+        "Trade payables",
+        "Cash flows",
+        "Financial results and taxes"
+      ],
+      "explanation": "EBITDA means earnings before interest, taxes, depreciation and amortisation. The source item listed depreciation and financial results/taxes as separate overlapping partial answers; the stem and first option were revised to ask for the full set.",
+      "sourceRevision": {
+        "stemOriginal": "EBITDA mainly excludes…",
+        "stemRevised": "Which option lists the full set of items excluded in the standard EBITDA calculation?",
+        "optionIndex": 0,
+        "optionOriginal": "Depreciation and impairment losses",
+        "optionRevised": "Interest, taxes, depreciation and amortisation",
+        "reason": "The source item was ambiguous because more than one option described a category excluded from EBITDA. The revised wording makes one full-definition answer identifiable."
+      }
+    },
+    "q14": {
+      "category": "Financial accounting",
+      "title": "Straight-line depreciation of an industrial printer",
+      "instructions": "On 1 January 2025, BrightPrint NV buys an industrial printer for €12,000. The expected useful life is 4 years. BrightPrint uses straight-line depreciation.\n\nQuestion: What is the annual depreciation and what changes each year in the annual accounts?",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [0],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases by €3,000 each year.\n\n| Year | Carrying amount of the printer | Expense (IS) |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6,000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
+        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases.\n\n| Year | Carrying amount of the printer | Expense (IS) |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €10,000 | €2,000 |\n| Year 2 | €8,000 | €2,000 |\n| Year 3 | €6,000 | €2,000 |\n| Year 4 | €4,000 | €2,000 |",
+        "Annual depreciation generates a return.\n\nThe carrying amount decreases each year.\n\n| Year | Carrying amount of the printer | Revenue |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6,000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
+        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases each year.\n\n| Year | Carrying amount of the printer | Revenue |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €6,000 | €6,000 |\n| Year 2 | €3,000 | €3,000 |\n| Year 3 | €1,500 | €1,500 |\n| Year 4 | €0 | €1,500 |"
+      ],
+      "explanation": "Straight-line depreciation is EUR 12,000 ÷ 4 = EUR 3,000 per year. Depreciation is an expense and reduces the printer's carrying amount by EUR 3,000 each year."
+    },
+    "q15": {
+      "category": "Financial accounting",
+      "title": "Revenue recognition under accrual accounting",
+      "instructions": "A company that invoices a customer in December but is only paid in February may only record the revenue when the money is received.\n\nJudge whether the statement is true or false.",
+      "difficulty": "Medium",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [1],
+      "points": 1,
+      "hints": [],
+      "options": ["True", "False"],
+      "displayMode": "true-false",
+      "explanation": "False. Under accrual accounting, revenue is recognised when it is earned, not when cash is received."
+    },
+    "q16": {
+      "category": "Financial analysis",
+      "title": "Horizontal analysis — Tesla time indices",
+      "instructions": "Perform a horizontal analysis on Tesla.\n\n**Tesla Inc. – Consolidated Statements of Operations (in $ millions, except per share data)**\n\nFiscal year ending 31 December\n\n| Item | 2018 | 2019 | 2020 | 2021 |\n|---|---:|---:|---:|---:|\n| Total revenue | 21,461 | 24,578 | 31,536 | 53,823 |\n| Cost of revenue | 18,873 | 20,509 | 24,906 | 40,217 |\n| Gross profit | 2,588 | 4,069 | 6,630 | 13,606 |\n| Operating expenses | 4,994 | 4,636 | 4,679 | 7,083 |\n| Operating income (loss) | −2,406 | −567 | 1,951 | 6,523 |\n| Total other income (expense) | −520 | −604 | −663 | −315 |\n| Income (loss) before taxes | −2,926 | −1,171 | 1,288 | 6,208 |\n| Provision for income taxes | 58 | 110 | 292 | 699 |\n| Net income (loss) | −2,984 | −1,281 | 996 | 5,509 |\n| Net income (loss) per share ($) | −16.88 | −7.30 | 0.99 | 5.50 |\n\nGive the time index (rounded to a whole number).\n\n1. What is the time index of the revenue 2019-2020? (base year 2019)\n2. What is the time index of the operating expenses 2020-2021? (base year 2020)\n3. Gross profit? 2018-2019 (base year 2018)\n4. What is the time index of the net income (loss) per share 2020-2021? (base year 2020)\n\nPossible answers: 556; 151; 157; 128.",
+      "difficulty": "Hard",
+      "type": "matching",
+      "contentVersion": 1,
+      "checks": {
+        "matches": {
+          "revenue-index": "index-128",
+          "operating-expenses-index": "index-151",
+          "gross-profit-index": "index-157",
+          "eps-index": "index-556"
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "prompts": [
+        {
+          "id": "revenue-index",
+          "label": "1. Time index of revenue, 2019–2020 (base year 2019)"
+        },
+        {
+          "id": "operating-expenses-index",
+          "label": "2. Time index of operating expenses, 2020–2021 (base year 2020)"
+        },
+        {
+          "id": "gross-profit-index",
+          "label": "3. Time index of gross profit, 2018–2019 (base year 2018)"
+        },
+        {
+          "id": "eps-index",
+          "label": "4. Time index of net income (loss) per share, 2020–2021 (base year 2020)"
+        }
+      ],
+      "options": [
+        {
+          "id": "index-556",
+          "label": "556"
+        },
+        {
+          "id": "index-151",
+          "label": "151"
+        },
+        {
+          "id": "index-157",
+          "label": "157"
+        },
+        {
+          "id": "index-128",
+          "label": "128"
+        }
+      ],
+      "allowReuse": false,
+      "shuffleOptions": true,
+      "explanation": "Time index = (current-year value ÷ base-year value) × 100. Revenue: 31,536 ÷ 24,578 × 100 ≈ 128; operating expenses: 7,083 ÷ 4,679 × 100 ≈ 151; gross profit: 4,069 ÷ 2,588 × 100 ≈ 157; earnings per share: 5.50 ÷ 0.99 × 100 ≈ 556."
+    },
+    "q17": {
+      "category": "Financial analysis",
+      "title": "Horizontal and vertical analysis — complete the table",
+      "instructions": "Horizontal - vertical analysis\n\nHere is an overview of ByteWise Consulting.\n\nCalculate the missing values and fill them in. Use \",\" to separate thousands and \".\" for decimals. Be accurate to 1 decimal place.",
+      "difficulty": "Hard",
+      "type": "table-fill",
+      "contentVersion": 1,
+      "checks": {
+        "fields": {
+          "revenue-change-2023": {
+            "accepted": ["10,000.0", "+10,000.0"],
+            "tolerance": 0.05
+          },
+          "revenue-index-2023": {
+            "accepted": ["112.5"],
+            "tolerance": 0.05
+          },
+          "it-change-2024": {
+            "accepted": ["0.0", "+0.0"],
+            "tolerance": 0.05
+          },
+          "it-index-2024": {
+            "accepted": ["100.0"],
+            "tolerance": 0.05
+          },
+          "net-profit-index-2023": {
+            "accepted": ["125.0"],
+            "tolerance": 0.05
+          },
+          "net-profit-index-2024": {
+            "accepted": ["150.0"],
+            "tolerance": 0.05
+          }
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "tables": [
+        {
+          "id": "horizontal-analysis-grid",
+          "title": "ByteWise Consulting — horizontal and vertical analysis",
+          "columns": [
+            "Item",
+            "2022",
+            "2023",
+            "2024",
+            "Δ 22→23 (€)",
+            "Δ 22→24 (€)",
+            "Index 2023 (2022=100)",
+            "Index 2024 (2022=100)"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Revenue",
+                "€80,000",
+                "€90,000",
+                "€105,000",
+                {
+                  "field": "revenue-change-2023"
+                },
+                "+€25,000",
+                {
+                  "field": "revenue-index-2023"
+                },
+                "131.3"
+              ]
+            },
+            {
+              "cells": [
+                "Personnel expenses",
+                "€50,000",
+                "€60,000",
+                "€72,000",
+                "+€10,000",
+                "+€22,000",
+                "120.0",
+                "144.0"
+              ]
+            },
+            {
+              "cells": [
+                "IT infrastructure",
+                "€5,000",
+                "€6,000",
+                "€5,000",
+                "+€1,000",
+                {
+                  "field": "it-change-2024"
+                },
+                "120.0",
+                {
+                  "field": "it-index-2024"
+                }
+              ]
+            },
+            {
+              "cells": [
+                "Net profit",
+                "€8,000",
+                "€10,000",
+                "€12,000",
+                "+€2,000",
+                "+€4,000",
+                {
+                  "field": "net-profit-index-2023"
+                },
+                {
+                  "field": "net-profit-index-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "revenue-change-2023",
+          "label": "Blank 1. Revenue change 2022 to 2023",
+          "number": 1,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        },
+        {
+          "id": "revenue-index-2023",
+          "label": "Blank 2. Revenue index 2023 (2022=100)",
+          "number": 2,
+          "kind": "number",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        },
+        {
+          "id": "it-change-2024",
+          "label": "Blank 3. IT infrastructure change 2022 to 2024",
+          "number": 3,
+          "kind": "number",
+          "unit": "EUR",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        },
+        {
+          "id": "it-index-2024",
+          "label": "Blank 4. IT infrastructure index 2024 (2022=100)",
+          "number": 4,
+          "kind": "number",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        },
+        {
+          "id": "net-profit-index-2023",
+          "label": "Blank 5. Net profit index 2023 (2022=100)",
+          "number": 5,
+          "kind": "number",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        },
+        {
+          "id": "net-profit-index-2024",
+          "label": "Blank 6. Net profit index 2024 (2022=100)",
+          "number": 6,
+          "kind": "number",
+          "decimalPlaces": 1,
+          "tolerance": 0.05,
+          "numberFormat": {
+            "thousandsSeparator": ",",
+            "decimalSeparator": "."
+          }
+        }
+      ],
+      "grading": {
+        "mode": "all-or-nothing",
+        "partialCredit": false
+      },
+      "explanation": "Revenue change 2022–2023 = 90,000 − 80,000 = 10,000; revenue index 2023 = 90,000 ÷ 80,000 × 100 = 112.5. IT infrastructure change 2022–2024 = 5,000 − 5,000 = 0.0; its 2024 index = 100.0. Net profit indices are 10,000 ÷ 8,000 × 100 = 125.0 and 12,000 ÷ 8,000 × 100 = 150.0."
+    },
+    "q18": {
+      "category": "Financial analysis",
+      "title": "Liquidity ratios — numerical and text fields",
+      "instructions": "Given: part of the balance sheet of a fictitious company, Delta.\n\n| Item | Amount |\n|---|---:|\n| Cash | 850 |\n| Trade receivables | 1,400 |\n| Inventories | 1,800 |\n| Total current assets | 4,050 |\n\n| Item | Amount |\n|---|---:|\n| Trade payables | 1,050 |\n| Short-term debts | 600 |\n| Other current liabilities | 450 |\n| Total current liabilities | 2,100 |\n\nCalculate the following and fill in the missing words:",
+      "difficulty": "Hard",
+      "type": "table-fill",
+      "contentVersion": 1,
+      "checks": {
+        "fields": {
+          "current-ratio": {
+            "accepted": ["1.93"],
+            "tolerance": 0.005
+          },
+          "quick-ratio": {
+            "accepted": ["1.07"],
+            "tolerance": 0.005
+          },
+          "ratio-category": {
+            "accepted": ["liquidity ratios", "liquidity indicators"],
+            "caseSensitive": false
+          },
+          "threshold": {
+            "accepted": [
+              "above 1",
+              "greater than 1",
+              "more than 1",
+              "> 1",
+              ">1"
+            ],
+            "caseSensitive": false
+          },
+          "liabilities": {
+            "accepted": ["short-term liabilities", "current liabilities"],
+            "caseSensitive": false
+          }
+        }
+      },
+      "points": 1,
+      "hints": [],
+      "tables": [],
+      "fields": [
+        {
+          "id": "current-ratio",
+          "label": "Blank 1. Current ratio",
+          "number": 1,
+          "kind": "number",
+          "decimalPlaces": 2,
+          "tolerance": 0.005
+        },
+        {
+          "id": "quick-ratio",
+          "label": "Blank 2. Quick ratio",
+          "number": 2,
+          "kind": "number",
+          "decimalPlaces": 2,
+          "tolerance": 0.005
+        },
+        {
+          "id": "ratio-category",
+          "label": "Blank 3. Type of ratios",
+          "number": 3,
+          "kind": "text",
+          "caseSensitive": false
+        },
+        {
+          "id": "threshold",
+          "label": "Blank 4. Values of",
+          "number": 4,
+          "kind": "text",
+          "caseSensitive": false
+        },
+        {
+          "id": "liabilities",
+          "label": "Blank 5. Which liabilities",
+          "number": 5,
+          "kind": "text",
+          "caseSensitive": false
+        }
+      ],
+      "layout": [
+        {
+          "type": "paragraph",
+          "content": [
+            "Current ratio: ",
+            {
+              "field": "current-ratio"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            "Quick ratio: ",
+            {
+              "field": "quick-ratio"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            "These two ratios are ",
+            {
+              "field": "ratio-category"
+            },
+            ". Values of ",
+            {
+              "field": "threshold"
+            },
+            " mean that the company is able to repay its ",
+            {
+              "field": "liabilities"
+            },
+            " using its current assets."
+          ]
+        }
+      ],
+      "grading": {
+        "mode": "all-or-nothing",
+        "partialCredit": false
+      },
+      "explanation": "Current ratio = total current assets ÷ current liabilities = 4,050 ÷ 2,100 = 1.93. Quick ratio = (cash + receivables) ÷ current liabilities = (850 + 1,400) ÷ 2,100 = 1.07. These are liquidity ratios; values above 1 indicate current assets exceed current liabilities."
+    },
+    "q19": {
+      "category": "Financial analysis",
+      "title": "Calculate return on equity (ROE)",
+      "instructions": "Use the data below to answer the question.\n\n**Income statement**\n\n| Item | Amount |\n|---|---:|\n| Revenue | 100,000 |\n| Cost of merchandise | 70,000 |\n| Other expenses | 10,000 |\n| EBIT | 20,000 |\n| Tax | 4,000 |\n| Interest expense | 5,000 |\n| Profit | 11,000 |\n\n**Balance sheet**\n\n| Item | Amount |\n|---|---:|\n| Cash | 3,000 |\n| Trade receivables | 3,000 |\n| Inventories | 9,000 |\n| Total current assets | 15,000 |\n| Total non-current assets | 175,000 |\n| Total assets | 190,000 |\n| Current liabilities | 5,000 |\n| Non-current liabilities | 95,000 |\n| Total liabilities | 100,000 |\n| Equity | 90,000 |\n\nCalculate ROE.",
+      "difficulty": "Hard",
+      "type": "mcq-single",
+      "contentVersion": 1,
+      "checks": [1],
+      "points": 1,
+      "hints": [],
+      "options": ["0.50", "0.12", "0.80", "1.00"],
+      "explanation": "ROE = profit ÷ equity = 11,000 ÷ 90,000 ≈ 0.1222, which rounds to 0.12."
+    },
+    "q20": {
+      "category": "Management",
+      "title": "Scrum and incremental delivery",
+      "instructions": "A hospital wants an app for making appointments. The doctors only know what they need when they see a first version. Patients must be able to use part of the app as soon as possible. Which two reasons show that Scrum is a good choice here?",
+      "difficulty": "Medium",
+      "type": "mcq-multi",
+      "contentVersion": 1,
+      "checks": [0, 2],
+      "points": 1,
+      "hints": [],
+      "options": [
+        "After each sprint, the stakeholders review the increment. The product backlog can then change.",
+        "Scrum does not need a product backlog. The team can therefore start building right away.",
+        "After each sprint, there is a working part that patients can already use.",
+        "The full scope is fixed at the start. Changes therefore do not affect the budget.",
+        "The Product Owner can change the sprint backlog during a sprint."
+      ],
+      "grading": {
+        "mode": "all-or-nothing"
+      },
+      "explanation": "Scrum supports inspection and adaptation: stakeholders inspect each increment, and the Product Backlog can be adapted. Potentially usable increments are delivered at the end of each Sprint. The Developers manage the Sprint Backlog during the Sprint."
+    }
+  },
+  "description": "This is a mock up exam to prepare for the actual management exam in January. It will give you a look and feel of the actual exam. The goal is for the student to understand how questions will be asked. Best of luck!\n\nReconstruction of the visible 20-question mock exam. Correct answers were independently derived and audited; the saved student-facing source did not contain the official answer key. See the accompanying answer-key audit and implementation README."
+}

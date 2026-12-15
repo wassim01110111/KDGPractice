@@ -11049,3 +11049,173 @@ textarea:hover:not(:disabled) {
     overflow-wrap: anywhere;
   }
 }
+
+/* ACS103 structured question controls: appended to the existing application theme. */
+.matching-answer-list {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 58rem;
+}
+.matching-answer-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.9fr) minmax(14rem, 1.1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.matching-prompt-label {
+  color: var(--fg);
+  font-weight: 650;
+}
+.matching-answer-select,
+.table-fill-input,
+.exercise-calculator-display {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.65rem;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  font: inherit;
+}
+.matching-answer-select:disabled {
+  color: var(--mut);
+  opacity: 0.72;
+}
+.table-fill-response {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+.table-fill-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.table-fill-table {
+  width: 100%;
+  min-width: 34rem;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+}
+.table-fill-table caption {
+  padding: 0.45rem 0;
+  color: var(--fg);
+  text-align: left;
+  font-weight: 750;
+}
+.table-fill-table th,
+.table-fill-table td {
+  padding: 0.5rem;
+  border: 1px solid var(--bd);
+  vertical-align: middle;
+  text-align: left;
+}
+.table-fill-table thead th {
+  color: var(--fg);
+  background: var(--soft);
+  font-weight: 750;
+}
+.table-fill-table th[scope="row"] {
+  color: var(--fg);
+  background: var(--card);
+  font-weight: 650;
+}
+.table-fill-field {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 8rem;
+}
+.table-fill-field-number {
+  flex: 0 0 auto;
+  color: var(--mut);
+  font-weight: 750;
+}
+.table-fill-input {
+  min-width: 8rem;
+  background: var(--bg);
+}
+.table-fill-inline-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  line-height: 2.4;
+}
+.table-fill-inline-layout .table-fill-field {
+  display: inline-flex;
+  min-width: 9rem;
+  vertical-align: middle;
+}
+.exercise-calculator {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 25rem);
+  margin-top: 1rem;
+  padding: 0.85rem;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.exercise-calculator > strong {
+  font-size: 0.9rem;
+}
+.exercise-calculator-display {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+}
+.exercise-calculator-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.exercise-calculator-key {
+  min-width: 0;
+  min-height: 2.6rem;
+  margin: 0;
+  padding: 0.35rem;
+  color: var(--fg);
+  background: var(--soft);
+  border: 1px solid var(--bd);
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.exercise-calculator-key:hover:not(:disabled) {
+  color: var(--ac);
+  background: var(--card);
+  border-color: var(--ac);
+}
+.exercise-calculator-status {
+  min-height: 1.2em;
+  color: var(--mut);
+}
+.matching-answer-select:focus-visible,
+.table-fill-input:focus-visible,
+.exercise-calculator-display:focus-visible,
+.exercise-calculator-key:focus-visible,
+.table-fill-table-wrap:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ac) 55%, transparent);
+  outline-offset: 2px;
+}
+@media (max-width: 42rem) {
+  .matching-answer-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+  .table-fill-table {
+    min-width: 38rem;
+  }
+}
+

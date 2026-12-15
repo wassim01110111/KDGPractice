@@ -30,7 +30,7 @@ function computeProgress(examHistory) {
     ).length,
     solvedSqlQueries = solved.filter((e) => e.type === "sql-query").length,
     solvedCommands = solved.filter((e) => e.type === "command-text").length,
-    solvedBlanks = solved.filter((e) => e.type === "fill-blank").length,
+    solvedBlanks = solved.filter((e) => ["fill-blank", "table-fill"].includes(e.type)).length,
     solvedTopics = new Set(solved.map((e) => e.topic || e.category)).size,
     attemptedLatest = ex
       .map((exercise) => attempts.get(keyOf(exercise)))

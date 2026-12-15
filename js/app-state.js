@@ -194,6 +194,9 @@ function disposeExerciseViews(root) {
   return wrapped;
 }
 const $ = (s, r = document) => r.querySelector(s);
+// Convert accidental non-Node children into readable text instead of the
+// browser's opaque "[object Object]" coercion. Normal strings/numbers and DOM
+// nodes retain their original behaviour; structured values get JSON text.
 const h = (t, a = {}, ...k) => {
   const e = document.createElement(t);
   for (const [n, v] of Object.entries(a)) {
@@ -201,9 +204,39 @@ const h = (t, a = {}, ...k) => {
     else if (n.startsWith("on")) e.addEventListener(n.slice(2), v);
     else if (v !== false && v != null) e.setAttribute(n, v === true ? "" : v);
   }
-  k.flat(9).forEach((c) =>
-    e.append(c instanceof Node ? c : document.createTextNode(c ?? "")),
-  );
+  k.flat(9).forEach((c) => {
+    if (c instanceof Node) {
+      e.append(c);
+      return;
+    }
+    if (c == null) return;
+    let text;
+    if (c instanceof String) {
+      text = c.valueOf();
+    } else if (typeof c === "string" || typeof c === "number" || typeof c === "boolean" || typeof c === "bigint") {
+      text = String(c);
+    } else if (c instanceof Date) {
+      text = Number.isFinite(c.getTime()) ? c.toISOString() : "";
+    } else if (typeof c === "object") {
+      const displayValue = c.label ?? c.text ?? c.value ?? c.name ?? c.title;
+      try {
+        if (displayValue !== undefined && displayValue !== c) {
+          text = displayValue instanceof String
+            ? displayValue.valueOf()
+            : typeof displayValue === "string" || typeof displayValue === "number"
+              ? String(displayValue)
+              : JSON.stringify(displayValue);
+        } else {
+          text = JSON.stringify(c);
+        }
+      } catch {
+        text = "";
+      }
+    } else {
+      text = "";
+    }
+    if (text) e.append(document.createTextNode(text));
+  });
   return e;
 };
 // PlantUML server image URL. `format` is "svg" (default, used by the ER

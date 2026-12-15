@@ -9,6 +9,8 @@
       ...MCQ_TYPES,
       "command-text",
       "fill-blank",
+      "matching",
+      "table-fill",
       "short-answer-self-check",
       "terminal",
     ];
@@ -913,6 +915,18 @@
       ctx.seenIds.add(key);
       if (ex.difficulty && !DIFF.includes(ex.difficulty))
         E(id, "difficulty", `Must be one of ${DIFF.join(", ")}`);
+      if (ex.tools !== undefined) {
+        if (!isMap(ex.tools)) E(id, "tools", "Must be an object");
+        else if (ex.tools.calculator !== undefined) {
+          const calculator = ex.tools.calculator;
+          if (!isMap(calculator)) E(id, "tools.calculator", "Must be an object");
+          else {
+            if (typeof calculator.enabled !== "boolean") E(id, "tools.calculator.enabled", "Must be true or false");
+            if (calculator.mode !== undefined && !["standard", "scientific"].includes(calculator.mode))
+              E(id, "tools.calculator.mode", "Must be standard or scientific");
+          }
+        }
+      }
       if (typeof pkg.course !== "string" || !pkg.course.trim())
         E(id, "course", "Must be a non-empty course name");
       if (ex.type === "sql-query") {
@@ -1336,7 +1350,149 @@
             !(Array.isArray(x.blanks) && x.blanks.length)
           )
             E(id, "expected", "Need blanks: [[accepted,...],...]");
-          else if (
+          else if (ex.type === "matching") {
+            const validId = (value) =>
+              typeof value === "string" &&
+              /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(value);
+            const prompts = Array.isArray(ex.prompts) ? ex.prompts : [];
+            const options = Array.isArray(ex.options) ? ex.options : [];
+            if (!prompts.length) E(id, "prompts", "Need at least one matching prompt");
+            if (!options.length) E(id, "options", "Need at least one matching option");
+            const promptIds = new Set();
+            prompts.forEach((prompt, index) => {
+              if (!isMap(prompt) || !validId(prompt.id) || typeof prompt.label !== "string" || !prompt.label.trim()) {
+                E(id, `prompts[${index}]`, "Each prompt needs a valid unique id and non-empty label");
+                return;
+              }
+              if (promptIds.has(prompt.id)) E(id, `prompts[${index}].id`, `Duplicate prompt id ${prompt.id}`);
+              promptIds.add(prompt.id);
+            });
+            const optionIds = new Set();
+            options.forEach((option, index) => {
+              if (!isMap(option) || !validId(option.id) || typeof option.label !== "string" || !option.label.trim()) {
+                E(id, `options[${index}]`, "Each option needs a valid unique id and non-empty label");
+                return;
+              }
+              if (optionIds.has(option.id)) E(id, `options[${index}].id`, `Duplicate option id ${option.id}`);
+              optionIds.add(option.id);
+            });
+            if (ex.allowReuse !== undefined && typeof ex.allowReuse !== "boolean")
+              E(id, "allowReuse", "Must be true or false");
+            if (ex.shuffleOptions !== undefined && typeof ex.shuffleOptions !== "boolean")
+              E(id, "shuffleOptions", "Must be true or false");
+            const matches = isMap(x) && isMap(x.matches) ? x.matches : null;
+            if (!matches) E(id, "expected.matches", "Need a matches object keyed by prompt id");
+            else {
+              for (const promptId of promptIds) {
+                if (!Object.prototype.hasOwnProperty.call(matches, promptId))
+                  E(id, `expected.matches.${promptId}`, "Missing expected option mapping");
+                else if (!optionIds.has(matches[promptId]))
+                  E(id, `expected.matches.${promptId}`, `Unknown option id ${matches[promptId]}`);
+              }
+              for (const promptId of Object.keys(matches))
+                if (!promptIds.has(promptId)) E(id, `expected.matches.${promptId}`, "Unknown prompt id");
+              if (ex.allowReuse !== true) {
+                const values = Object.values(matches);
+                if (new Set(values).size !== values.length)
+                  E(id, "expected.matches", "Expected mappings may not reuse an option when allowReuse is false");
+              }
+              if (Object.keys(matches).length !== promptIds.size)
+                E(id, "expected.matches", "Expected mapping must contain exactly one entry per prompt");
+            }
+          } else if (ex.type === "table-fill") {
+            const fields = Array.isArray(ex.fields) ? ex.fields : [];
+            const tables = Array.isArray(ex.tables) ? ex.tables : [];
+            const fieldIds = new Set();
+            const referenced = new Set();
+            const validId = (value) =>
+              typeof value === "string" &&
+              /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(value);
+            if (!fields.length) E(id, "fields", "Need at least one structured-response field");
+            if (ex.tables !== undefined && !Array.isArray(ex.tables))
+              E(id, "tables", "Must be an array of table definitions");
+            if (ex.layout !== undefined && !Array.isArray(ex.layout))
+              E(id, "layout", "Must be an array of inline layout blocks");
+            fields.forEach((field, index) => {
+              if (!isMap(field) || !validId(field.id) || typeof field.label !== "string" || !field.label.trim()) {
+                E(id, `fields[${index}]`, "Each field needs a valid unique id and non-empty label");
+                return;
+              }
+              if (fieldIds.has(field.id)) E(id, `fields[${index}].id`, `Duplicate field id ${field.id}`);
+              fieldIds.add(field.id);
+              if (!["number", "text"].includes(field.kind))
+                E(id, `fields[${index}].kind`, "Must be number or text");
+              if (field.kind === "number") {
+                if (!Number.isInteger(field.decimalPlaces) || field.decimalPlaces < 0 || field.decimalPlaces > 8)
+                  E(id, `fields[${index}].decimalPlaces`, "Numeric fields need decimalPlaces from 0 to 8");
+                if (field.tolerance !== undefined && (!Number.isFinite(field.tolerance) || field.tolerance < 0))
+                  E(id, `fields[${index}].tolerance`, "Must be a finite non-negative number");
+                if (field.numberFormat !== undefined) {
+                  const fmt = field.numberFormat;
+                  if (!isMap(fmt) || typeof fmt.decimalSeparator !== "string" || typeof fmt.thousandsSeparator !== "string" || fmt.decimalSeparator.length !== 1 || fmt.thousandsSeparator.length > 1 || fmt.decimalSeparator === fmt.thousandsSeparator)
+                    E(id, `fields[${index}].numberFormat`, "Use distinct one-character decimal and optional thousands separators");
+                }
+              }
+              if (field.caseSensitive !== undefined && typeof field.caseSensitive !== "boolean")
+                E(id, `fields[${index}].caseSensitive`, "Must be true or false");
+            });
+            const recordRef = (cell, path) => {
+              if (isMap(cell) && Object.keys(cell).length === 1 && typeof cell.field === "string") {
+                referenced.add(cell.field);
+                if (!fieldIds.has(cell.field)) E(id, path, `Unknown field reference ${cell.field}`);
+              } else if (!(typeof cell === "string" || typeof cell === "number")) {
+                E(id, path, "Cells must be static text/numbers or {field: fieldId} references");
+              }
+            };
+            const tableIds = new Set();
+            tables.forEach((table, tableIndex) => {
+              const path = `tables[${tableIndex}]`;
+              if (!isMap(table) || !validId(table.id) || !Array.isArray(table.columns) || !table.columns.length || !Array.isArray(table.rows)) {
+                E(id, path, "Each table needs an id, columns array, and rows array");
+                return;
+              }
+              if (tableIds.has(table.id)) E(id, `${path}.id`, `Duplicate table id ${table.id}`);
+              tableIds.add(table.id);
+              if (table.columns.some((column) => typeof column !== "string"))
+                E(id, `${path}.columns`, "Every column heading must be text");
+              table.rows.forEach((row, rowIndex) => {
+                if (!isMap(row) || !Array.isArray(row.cells) || row.cells.length !== table.columns.length) {
+                  E(id, `${path}.rows[${rowIndex}]`, "Each row must contain one cell per column");
+                  return;
+                }
+                row.cells.forEach((cell, cellIndex) => recordRef(cell, `${path}.rows[${rowIndex}].cells[${cellIndex}]`));
+              });
+            });
+            (Array.isArray(ex.layout) ? ex.layout : []).forEach((block, blockIndex) => {
+              if (!isMap(block) || !Array.isArray(block.content)) {
+                E(id, `layout[${blockIndex}]`, "Each layout block needs a content array");
+                return;
+              }
+              block.content.forEach((part, partIndex) => recordRef(part, `layout[${blockIndex}].content[${partIndex}]`));
+            });
+            for (const fieldId of fieldIds)
+              if (!referenced.has(fieldId)) E(id, `fields.${fieldId}`, "Field is not used by any table or layout block");
+            const fieldChecks = isMap(x) && isMap(x.fields) ? x.fields : null;
+            if (!fieldChecks) E(id, "expected.fields", "Need a fields object with one scoring rule per field");
+            else {
+              for (const fieldId of fieldIds) {
+                const rule = fieldChecks[fieldId];
+                if (!isMap(rule) || !Array.isArray(rule.accepted) || !rule.accepted.length)
+                  E(id, `expected.fields.${fieldId}`, "Each field needs a non-empty accepted array");
+                else if (rule.accepted.some((value) => !(typeof value === "string" || (typeof value === "number" && Number.isFinite(value)))))
+                  E(id, `expected.fields.${fieldId}.accepted`, "Accepted answers must be strings or finite numbers");
+                else if (fields.find((field) => field.id === fieldId)?.kind === "number" && rule.accepted.some((value) => parseLocaleNumber(value, fields.find((field) => field.id === fieldId), ex) === null))
+                  E(id, `expected.fields.${fieldId}.accepted`, "Numeric accepted answers must use the configured number format");
+                if (isMap(rule) && rule.tolerance !== undefined && (!Number.isFinite(rule.tolerance) || rule.tolerance < 0))
+                  E(id, `expected.fields.${fieldId}.tolerance`, "Must be a finite non-negative number");
+                if (isMap(rule) && rule.caseSensitive !== undefined && typeof rule.caseSensitive !== "boolean")
+                  E(id, `expected.fields.${fieldId}.caseSensitive`, "Must be true or false");
+              }
+              for (const fieldId of Object.keys(fieldChecks))
+                if (!fieldIds.has(fieldId)) E(id, `expected.fields.${fieldId}`, "Answer key refers to an undeclared field");
+              if (Object.keys(fieldChecks).length !== fieldIds.size)
+                E(id, "expected.fields", "Scoring rules must match the declared field set exactly");
+            }
+          } else if (
             ex.type === "short-answer-self-check" &&
             typeof x !== "string"
           )
@@ -1348,6 +1504,83 @@
   }
 
   const norm = (s) => String(s).trim().replace(/\s+/g, " ");
+
+  // Locale-aware numeric parsing for structured financial answers. Grouping
+  // separators are validated before removal, so "1,400" cannot be mistaken
+  // for either 1.4 or 1400 under a different locale by accident.
+  function parseLocaleNumber(value, field = {}, exercise = {}) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    if (value === null || value === undefined) return null;
+    let input = String(value).trim();
+    if (!input) return null;
+    const format = field.numberFormat || exercise.numberFormat || {};
+    const group = format.thousandsSeparator === undefined ? "," : String(format.thousandsSeparator);
+    const decimal = format.decimalSeparator === undefined ? "." : String(format.decimalSeparator);
+    if (decimal.length !== 1 || group.length > 1 || (group && group === decimal)) return null;
+    const esc = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const integerPart = group
+      ? `(?:\\d{1,3}(?:${esc(group)}\\d{3})+|\\d+)`
+      : `\\d+`;
+    const numberPattern = new RegExp(`^[+-]?(?:${integerPart}(?:${esc(decimal)}\\d+)?|${esc(decimal)}\\d+)$`);
+    if (!numberPattern.test(input)) return null;
+    if (group) input = input.split(group).join("");
+    if (decimal !== ".") input = input.replace(decimal, ".");
+    const parsed = Number(input);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function gradeMatching(ex, answer) {
+    if (!answer || typeof answer !== "object" || Array.isArray(answer)) return false;
+    const prompts = Array.isArray(ex.prompts) ? ex.prompts : [];
+    const options = new Set((Array.isArray(ex.options) ? ex.options : []).map((option) => option.id));
+    const expected = ex.expected?.matches;
+    if (!expected || typeof expected !== "object" || Array.isArray(expected)) return false;
+    if (Object.keys(answer).length !== prompts.length) return false;
+    const used = new Set();
+    for (const prompt of prompts) {
+      const selected = answer[prompt.id];
+      if (typeof selected !== "string" || !options.has(selected)) return false;
+      if (selected !== expected[prompt.id]) return false;
+      if (ex.allowReuse !== true && used.has(selected)) return false;
+      used.add(selected);
+    }
+    return true;
+  }
+
+  function gradeTableFill(ex, answer) {
+    if (!answer || typeof answer !== "object" || Array.isArray(answer)) return false;
+    const fields = Array.isArray(ex.fields) ? ex.fields : [];
+    const rules = ex.expected?.fields;
+    if (!fields.length || !rules || typeof rules !== "object" || Array.isArray(rules)) return false;
+    const ids = new Set(fields.map((field) => field.id));
+    if (Object.keys(answer).some((fieldId) => !ids.has(fieldId))) return false;
+    return fields.every((field) => {
+      const submitted = answer[field.id];
+      const rule = rules[field.id];
+      if (!rule || !Array.isArray(rule.accepted) || !rule.accepted.length || submitted === undefined || submitted === null || norm(submitted) === "") return false;
+      if (field.kind === "number") {
+        const actual = parseLocaleNumber(submitted, field, ex);
+        if (actual === null) return false;
+        const tolerance = Number(rule.tolerance ?? field.tolerance ?? 0);
+        if (!Number.isFinite(tolerance) || tolerance < 0) return false;
+        return rule.accepted.some((expected) => {
+          const target = parseLocaleNumber(expected, field, ex);
+          return target !== null && Math.abs(actual - target) <= tolerance + 1e-12;
+        });
+      }
+      if (field.kind === "text") {
+        const caseSensitive = rule.caseSensitive ?? field.caseSensitive ?? false;
+        const actual = norm(submitted);
+        return rule.accepted.some((expected) => {
+          if (typeof expected !== "string") return false;
+          const target = norm(expected);
+          return caseSensitive ? actual === target : actual.toLowerCase() === target.toLowerCase();
+        });
+      }
+      return false;
+    });
+  }
+
   function similarAnswer(a, b) {
     const left = norm(a).toLowerCase(),
       right = norm(b).toLowerCase();
@@ -1458,10 +1691,100 @@
           (acc, i) =>
             a && a[i] !== undefined && acc.some((c) => norm(c) === norm(a[i])),
         );
+      case "matching":
+        return gradeMatching(ex, a);
+      case "table-fill":
+        return gradeTableFill(ex, a);
       default:
         return null;
     }
   }
+  // Small recursive-descent arithmetic parser used by the on-screen
+  // calculator. It deliberately does not evaluate JavaScript or use eval().
+  function evaluateCalculatorExpression(source) {
+    const input = String(source ?? "")
+      .replace(/[×·]/g, "*")
+      .replace(/[÷]/g, "/")
+      .replace(/[−]/g, "-")
+      .trim();
+    if (!input) throw new Error("Enter a calculation first.");
+    const tokens = [];
+    const tokenPattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)|(pi|sqrt)|([+\-*/%^()]))/iy;
+    let offset = 0;
+    while (offset < input.length) {
+      tokenPattern.lastIndex = offset;
+      const match = tokenPattern.exec(input);
+      if (!match) throw new Error(`Unexpected character near "${input.slice(offset, offset + 8)}".`);
+      tokens.push(match[1] !== undefined ? { type: "number", value: Number(match[1]) } : match[2] ? { type: "name", value: match[2].toLowerCase() } : { type: "symbol", value: match[3] });
+      offset = tokenPattern.lastIndex;
+    }
+    let cursor = 0;
+    const peek = () => tokens[cursor];
+    const take = (value) => {
+      if (peek()?.value === value) { cursor++; return true; }
+      return false;
+    };
+    const requireFinite = (value) => {
+      if (!Number.isFinite(value)) throw new Error("The result is not a finite number.");
+      return value;
+    };
+    const primary = () => {
+      const token = peek();
+      if (!token) throw new Error("The calculation is incomplete.");
+      let value;
+      if (take("(")) {
+        value = expression();
+        if (!take(")")) throw new Error("A closing parenthesis is missing.");
+      } else if (token.type === "number") {
+        cursor++; value = token.value;
+      } else if (token.type === "name" && token.value === "pi") {
+        cursor++; value = Math.PI;
+      } else if (token.type === "name" && token.value === "sqrt") {
+        cursor++;
+        if (!take("(")) throw new Error("Use sqrt(number) for square root.");
+        const radicand = expression();
+        if (!take(")")) throw new Error("A closing parenthesis is missing.");
+        if (radicand < 0) throw new Error("Square root needs a non-negative value.");
+        value = Math.sqrt(radicand);
+      } else {
+        throw new Error("Expected a number or parenthesized expression.");
+      }
+      while (take("%")) value /= 100;
+      return requireFinite(value);
+    };
+    const power = () => {
+      const left = primary();
+      return take("^") ? requireFinite(Math.pow(left, unary())) : left;
+    };
+    const unary = () => {
+      if (take("+")) return unary();
+      if (take("-")) return -unary();
+      return power();
+    };
+    const multiply = () => {
+      let value = unary();
+      while (peek()?.value === "*" || peek()?.value === "/") {
+        const operator = tokens[cursor++].value;
+        const right = unary();
+        if (operator === "/" && right === 0) throw new Error("Division by zero is not allowed.");
+        value = requireFinite(operator === "*" ? value * right : value / right);
+      }
+      return value;
+    };
+    const expression = () => {
+      let value = multiply();
+      while (peek()?.value === "+" || peek()?.value === "-") {
+        const operator = tokens[cursor++].value;
+        const right = multiply();
+        value = requireFinite(operator === "+" ? value + right : value - right);
+      }
+      return value;
+    };
+    const result = expression();
+    if (cursor !== tokens.length) throw new Error(`Unexpected token "${tokens[cursor].value}".`);
+    return requireFinite(result);
+  }
+
   function initcap(str) {
     return str
       .replaceAll("_", " ")
@@ -1481,6 +1804,8 @@
     cellKey,
     initcap,
     normNum,
+    parseLocaleNumber,
+    evaluateCalculatorExpression,
     shuffle,
     DIFF,
     SQL_TYPES,

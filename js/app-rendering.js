@@ -268,11 +268,38 @@ function highlightCode(text, lang) {
   return out + esc(text.slice(last));
 }
 
+// Human-readable conversion for content displayed in the UI. Primitive
+// values stay as-is; structured values are rendered as readable JSON rather
+// than leaking JavaScript's opaque "[object Object]" string artifact.
+function safeDisplayText(value, fallback = "") {
+  if (value === null || value === undefined) return fallback;
+  if (value instanceof String) return value.valueOf();
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? String(value) : fallback;
+  if (typeof value === "boolean" || typeof value === "bigint") return String(value);
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : fallback;
+  if (Array.isArray(value)) {
+    const parts = value.map((item) => safeDisplayText(item, "")).filter((item) => item !== "");
+    return parts.length ? parts.join(", ") : fallback;
+  }
+  if (typeof value === "object") {
+    const preferred = value.label ?? value.text ?? value.value ?? value.name ?? value.title;
+    if (preferred !== undefined && preferred !== value) return safeDisplayText(preferred, fallback);
+    try {
+      const serialized = JSON.stringify(value);
+      return serialized && serialized !== "{}" ? serialized : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
 // Render exercise instructions as Markdown, including fenced code blocks.
 // Use the same sanitizer and syntax highlighter as the Summaries/Canvas pages
 // so SQL and other supported languages receive the shared light/dark palette.
 function renderExerciseInstructions(target, source) {
-  const { html } = md(String(source ?? ""));
+  const { html } = md(safeDisplayText(source));
   appendSanitizedReferenceHtml(target, html);
   target.querySelectorAll('pre code[class^="language-"]').forEach((code) => {
     const language = code.className.slice("language-".length).toLowerCase();
@@ -298,7 +325,11 @@ const expectedText = (ex) =>
                 .join("\n")
           : ex.type === "fill-blank"
             ? ex.checks.blanks.map((b) => b[0]).join(", ")
-            : ex.checks;
+            : ex.type === "matching"
+              ? (ex.prompts || []).map((prompt) => `${prompt.label}: ${(ex.options || []).find((option) => option.id === ex.checks.matches?.[prompt.id])?.label || "(unmapped)"}`).join("\n")
+              : ex.type === "table-fill"
+                ? (ex.fields || []).map((field) => `${field.label}: ${ex.checks.fields?.[field.id]?.accepted?.[0] ?? "(no key)"}`).join("\n")
+                : safeDisplayText(ex.checks, "(no expected answer)");
 const answerText = (ex, answer) => {
   if (ex.type.startsWith("mcq")) {
     if (!Array.isArray(answer)) return "(no answer)";
@@ -311,10 +342,106 @@ const answerText = (ex, answer) => {
     return answer
       .map((value, index) => `${index + 1}. ${value || "(empty)"}`)
       .join("\n");
-  return typeof answer === "string"
-    ? answer || "(empty)"
-    : JSON.stringify(answer ?? "(no answer)");
+  if (ex.type === "matching" && answer && typeof answer === "object")
+    return (ex.prompts || [])
+      .map((prompt) => {
+        const selected = (ex.options || []).find((option) => option.id === answer[prompt.id]);
+        return `${prompt.label}: ${selected?.label || "(unselected)"}`;
+      })
+      .join("\n");
+  if (ex.type === "table-fill" && answer && typeof answer === "object")
+    return (ex.fields || [])
+      .map((field) => `${safeDisplayText(field.label, "Answer")}: ${safeDisplayText(answer[field.id]).trim() || "(empty)"}`)
+      .join("\n");
+  return safeDisplayText(answer, "(no answer)") || "(empty)";
 };
+
+function createExerciseCalculator(exercise) {
+  if (!exercise?.tools?.calculator?.enabled) return null;
+  const scientific = exercise.tools.calculator.mode === "scientific";
+  const panel = h("section", { class: "exercise-calculator", "aria-label": "On-screen calculator" });
+  const heading = h("strong", {}, "Calculator");
+  const display = h("input", {
+    type: "text",
+    class: "exercise-calculator-display",
+    "aria-label": "Calculator expression and result",
+    inputmode: "decimal",
+    autocomplete: "off",
+    spellcheck: "false",
+  });
+  const status = h("small", { class: "exercise-calculator-status", role: "status", "aria-live": "polite" });
+  const keys = h("div", { class: "exercise-calculator-keys", role: "group", "aria-label": "Calculator keys" });
+  const formatResult = (value) => {
+    if (Object.is(value, -0)) return "0";
+    return String(Number(value.toPrecision(12)));
+  };
+  const setExpression = (value) => {
+    display.value = value;
+    status.textContent = "";
+  };
+  const append = (value) => {
+    const current = display.value;
+    const last = current.slice(-1);
+    const needsMultiply = (value === "pi" || value.startsWith("sqrt(")) && /[0-9)]$/.test(last);
+    setExpression(current + (needsMultiply ? "*" : "") + value);
+    display.focus({ preventScroll: true });
+  };
+  const applyAction = (action) => {
+    const current = display.value;
+    if (action === "clear") return setExpression("");
+    if (action === "clear-entry") {
+      const next = current.replace(/(?:\d+(?:\.\d*)?|\.\d+|pi|sqrt)\s*$/i, "");
+      return setExpression(next);
+    }
+    if (action === "delete") return setExpression(current.slice(0, -1));
+    if (action === "equals") {
+      try {
+        const result = Core.evaluateCalculatorExpression(current);
+        setExpression(formatResult(result));
+      } catch (error) {
+        status.textContent = error?.message || "Could not calculate this expression.";
+      }
+      return;
+    }
+    if (action === "square") return setExpression(current ? `(${current})^2` : "");
+    if (action === "square-root") return setExpression(current ? `sqrt(${current})` : "sqrt(");
+    if (action === "reciprocal") return setExpression(current ? `1/(${current})` : "1/");
+    if (action === "power") return append("^");
+    if (action === "sign") return setExpression(current ? `-(${current})` : "-");
+    append(action);
+  };
+  const keyDefinitions = [
+    ...(scientific ? [
+      ["√", "square-root", "Square root"],
+      ["x²", "square", "Square"],
+      ["xʸ", "power", "Power"],
+      ["1/x", "reciprocal", "Reciprocal"],
+      ["±", "sign", "Change sign"],
+      ["π", "pi", "Pi"],
+    ] : []),
+    ["(", "(", "Open parenthesis"], [")", ")", "Close parenthesis"], ["%", "%", "Percent"], ["CE", "clear-entry", "Clear entry"],
+    ["7", "7", "7"], ["8", "8", "8"], ["9", "9", "9"], ["÷", "/", "Divide"],
+    ["4", "4", "4"], ["5", "5", "5"], ["6", "6", "6"], ["×", "*", "Multiply"],
+    ["1", "1", "1"], ["2", "2", "2"], ["3", "3", "3"], ["−", "-", "Subtract"],
+    ["0", "0", "0"], [".", ".", "Decimal point"], ["⌫", "delete", "Delete last character"], ["+", "+", "Add"],
+    ["C", "clear", "Clear calculator"], ["=", "equals", "Calculate"],
+  ];
+  keyDefinitions.forEach(([label, action, accessibleLabel]) => {
+    keys.append(h("button", {
+      type: "button",
+      class: "exercise-calculator-key",
+      "aria-label": accessibleLabel,
+      onclick: () => applyAction(action),
+    }, label));
+  });
+  display.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); applyAction("equals"); }
+    else if (event.key === "Escape") { event.preventDefault(); applyAction("clear"); }
+  });
+  panel.append(heading, display, keys, status);
+  return panel;
+}
+
 function schemaView(ex, options = {}) {
   const content = h(
     "div",
@@ -1485,7 +1612,9 @@ function qView(
   } else {
     const cur =
       get() ||
-      (ex.type === "fill-blank" ? [] : ex.type.startsWith("mcq") ? [] : "");
+      (ex.type === "fill-blank" ? [] :
+        ex.type === "matching" || ex.type === "table-fill" ? {} :
+        ex.type.startsWith("mcq") ? [] : "");
     let inp;
     if (ex.type.startsWith("mcq")) {
       const multi = ex.type === "mcq-multi" || ex.type === "mcq-multiple",
@@ -1519,6 +1648,128 @@ function qView(
       resetFn = () => {
         updateAnswer([]);
         inp.querySelectorAll("input").forEach((i) => (i.checked = false));
+      };
+    } else if (ex.type === "matching") {
+      const answer = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
+      const promptOrder = Array.isArray(ex.prompts) ? ex.prompts : [];
+      const sourceOptionOrder = (Array.isArray(ex.options) ? ex.options : []).map((_, index) => index);
+      const optionOrder = ex.shuffleOptions ? shuffle(sourceOptionOrder) : sourceOptionOrder;
+      const selects = new Map();
+      const updateOptionAvailability = () => {
+        for (const prompt of promptOrder) {
+          const select = selects.get(prompt.id);
+          if (!select) continue;
+          const chosenElsewhere = new Set(
+            Object.entries(get() || {})
+              .filter(([promptId, optionId]) => promptId !== prompt.id && optionId)
+              .map(([, optionId]) => optionId),
+          );
+          [...select.options].forEach((option) => {
+            if (option.value) option.disabled = ex.allowReuse !== true && chosenElsewhere.has(option.value) && option.value !== select.value;
+          });
+        }
+      };
+      inp = h("div", { class: "matching-answer-list" });
+      promptOrder.forEach((prompt) => {
+        const select = h("select", { class: "matching-answer-select", "aria-label": prompt.label });
+        select.append(h("option", { value: "" }, "— Select an answer —"));
+        optionOrder.forEach((optionIndex) => {
+          const option = ex.options[optionIndex];
+          select.append(h("option", { value: option.id }, option.label));
+        });
+        select.value = answer[prompt.id] || "";
+        select.addEventListener("change", () => {
+          const next = { ...(get() || {}) };
+          if (select.value) next[prompt.id] = select.value;
+          else delete next[prompt.id];
+          updateAnswer(next);
+          updateOptionAvailability();
+        });
+        selects.set(prompt.id, select);
+        inp.append(h("label", { class: "matching-answer-row" },
+          h("span", { class: "matching-prompt-label" }, prompt.label),
+          select,
+        ));
+      });
+      updateOptionAvailability();
+      focusTarget = selects.get(promptOrder[0]?.id) || inp.querySelector("select");
+      readAns = () => get() || {};
+      resetFn = () => {
+        updateAnswer({});
+        selects.forEach((select) => { select.value = ""; });
+        updateOptionAvailability();
+      };
+    } else if (ex.type === "table-fill") {
+      const fieldMap = new Map((ex.fields || []).map((field) => [field.id, field]));
+      const fieldInputs = new Map();
+      const fieldAnswer = (field) => {
+        const value = (get() || {})[field.id];
+        const input = h("input", {
+          type: "text",
+          class: "table-fill-input",
+          inputmode: field.kind === "number" ? "decimal" : "text",
+          autocomplete: "off",
+          spellcheck: "false",
+          placeholder: field.kind === "number" ? `Enter ${field.decimalPlaces ?? 0} decimal place(s)` : "Enter text",
+          "aria-label": field.label,
+        });
+        input.value = safeDisplayText(value);
+        input.addEventListener("input", () => {
+          const next = { ...(get() || {}), [field.id]: input.value };
+          updateAnswer(next);
+        });
+        fieldInputs.set(field.id, input);
+        const wrapper = h("label", { class: "table-fill-field" });
+        if (field.number !== undefined && field.number !== null && field.number !== "")
+          wrapper.append(h("span", { class: "table-fill-field-number" }, `${field.number}.`));
+        wrapper.append(input);
+        return wrapper;
+      };
+      inp = h("div", { class: "table-fill-response" });
+      (ex.tables || []).forEach((tableDefinition) => {
+        const tableElement = h("table", { class: "table-fill-table" });
+        if (tableDefinition.title) tableElement.append(h("caption", {}, tableDefinition.title));
+        const head = h("thead", {}, h("tr", {}, ...(tableDefinition.columns || []).map((column) => h("th", { scope: "col" }, column))));
+        const body = h("tbody");
+        (tableDefinition.rows || []).forEach((row) => {
+          const cells = (row.cells || []).map((cell, cellIndex) => {
+            const fieldReference = cell && typeof cell === "object" && !Array.isArray(cell)
+              ? cell.field
+              : null;
+            const referencedField = typeof fieldReference === "string" ? fieldMap.get(fieldReference) : null;
+            const rendered = referencedField
+              ? fieldAnswer(referencedField)
+              : fieldReference
+                ? safeDisplayText(fieldReference)
+                : safeDisplayText(cell);
+            return cellIndex === 0 && !(cell && typeof cell === "object")
+              ? h("th", { scope: "row" }, rendered)
+              : h("td", {}, rendered);
+          });
+          body.append(h("tr", {}, ...cells));
+        });
+        tableElement.append(head, body);
+        inp.append(h("div", { class: "table-fill-table-wrap", tabindex: "0", "aria-label": tableDefinition.title || "Answer table" }, tableElement));
+      });
+      (ex.layout || []).forEach((block) => {
+        const content = (block.content || []).map((part) => {
+          const fieldReference = part && typeof part === "object" && !Array.isArray(part)
+            ? part.field
+            : null;
+          const referencedField = typeof fieldReference === "string" ? fieldMap.get(fieldReference) : null;
+          return referencedField
+            ? fieldAnswer(referencedField)
+            : fieldReference
+              ? safeDisplayText(fieldReference)
+              : safeDisplayText(part);
+        });
+        inp.append(block.type === "paragraph" ? h("p", { class: "table-fill-inline-layout" }, ...content) : h("div", { class: "table-fill-inline-layout" }, ...content));
+      });
+      focusTarget = fieldInputs.get(ex.fields?.[0]?.id) || inp.querySelector("input");
+      readAns = () => get() || {};
+      resetFn = () => {
+        updateAnswer({});
+        fieldInputs.forEach((input) => { input.value = ""; });
       };
     } else if (ex.type === "fill-blank") {
       const n = ex.checks.blanks.length;
@@ -1575,6 +1826,8 @@ function qView(
       };
     }
     q.append(inp);
+    const calculator = createExerciseCalculator(ex);
+    if (calculator) q.append(calculator);
     if (ex.type === "command-text")
       q.append(
         h(

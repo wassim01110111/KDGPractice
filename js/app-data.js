@@ -706,6 +706,14 @@ function exerciseWithCoreAliases(exercise) {
   // Only exercise types whose legacy Core contract used root `expected` need
   // that alias. Java and terminal checks belonged inside their service block.
   if (
+    ["matching", "table-fill"].includes(adapted.type) &&
+    adapted.checks !== undefined &&
+    adapted.expected === undefined
+  ) {
+    // These new exercise types deliberately keep their checks as structured
+    // objects (matches / fields); do not flatten them into legacy arrays.
+    adapted.expected = adapted.checks;
+  } else if (
     adapted.checks !== undefined &&
     adapted.expected === undefined &&
     adapted.type !== "java-ex" &&
