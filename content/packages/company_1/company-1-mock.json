@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageId": "management-acs103-mock-exam",
   "version": "1.0.0",
-  "course": "company_1",
+  "course": "(ACS) The Company 1",
   "term": 1,
   "datasets": {},
   "exercises": {
@@ -13,7 +13,11 @@
       "difficulty": "Medium",
       "type": "mcq-multi",
       "contentVersion": 1,
-      "checks": [1, 2, 3],
+      "checks": [
+        1,
+        2,
+        3
+      ],
       "points": 1,
       "hints": [],
       "options": [
@@ -34,7 +38,9 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [1],
+      "checks": [
+        1
+      ],
       "points": 1,
       "hints": [],
       "options": [
@@ -52,7 +58,9 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [1],
+      "checks": [
+        1
+      ],
       "points": 1,
       "hints": [],
       "options": [
@@ -133,23 +141,33 @@
       "checks": {
         "fields": {
           "computer-equipment": {
-            "accepted": ["16,900"],
+            "accepted": [
+              "16,900"
+            ],
             "tolerance": 0
           },
           "trade-payables": {
-            "accepted": ["6,000"],
+            "accepted": [
+              "6,000"
+            ],
             "tolerance": 0
           },
           "trade-receivables": {
-            "accepted": ["5,500"],
+            "accepted": [
+              "5,500"
+            ],
             "tolerance": 0
           },
           "bank-account": {
-            "accepted": ["7,600"],
+            "accepted": [
+              "7,600"
+            ],
             "tolerance": 0
           },
           "total-assets": {
-            "accepted": ["38,000"],
+            "accepted": [
+              "38,000"
+            ],
             "tolerance": 0
           }
         }
@@ -160,7 +178,12 @@
         {
           "id": "balance-sheet-after-events",
           "title": "Balance sheet after the events",
-          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "columns": [
+            "ASSETS",
+            "EUR",
+            "LIABILITIES + EQUITY",
+            "EUR"
+          ],
           "rows": [
             {
               "cells": [
@@ -173,7 +196,12 @@
               ]
             },
             {
-              "cells": ["Office furniture", "5,000", "Bank loan", "12,000"]
+              "cells": [
+                "Office furniture",
+                "5,000",
+                "Bank loan",
+                "12,000"
+              ]
             },
             {
               "cells": [
@@ -281,35 +309,51 @@
       "checks": {
         "fields": {
           "consultancy-revenue": {
-            "accepted": ["75,500"],
+            "accepted": [
+              "75,500"
+            ],
             "tolerance": 0
           },
           "hosting-expenses": {
-            "accepted": ["9,000"],
+            "accepted": [
+              "9,000"
+            ],
             "tolerance": 0
           },
           "operating-result": {
-            "accepted": ["25,500"],
+            "accepted": [
+              "25,500"
+            ],
             "tolerance": 0
           },
           "interest-expense": {
-            "accepted": ["2,000"],
+            "accepted": [
+              "2,000"
+            ],
             "tolerance": 0
           },
           "profit-before-tax": {
-            "accepted": ["23,900"],
+            "accepted": [
+              "23,900"
+            ],
             "tolerance": 0
           },
           "trade-receivables": {
-            "accepted": ["14,500"],
+            "accepted": [
+              "14,500"
+            ],
             "tolerance": 0
           },
           "bank-account": {
-            "accepted": ["11,200"],
+            "accepted": [
+              "11,200"
+            ],
             "tolerance": 0
           },
           "trade-payables": {
-            "accepted": ["1,800"],
+            "accepted": [
+              "1,800"
+            ],
             "tolerance": 0
           }
         }
@@ -320,7 +364,10 @@
         {
           "id": "income-statement-after-events",
           "title": "After the events — income statement",
-          "columns": ["Item", "EUR"],
+          "columns": [
+            "Item",
+            "EUR"
+          ],
           "rows": [
             {
               "cells": [
@@ -339,10 +386,16 @@
               ]
             },
             {
-              "cells": ["Personnel expenses", "36,000"]
+              "cells": [
+                "Personnel expenses",
+                "36,000"
+              ]
             },
             {
-              "cells": ["Marketing expenses", "5,000"]
+              "cells": [
+                "Marketing expenses",
+                "5,000"
+              ]
             },
             {
               "cells": [
@@ -353,7 +406,10 @@
               ]
             },
             {
-              "cells": ["Financial income", "400"]
+              "cells": [
+                "Financial income",
+                "400"
+              ]
             },
             {
               "cells": [
@@ -376,7 +432,12 @@
         {
           "id": "balance-sheet-after-events",
           "title": "After the events — balance sheet",
-          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "columns": [
+            "ASSETS",
+            "EUR",
+            "LIABILITIES + EQUITY",
+            "EUR"
+          ],
           "rows": [
             {
               "cells": [
@@ -517,35 +578,51 @@
       "checks": {
         "fields": {
           "depreciation-expense": {
-            "accepted": ["6,000"],
+            "accepted": [
+              "6,000"
+            ],
             "tolerance": 0
           },
           "operating-result": {
-            "accepted": ["25,200"],
+            "accepted": [
+              "25,200"
+            ],
             "tolerance": 0
           },
           "profit-before-tax": {
-            "accepted": ["23,200"],
+            "accepted": [
+              "23,200"
+            ],
             "tolerance": 0
           },
           "taxable-profit": {
-            "accepted": ["23,800"],
+            "accepted": [
+              "23,800"
+            ],
             "tolerance": 0
           },
           "corporate-income-tax": {
-            "accepted": ["5,950"],
+            "accepted": [
+              "5,950"
+            ],
             "tolerance": 0
           },
           "computer-equipment": {
-            "accepted": ["20,000"],
+            "accepted": [
+              "20,000"
+            ],
             "tolerance": 0
           },
           "bank-account": {
-            "accepted": ["15,000"],
+            "accepted": [
+              "15,000"
+            ],
             "tolerance": 0
           },
           "trade-payables": {
-            "accepted": ["3,800"],
+            "accepted": [
+              "3,800"
+            ],
             "tolerance": 0
           }
         }
@@ -556,19 +633,34 @@
         {
           "id": "adjusted-income-statement",
           "title": "Income statement after adjustments and tax calculation",
-          "columns": ["Item", "EUR"],
+          "columns": [
+            "Item",
+            "EUR"
+          ],
           "rows": [
             {
-              "cells": ["Consultancy revenue", "90,000"]
+              "cells": [
+                "Consultancy revenue",
+                "90,000"
+              ]
             },
             {
-              "cells": ["Hosting expenses", "10,000"]
+              "cells": [
+                "Hosting expenses",
+                "10,000"
+              ]
             },
             {
-              "cells": ["Personnel expenses", "45,000"]
+              "cells": [
+                "Personnel expenses",
+                "45,000"
+              ]
             },
             {
-              "cells": ["Electricity expenses", "3,800"]
+              "cells": [
+                "Electricity expenses",
+                "3,800"
+              ]
             },
             {
               "cells": [
@@ -587,10 +679,16 @@
               ]
             },
             {
-              "cells": ["Financial income", "500"]
+              "cells": [
+                "Financial income",
+                "500"
+              ]
             },
             {
-              "cells": ["Interest expense", "2,500"]
+              "cells": [
+                "Interest expense",
+                "2,500"
+              ]
             },
             {
               "cells": [
@@ -621,7 +719,12 @@
         {
           "id": "adjusted-balance-sheet",
           "title": "Balance sheet after adjustments",
-          "columns": ["ASSETS", "EUR", "LIABILITIES + EQUITY", "EUR"],
+          "columns": [
+            "ASSETS",
+            "EUR",
+            "LIABILITIES + EQUITY",
+            "EUR"
+          ],
           "rows": [
             {
               "cells": [
@@ -662,7 +765,12 @@
               ]
             },
             {
-              "cells": ["", "", "Tax payable", "5,950"]
+              "cells": [
+                "",
+                "",
+                "Tax payable",
+                "5,950"
+              ]
             },
             {
               "cells": [
@@ -762,28 +870,18 @@
       "difficulty": "Hard",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [3],
+      "checks": [
+        3
+      ],
       "points": 1,
       "hints": [],
       "options": [
-        "3D printer: OPEX, result ↓ €50,000, liabilities ↑ €50,000; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
-        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, no impact on the result; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↓ €9,600",
-        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↑ €50,000; Cartridges: OPEX, bank ↓ €2,000, result ↑ €2,000; Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
-        "3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↓ €10,000 depreciation; Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000; Software: OPEX, bank ↓ €9,600, result ↓ €7,200, deferred charges ↑ €2,400"
+        "- 3D printer: OPEX, result ↓ €50,000, liabilities ↑ €50,000\n- Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000\n- Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
+        "- 3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, no impact on the result\n- Cartridges: OPEX, bank ↓ €2,000, result ↓ €2,000\n- Software: OPEX, bank ↓ €9,600, result ↓ €9,600",
+        "- 3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↑ €50,000\n- Cartridges: OPEX, bank ↓ €2,000, result ↑ €2,000\n- Software: OPEX, bank ↓ €9,600, result ↑ €9,600",
+        "- 3D printer: CAPEX, assets ↑ €50,000, liabilities ↑ €50,000, result ↑ €10,000 depreciation\n- Cartridges: OPEX, bank ↓ €2,000, result ↑ €2,000\n- Software: OPEX, bank ↓ €9,600, result ↑ €2,400, deferred charges ↑ €7,200"
       ],
-      "explanation": "The printer is capitalised and creates an unpaid liability; a full year's straight-line depreciation is €50,000 ÷ 5 = €10,000, which decreases profit. The fully consumed cartridges are an expense. Nine of the licence's 12 months have expired, so €9,600 × 9/12 = €7,200 is recognised as an expense; the remaining three months, €2,400, are prepaid and remain as deferred charges. The licence payment reduces the bank by €9,600.",
-      "sourceRevision": {
-        "stemOriginal": "On 31 December, TechNova NV makes the following purchases:",
-        "stemRevised": "At 31 December, TechNova NV assesses the following purchases made during the financial year, with explicit timing assumptions stated in the stem.",
-        "optionIndex": 3,
-        "arrowsCorrected": 3,
-        "reason": "The source did not establish the purchase dates needed to support one full year of depreciation, full cartridge consumption, and the licence period allocation. The stem now discloses these timing assumptions. The profit arrows were corrected to downward arrows because the items are expenses. The software allocation was also corrected: nine expired months are €7,200 expense and the remaining three prepaid months are €2,400 deferred charges.",
-        "assumptions": [
-          "One full year of printer depreciation has elapsed.",
-          "Cartridge kits were fully consumed during the year.",
-          "Nine months of the 12-month software licence have expired by 31 December."
-        ]
-      }
+      "explanation": "The printer is capitalised and creates an unpaid liability; a full year's straight-line depreciation is €50,000 ÷ 5 = €10,000, which decreases profit. The fully consumed cartridges are an expense. Nine of the licence's 12 months have expired, so €9,600 × 9/12 = €7,200 is recognised as an expense; the remaining three months, €2,400, are prepaid and remain as deferred charges. The licence payment reduces the bank by €9,600."
     },
     "q09": {
       "category": "Financial accounting",
@@ -792,10 +890,17 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [0],
+      "checks": [
+        0
+      ],
       "points": 1,
       "hints": [],
-      "options": ["2.5 FTE", "3.0 FTE", "2.7 FTE", "3.2 FTE"],
+      "options": [
+        "2.5 FTE",
+        "3.0 FTE",
+        "2.7 FTE",
+        "3.2 FTE"
+      ],
       "explanation": "1.0 + 0.8 + 0.5 + 0.2 = 2.5 FTE."
     },
     "q10": {
@@ -805,7 +910,9 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [0],
+      "checks": [
+        0
+      ],
       "points": 1,
       "hints": [],
       "options": [
@@ -823,7 +930,9 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [3],
+      "checks": [
+        3
+      ],
       "points": 1,
       "hints": [],
       "options": [
@@ -841,22 +950,18 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [3],
+      "checks": [
+        3
+      ],
       "points": 1,
       "hints": [],
       "options": [
         "Expenses rise €10,000; result falls €4,800; liabilities rise €14,800",
         "Result rises €14,800; liabilities fall €4,800",
-        "Expenses rise €4,800; liabilities rise €14,800",
+        "Expenses rise €14,800; liabilities rise €4,800",
         "Expenses rise €14,800; trade payables rise €4,800; assets fall €10,000"
       ],
-      "explanation": "The maintenance invoice adds EUR 4,800 of expense and trade payables; depreciation adds EUR 10,000 of expense and reduces the machine's carrying amount. Total expenses rise EUR 14,800.",
-      "sourceRevision": {
-        "optionIndex": 2,
-        "original": "Expenses rise €14,800; liabilities rise €4,800",
-        "revised": "Expenses rise €4,800; liabilities rise €14,800",
-        "reason": "The source distractor described two true impacts and could be selected as partially correct; it was changed to reverse the amounts so option 4 is the single complete correct answer."
-      }
+      "explanation": "The maintenance invoice adds EUR 4,800 of expense and trade payables; depreciation adds EUR 10,000 of expense and reduces the machine's carrying amount. Total expenses rise EUR 14,800."
     },
     "q13": {
       "category": "Financial accounting",
@@ -865,24 +970,18 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [0],
+      "checks": [
+        0
+      ],
       "points": 1,
       "hints": [],
       "options": [
-        "Interest, taxes, depreciation and amortisation",
+        "Depreciation and impairment losses",
         "Trade payables",
         "Cash flows",
         "Financial results and taxes"
       ],
-      "explanation": "EBITDA means earnings before interest, taxes, depreciation and amortisation. The source item listed depreciation and financial results/taxes as separate overlapping partial answers; the stem and first option were revised to ask for the full set.",
-      "sourceRevision": {
-        "stemOriginal": "EBITDA mainly excludes…",
-        "stemRevised": "Which option lists the full set of items excluded in the standard EBITDA calculation?",
-        "optionIndex": 0,
-        "optionOriginal": "Depreciation and impairment losses",
-        "optionRevised": "Interest, taxes, depreciation and amortisation",
-        "reason": "The source item was ambiguous because more than one option described a category excluded from EBITDA. The revised wording makes one full-definition answer identifiable."
-      }
+      "explanation": "EBITDA means earnings before interest, taxes, depreciation and amortisation. The source item listed depreciation and financial results/taxes as separate overlapping partial answers; the stem and first option were revised to ask for the full set."
     },
     "q14": {
       "category": "Financial accounting",
@@ -891,14 +990,16 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [0],
+      "checks": [
+        0
+      ],
       "points": 1,
       "hints": [],
       "options": [
-        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases by €3,000 each year.\n\n| Year | Carrying amount of the printer | Expense (IS) |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6,000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
-        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases.\n\n| Year | Carrying amount of the printer | Expense (IS) |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €10,000 | €2,000 |\n| Year 2 | €8,000 | €2,000 |\n| Year 3 | €6,000 | €2,000 |\n| Year 4 | €4,000 | €2,000 |",
-        "Annual depreciation generates a return.\n\nThe carrying amount decreases each year.\n\n| Year | Carrying amount of the printer | Revenue |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6,000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
-        "Annual depreciation is recorded as an expense in the income statement.\n\nThe carrying amount decreases each year.\n\n| Year | Carrying amount of the printer | Revenue |\n|---|---:|---:|\n| Start | €12,000 | -- |\n| Year 1 | €6,000 | €6,000 |\n| Year 2 | €3,000 | €3,000 |\n| Year 3 | €1,500 | €1,500 |\n| Year 4 | €0 | €1,500 |"
+        "Annual depreciation is recorded as an expense in the income statement\n\nThe carrying amount decreases by €3,000 each year\n\n| Year | Carrying amount of the printer | Expense (IS) |\n| --- | --- | --- |\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
+        "- Annual depreciation is recorded as an expense in the income statement\n- The carrying amount decreases\n\n| Year | Carrying amount of the printer | Expense (IS) |\n| --- | --- | --- |\n| Start | €12,000 | -- |\n| Year 1 | €10,000 | €2,000 |\n| Year 2 | €8,000 | €2,000 |\n| Year 3 | €6,000 | €2,000 |\n| Year 4 | €4,000 | €2,000 |",
+        "Annual depreciation generates a return.\n\nThe carrying amount decreases each year\n\n| Year | Carrying amount of the printer | Revenue |\n| --- | --- | --- |\n| Start | €12,000 | -- |\n| Year 1 | €9,000 | €3,000 |\n| Year 2 | €6,000 | €3,000 |\n| Year 3 | €3,000 | €3,000 |\n| Year 4 | €0 | €3,000 |",
+        "- Annual depreciation is recorded as an expense in the income statement\n- The carrying amount decreases each year\n\n| Year | Carrying amount of the printer | Revenue |\n| --- | --- | --- |\n| Start | €12,000 | -- |\n| Year 1 | €6,000 | €6,000 |\n| Year 2 | €3,000 | €3,000 |\n| Year 3 | €1,500 | €1,500 |\n| Year 4 | €0 | €1,500 |"
       ],
       "explanation": "Straight-line depreciation is EUR 12,000 ÷ 4 = EUR 3,000 per year. Depreciation is an expense and reduces the printer's carrying amount by EUR 3,000 each year."
     },
@@ -909,10 +1010,15 @@
       "difficulty": "Medium",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [1],
+      "checks": [
+        1
+      ],
       "points": 1,
       "hints": [],
-      "options": ["True", "False"],
+      "options": [
+        "True",
+        "False"
+      ],
       "displayMode": "true-false",
       "explanation": "False. Under accrual accounting, revenue is recognised when it is earned, not when cash is received."
     },
@@ -983,27 +1089,41 @@
       "checks": {
         "fields": {
           "revenue-change-2023": {
-            "accepted": ["10,000.0", "+10,000.0"],
+            "accepted": [
+              "10,000.0",
+              "+10,000.0"
+            ],
             "tolerance": 0.05
           },
           "revenue-index-2023": {
-            "accepted": ["112.5"],
+            "accepted": [
+              "112.5"
+            ],
             "tolerance": 0.05
           },
           "it-change-2024": {
-            "accepted": ["0.0", "+0.0"],
+            "accepted": [
+              "0.0",
+              "+0.0"
+            ],
             "tolerance": 0.05
           },
           "it-index-2024": {
-            "accepted": ["100.0"],
+            "accepted": [
+              "100.0"
+            ],
             "tolerance": 0.05
           },
           "net-profit-index-2023": {
-            "accepted": ["125.0"],
+            "accepted": [
+              "125.0"
+            ],
             "tolerance": 0.05
           },
           "net-profit-index-2024": {
-            "accepted": ["150.0"],
+            "accepted": [
+              "150.0"
+            ],
             "tolerance": 0.05
           }
         }
@@ -1180,15 +1300,22 @@
       "checks": {
         "fields": {
           "current-ratio": {
-            "accepted": ["1.93"],
+            "accepted": [
+              "1.93"
+            ],
             "tolerance": 0.005
           },
           "quick-ratio": {
-            "accepted": ["1.07"],
+            "accepted": [
+              "1.07"
+            ],
             "tolerance": 0.005
           },
           "ratio-category": {
-            "accepted": ["liquidity ratios", "liquidity indicators"],
+            "accepted": [
+              "liquidity ratios",
+              "liquidity indicators"
+            ],
             "caseSensitive": false
           },
           "threshold": {
@@ -1202,7 +1329,10 @@
             "caseSensitive": false
           },
           "liabilities": {
-            "accepted": ["short-term liabilities", "current liabilities"],
+            "accepted": [
+              "short-term liabilities",
+              "current liabilities"
+            ],
             "caseSensitive": false
           }
         }
@@ -1300,10 +1430,17 @@
       "difficulty": "Hard",
       "type": "mcq-single",
       "contentVersion": 1,
-      "checks": [1],
+      "checks": [
+        1
+      ],
       "points": 1,
       "hints": [],
-      "options": ["0.50", "0.12", "0.80", "1.00"],
+      "options": [
+        "0.50",
+        "0.12",
+        "0.80",
+        "1.00"
+      ],
       "explanation": "ROE = profit ÷ equity = 11,000 ÷ 90,000 ≈ 0.1222, which rounds to 0.12."
     },
     "q20": {
@@ -1313,7 +1450,10 @@
       "difficulty": "Medium",
       "type": "mcq-multi",
       "contentVersion": 1,
-      "checks": [0, 2],
+      "checks": [
+        0,
+        2
+      ],
       "points": 1,
       "hints": [],
       "options": [
